@@ -3802,7 +3802,13 @@
         return (((jdn(y, m, d) + 49) % 60) + 60) % 60;
       }
 
+      function dailyInputKey(input) {
+        if (!input) return "";
+        return [input.calendarType === "lunar" ? "lunar" : "solar", input.year, input.month, input.day, input.isLeapMonth ? "leap" : ""].join("-");
+      }
+
       function computeDaily(input) {
+        var birthKey = dailyInputKey(input);
         var year = input.year, month = input.month, day = input.day;
         if (input.calendarType === "lunar") {
           var solar = lunarToSolar(year, month, day, input.isLeapMonth);
@@ -3840,9 +3846,19 @@
           relationText = "내 일지 " + myBranchKo + "와 오늘 " + todayBranchKo + ", 큰 충돌 없이 무난하게 흘러가요.";
         }
 
+        // 일지 오행과 오늘 천간 오행의 생극까지 봐서, 일간이 같아도 일주마다 점수가 갈리게 한다.
+        var myBranchEl = BRANCHES[myBranch].element, todayEl = STEMS[todayStem].element;
+        var elementScore = 0;
+        if (GENERATES[todayEl] === myBranchEl) elementScore = 3;
+        else if (GENERATES[myBranchEl] === todayEl) elementScore = 2;
+        else if (CONTROLS[todayEl] === myBranchEl) elementScore = -3;
+        else if (CONTROLS[myBranchEl] === todayEl) elementScore = -2;
+        if (elementScore > 0) relationText += " 오늘 " + todayEl + " 기운이 내 일지 " + myBranchEl + " 기운과 상생이라 흐름에 힘이 실려요.";
+        else if (elementScore < 0) relationText += " 오늘 " + todayEl + " 기운이 내 일지 " + myBranchEl + " 기운과 상극이라 평소보다 힘이 더 들어요.";
+
         var dateKey = today.year + "-" + today.month + "-" + today.day;
         var seedBase = [year, month, day, dateKey].join("-");
-        var score = Math.max(42, Math.min(97, info.score + relationScore));
+        var score = Math.max(42, Math.min(97, info.score + relationScore + elementScore));
         var domains = [
           { key: "money", label: "재물" },
           { key: "work", label: "일·학업" },
@@ -3855,8 +3871,12 @@
           return { key: d.key, label: d.label, value: value };
         });
         var rngLucky = mulberry32(hashSeed(seedBase + "-lucky"));
-        var luckyEl = DAILY_ELEMENT_LUCKY[STEMS[todayStem].element] || DAILY_ELEMENT_LUCKY["토"];
+        // 행운의 색·소품은 오늘 일진이 아니라 내 일간을 생하는 오행(인성) 기준으로 사람마다 다르게 준다.
+        var myEl = STEMS[myStem].element;
+        var luckyElement = ELEMENTS.filter(function (e) { return GENERATES[e] === myEl; })[0] || "토";
+        var luckyEl = DAILY_ELEMENT_LUCKY[luckyElement] || DAILY_ELEMENT_LUCKY["토"];
         return {
+          birthKey: birthKey,
           dateKey: dateKey,
           today: today,
           todayPillarKo: STEMS[todayStem].ko + BRANCHES[todayBranch].ko,
@@ -3884,8 +3904,9 @@
         var weekdayKo = ["일", "월", "화", "수", "목", "금", "토"][today.weekday];
 
         // 이미 입력한 생년월일이 있으면 오늘 운세를 바로 보여준다.
+        // 날짜가 바뀌었거나 생년월일이 달라졌으면 옛 결과를 붙들지 않고 다시 계산한다.
         var source = state.dailyInput || state.input;
-        if (source && source.year && (!state.daily || state.daily.dateKey !== today.year + "-" + today.month + "-" + today.day)) {
+        if (source && source.year && (!state.daily || state.daily.dateKey !== today.year + "-" + today.month + "-" + today.day || state.daily.birthKey !== dailyInputKey(source))) {
           var computed = computeDaily(source);
           if (!computed.error) { state.daily = computed; state.dailyInput = source; }
         }
@@ -4067,7 +4088,7 @@
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">인생노선,<br />사주는 그 노선도입니다</h1>' +
-              '<p class="sub">생년월일시만 넣으면, 밤기차 차장님이 사주를 읽어드려요. 첫 3페이지는 무료예요.</p>' +
+              '<p class="sub">생년월일시만 넣으면, 밤기차 차장님이 사주를 읽어드려요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르고 출발하기</a>" +
               '<a class="btn-ghost" href="#daily" aria-label="오늘의 운세 무료로 보기">' + icon("sun", "icon-sm") + "오늘의 운세 무료</a>" +
               '<span class="stamp">Boarding Now · 탑승 중</span></div>' +
