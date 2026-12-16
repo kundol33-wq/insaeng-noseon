@@ -13,7 +13,7 @@ export default async function handler(req, res) {
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 8000,
+        max_tokens: 3500,
         system,
         messages: [{ role: 'user', content: '다음 만세력 데이터로 풀이를 써주세요. 챕터 수는 데이터의 chaptersHint를 따르세요.\n' + JSON.stringify(payload) }]
       })
