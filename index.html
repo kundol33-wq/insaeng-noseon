@@ -554,6 +554,46 @@
       .unlock-teaser .price-row .amount { font-size: 1.375rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
       .payment-notice { margin: 0.875rem auto 0; max-width: 24rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1); padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.65; color: #f2ead2; }
       .payment-notice[hidden] { display: none; }
+      /* 잠금 화면 상품 선택 — 1,000원 맛보기(시기표 핵심 한 줄) vs 전체 풀이 */
+      .plan-options { margin: 1.25rem auto 0; max-width: 38rem; display: grid; gap: 0.875rem; text-align: left; }
+      @media (min-width: 640px) { .plan-options { grid-template-columns: 1fr 1fr; align-items: stretch; } }
+      .plan-option {
+        display: flex; flex-direction: column; border-radius: 1rem; padding: 1.125rem;
+        background: rgba(255,255,255,0.08); border: 1px solid rgba(232,201,106,0.4);
+      }
+      .plan-option.full { border-color: rgba(224,104,63,0.65); background: rgba(224,104,63,0.1); }
+      .plan-badge {
+        align-self: flex-start; border-radius: 999px; padding: 0.25rem 0.625rem;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+        color: var(--navy-deep); background: var(--gold-light);
+      }
+      .plan-option.full .plan-badge { background: var(--accent); color: #fff; }
+      .plan-option h4 { margin: 0.75rem 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+      .plan-option .plan-desc { margin: 0.5rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #c9d2e8; word-break: keep-all; }
+      .plan-option .plan-points { margin: 0.75rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.375rem; font-size: 0.8125rem; line-height: 1.55; color: var(--cream-dim); }
+      .plan-option .plan-points li { display: flex; gap: 0.4375rem; align-items: flex-start; }
+      .plan-option .plan-points .icon-sm { margin-top: 0.1875rem; color: var(--gold-light); flex-shrink: 0; }
+      .plan-price { margin-top: auto; padding-top: 1rem; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+      .plan-price .amount { font-size: 1.625rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+      .plan-option.full .plan-price .amount { color: #ffb59d; }
+      .plan-price .per { font-size: 0.8125rem; color: var(--mist); }
+      .plan-option .unlock-btn { margin-top: 0.75rem; }
+      .taste-btn {
+        margin-top: 0.75rem; width: 100%; border-radius: 0.75rem; min-height: 3rem;
+        border: 1.5px solid var(--gold-light); background: rgba(232,201,106,0.12);
+        padding: 0.875rem; font-size: 1rem; font-weight: 700; color: var(--gold-light);
+        transition: background 0.15s, transform 0.1s;
+      }
+      .taste-btn:hover { background: rgba(232,201,106,0.22); }
+      .taste-btn:active { transform: scale(0.99); }
+      .plan-note { margin: 0.875rem auto 0; max-width: 38rem; font-size: 0.75rem; line-height: 1.65; color: var(--mist); }
+      .taste-teaser-btn {
+        margin-top: 0.625rem; width: 100%; border-radius: 0.75rem; min-height: 2.75rem;
+        border: 1.5px solid rgba(232,201,106,0.7); padding: 0.75rem;
+        font-weight: 700; color: var(--gold-light); background: rgba(232,201,106,0.08);
+      }
+      .taste-teaser-btn:hover { background: rgba(232,201,106,0.18); }
+      .paywall-list-title { margin: 1.5rem 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--cream); text-align: left; }
       .free-end {
         margin-top: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream);
         padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32);
@@ -4435,7 +4475,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미와 자기 성찰을 위한 콘텐츠예요.<br />중요한 결정은 풀이가 아닌 본인의 판단으로 내려주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용해요. 같은 입력의 재생성을 줄이기 위해 생성 결과가 짧은 시간 캐시될 수 있어요. 결과 화면의 공유 링크에는 입력 정보가 주소에 담겨서, 링크를 받은 분이 같은 코스의 풀이를 열 수 있어요. 보여주고 싶은 분께만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>풀이 앞부분은 전문을 공개하고, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 전체 풀이 가격은 코스마다 결제 전에 표시해요. 중복 결제나 결제 오류가 생기면 문의 메일로 알려주세요. 확인 후 환불해요. 건강 풀이는 의료 진단이 아니에요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>풀이 앞부분은 전문을 공개하고, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 전체 풀이 가격은 코스마다, 결정적 시기 핵심 한 줄 맛보기는 1,000원으로 결제 전에 표시해요. 중복 결제나 결제 오류가 생기면 문의 메일로 알려주세요. 확인 후 환불해요. 건강 풀이는 의료 진단이 아니에요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 점이나 문제가 생기면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 보내주세요.</p></div>' +
           "</div></footer>";
       }
@@ -4476,10 +4516,10 @@
           ["태어난 시간을 모르는데 풀이가 되나요?", "네, 돼요. 시주 빼고 년·월·일주만으로 풀이해요. 성격이랑 큰 흐름, 대운은 충분히 읽을 수 있고 시간까지 알면 말년·자식궁까지 더 정밀해져요."],
           ["음력 생일도 되나요?", "네, 돼요. 한국 음력 기준으로 양력으로 변환해 계산해요. 윤달에 태어났으면 입력 화면에서 윤달 체크해 주세요."],
           ["MBTI와 혈액형은 왜 입력하나요?", "사주 오행에 MBTI·혈액형 성향 겹쳐서 겹치는 부분이랑 충돌하는 부분을 풀이에 녹여요. 닮은 유럽 도시랑 인물 캐릭터도 매칭해줘요. 안 넣어도 풀이는 돼요. 근데 넣을수록 더 입체적이 돼요."],
-          ["풀이는 어디까지 열려 있나요?", "맛보기부터 원국 검표와 닮은 도시, 첫 번째 정차역 챕터까지 전문을 공개해요. 그 뒤 챕터는 제목과 첫 문장만 미리보기로 보여주고, 남은 챕터 전문과 결정적 시기 시기표는 전체 풀이를 결제하면 열려요. 가격은 코스 카드와 결제 화면에 표시돼요."],
+          ["풀이는 어디까지 열려 있나요?", "맛보기부터 원국 검표와 닮은 도시, 첫 번째 정차역 챕터까지 전문을 공개해요. 그 뒤 챕터는 제목과 첫 문장만 미리보기로 보여주고, 남은 챕터 전문과 결정적 시기 시기표 전체는 전체 풀이를 결제하면 열리고, 결정적 시기 핵심 한 줄만 1,000원 맛보기로 먼저 열 수도 있어요. 가격은 코스 카드와 결제 화면에 표시돼요."],
           ["풀이는 얼마나 길어요?", "종합 코스는 7개 챕터, 개별 코스는 6개 챕터예요. 챕터마다 한 정차역씩 넘기며 읽어요. 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 전체 풀이 마지막 정차역 시기표에서 공개돼요."],
           ["풀이는 어떻게 진행되나요?", "맛보기부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어줄게요."],
-          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 시기표는 따로 파는 게 아니라 전체 풀이에 포함돼요. 대운 노선도랑 럭키 티켓까지 한 번에 확인할 수 있어요."],
+          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 핵심 한 줄은 1,000원 맛보기로 먼저 볼 수 있고, 시기표 전체는 전체 풀이에 포함돼요. 대운 노선도랑 럭키 티켓까지 한 번에 확인할 수 있어요."],
           ["풀이를 다시 볼 수 있나요?", "네. 결과 화면에서 '결과 링크 복사'를 눌러 링크를 간직하거나 카카오톡으로 보내면, 링크를 열 때 같은 코스로 풀이가 다시 열려요. 풀이 문장은 열 때마다 새로 쓰일 수 있으니, 마음에 든 풀이는 전체 복사하거나 포토카드로 저장해두세요."],
           ["오늘의 운세는 어떻게 보나요?", "홈 화면 '오늘의 운세'에서 생년월일만 넣으면 무료로 볼 수 있어요. 오늘 일진과 승객님 일주의 십신·지지 관계를 맞춰 총운과 재물·일·인연·건강을 읽어줘요. 매일 자정에 새 운세로 바뀌어요."]
         ].map(function (f) {
@@ -4531,7 +4571,7 @@
             '<p class="latin">What\'s Included</p><h2 class="serif">티켓 한 장에 담긴 것들</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">결정적 시기 시기표 포함</span>' +
-            '<p class="small">앞부분은 전문을 먼저 보여주고, 뒷부분 챕터는 제목과 첫 문장만 미리보기로 보여줘요. 전체 풀이를 결제하면 남은 챕터 전문과 돈·일·인연 흐름이 정점에 닿는 결정적 시기 시기표까지 한 번에 확인할 수 있어요.</p></div>' +
+            '<p class="small">앞부분은 전문을 먼저 보여주고, 뒷부분 챕터는 제목과 첫 문장만 미리보기로 보여줘요. 결정적 시기 핵심 한 줄은 1,000원 맛보기로 먼저 열 수 있고, 전체 풀이를 결제하면 남은 챕터 전문과 시기표 전체까지 한 번에 확인할 수 있어요.</p></div>' +
           "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">후기 모으는 중</span></div>' +
@@ -4859,15 +4899,20 @@
         });
       }
 
-      /* 결제 연동 지점 — PG(네이버페이·카카오페이 등) 결제창은 여기서 연다.
-         결제 성공을 서버에서 검증한 뒤에만 unlockFullReading(reading)을 호출해야 한다.
-         클라이언트 버튼만으로 열면 누구나 우회할 수 있고, 서버 /api/reading의
+      /* 결제 연동 지점 — PG(카드·카카오페이 등) 결제창은 여기서 연다.
+         product: "taste"(1,000원 맛보기 — 결정적 시기 핵심 한 줄만) 또는
+         "full"(전체 풀이). 두 상품 모두 이 지점을 쓴다.
+         결제 성공을 서버에서 검증한 뒤에만 해당 상품을 열어야 한다.
+         맛보기 결제로 전체 풀이(unlockFullReading)를 열면 안 되고,
+         클라이언트 버튼만으로 열면 누구나 우회할 수 있다. 서버 /api/reading의
          stage:"full"도 결제 검증 없이는 뒷부분 생성을 거부해야 한다.
          연동 전에는 가짜로 열지 않고 준비 중 안내만 보여준다. */
-      function startPayment(reading) {
+      function startPayment(reading, product) {
         var notice = document.getElementById("payment-notice");
         if (notice) {
-          notice.textContent = "결제 오픈 준비 중이에요. 지금은 앞부분 전문과 뒷부분 미리보기까지 볼 수 있어요. 오픈 소식이나 문의는 kundol33@naver.com으로 메일 주세요.";
+          notice.textContent = product === "taste"
+            ? "결제 오픈 준비 중이에요. 1,000원 맛보기는 오픈하면 결정적 시기 핵심 한 줄부터 열 수 있어요. 지금은 앞부분 전문과 뒷부분 미리보기까지 볼 수 있어요. 오픈 소식이나 문의는 kundol33@naver.com으로 메일 주세요."
+            : "결제 오픈 준비 중이에요. 지금은 앞부분 전문과 뒷부분 미리보기까지 볼 수 있어요. 오픈 소식이나 문의는 kundol33@naver.com으로 메일 주세요.";
           notice.hidden = false;
           notice.scrollIntoView({ block: "center" });
         }
@@ -5178,10 +5223,11 @@
       }
       function unlockTeaserHtml(cat, lead) {
         return '<section class="unlock unlock-teaser">' + icon("lock") +
-          '<h3 class="serif">여기부터는 전체 풀이에서 열려요</h3>' +
-          '<p class="lead">' + lead + "</p>" +
-          '<div class="price-row"><span style="opacity:.8">전체 풀이</span><span class="amount">' + cat.price + "</span></div>" +
-          '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
+          '<h3 class="serif">여기부터는 잠겨 있어요</h3>' +
+          '<p class="lead">' + lead + " 결정적 시기 핵심 한 줄만 먼저 보고 싶으면 1,000원 맛보기도 있어요.</p>" +
+          '<div class="price-row"><span style="opacity:.8">맛보기 1,000원</span><span aria-hidden="true">·</span><span style="opacity:.8">전체 풀이</span><span class="amount">' + cat.price + "</span></div>" +
+          '<button type="button" class="unlock-btn" id="paywall-btn" data-open-paywall aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
+          '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 핵심 한 줄만 먼저 보기</button>' +
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat) {
@@ -5215,7 +5261,7 @@
           '<div class="locked-preview"><p class="first-sentence">' + esc(climaxText(cat.id)) +
           ", 원국에 선명히 찍혀 있어요.</p>" +
           blurLinesHtml() + '<div class="locked-fade" aria-hidden="true"></div>' +
-          '<p class="locked-note">' + icon("lock", "icon-sm") + "연도와 월까지 짚는 시기표는 전체 풀이에 포함돼요.</p>" +
+          '<p class="locked-note">' + icon("lock", "icon-sm") + "핵심 한 줄은 1,000원 맛보기로, 연도와 월까지 짚는 시기표 전체는 전체 풀이로 열려요.</p>" +
           "</div></article></div>" +
           unlockTeaserHtml(cat, isCompat
             ? "남은 챕터 전문과 두 사람의 결정적 시기 시기표까지 전체 풀이에 한 번에 담겨 있어요."
@@ -5240,16 +5286,36 @@
         var extras = isCompat
           ? "두 사람의 결정적 시기 시기표와 풀이 전체 복사까지 포함돼요."
           : "결정적 시기 시기표, 대운 노선도, 럭키 티켓, 풀이 전체 복사까지 포함돼요.";
+        var climax = climaxText(cat.id).replace(/\.$/, "");
         return '<section class="unlock" style="margin-top:1rem">' + icon("lockOpen") +
-          '<h3 class="serif">전체 풀이 열기</h3>' +
-          '<p class="lead">앞부분은 잘 읽으셨나요? 뒷부분 전문은 여기서 한 번에 열려요. ' + extras + "</p>" +
+          '<h3 class="serif">어디까지 열어볼까요?</h3>' +
+          '<p class="lead">앞부분은 잘 읽으셨나요? 결정적 시기 핵심 한 줄만 가볍게 먼저 열 수도 있고, 뒷부분 전문까지 한 번에 열 수도 있어요.</p>' +
+          '<div class="plan-options">' +
+          '<article class="plan-option taste"><span class="plan-badge">가볍게 먼저</span>' +
+          '<h4 class="serif">맛보기 — 결정적 시기 한 줄</h4>' +
+          '<p class="plan-desc">' + esc(climax) + " — 연도와 월까지 핵심 한 줄로 먼저 짚어줘요.</p>" +
+          '<ul class="plan-points">' +
+          "<li>" + icon("check", "icon-sm") + "<span>시기표 핵심 한 줄 공개</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>맛보기 뒤 전체 풀이로 이어갈 수 있어요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
+          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">핵심 한 줄만</span></div>' +
+          '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 결정적 시기 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>' +
+          '<article class="plan-option full"><span class="plan-badge">추천 · 전부 열기</span>' +
+          '<h4 class="serif">' + esc(cat.label) + ' 전체 풀이</h4>' +
+          '<p class="plan-desc">남은 챕터 전문과 결정적 시기 시기표 전체를 한 번에 열어요. ' + extras + "</p>" +
+          '<ul class="plan-points">' +
+          "<li>" + icon("check", "icon-sm") + "<span>남은 정차역 챕터 전문</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>결정적 시기 시기표 전체 (연도·월)</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>" + (isCompat ? "두 사람의 시기표와 풀이 전체 복사" : "대운 노선도 · 럭키 티켓 · 풀이 전체 복사") + "</span></li></ul>" +
+          '<div class="plan-price"><span class="amount">' + cat.price + '</span><span class="per">전체 풀이</span></div>' +
+          '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="' + cat.price + ' 결제하고 전체 풀이 열기">' + cat.price + " 결제하고 전체 열기</button></article>" +
+          "</div>" +
+          '<p class="plan-note">결제하면 선택한 상품이 바로 열려요. 결제 화면에서 최종 금액을 한 번 더 확인하세요. 중복·오류 결제는 문의 메일로 알려주시면 확인 후 환불해요.</p>' +
+          '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
+          '<p class="paywall-list-title">전체 풀이에 담긴 뒷부분</p>' +
           '<ul class="paywall-list">' + locked +
           "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 정차역 — 결정적 시기 시기표</div>' +
-          '<div class="d">' + esc(climaxText(cat.id)) + "까지 연도와 월로 짚어줘요. 시기표는 전체 풀이에 포함돼요.</div></div></li></ul>" +
-          '<div class="price-box"><p><span style="opacity:.8">' + esc(cat.label) + ' 전체 풀이</span><span class="amount">' + cat.price + "</span></p>" +
-          '<span class="small">결제하면 남은 챕터 전문과 시기표가 바로 열려요. 결제 화면에서 최종 금액을 한 번 더 확인하세요. 중복·오류 결제는 문의 메일로 알려주시면 확인 후 환불해요.</span></div>' +
-          '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="' + cat.price + ' 결제하고 전체 풀이 열기">' + cat.price + " 결제하고 전체 열기</button>" +
-          '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
+          '<div class="d">' + esc(climax) + "까지 연도와 월로 짚어줘요. 핵심 한 줄은 1,000원 맛보기로, 시기표 전체는 전체 풀이에 포함돼요.</div></div></li></ul>" +
           '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="미리보기로 돌아가기">미리보기로 돌아가기</button>' +
           "</section>";
       }
@@ -5537,8 +5603,15 @@
           renderResult();
           window.scrollTo({ top: 0 });
         });
+        app.querySelectorAll("[data-open-paywall]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.paywall = true;
+            renderResult();
+            window.scrollTo({ top: 0 });
+          });
+        });
         var paywallBtn = document.getElementById("paywall-btn");
-        if (paywallBtn) paywallBtn.addEventListener("click", function () {
+        if (paywallBtn && !paywallBtn.hasAttribute("data-open-paywall")) paywallBtn.addEventListener("click", function () {
           state.paywall = true;
           renderResult();
           window.scrollTo({ top: 0 });
@@ -5551,7 +5624,11 @@
         });
         var unlock = document.getElementById("unlock-btn");
         if (unlock) unlock.addEventListener("click", function () {
-          startPayment(reading);
+          startPayment(reading, "full");
+        });
+        var taste = document.getElementById("taste-btn");
+        if (taste) taste.addEventListener("click", function () {
+          startPayment(reading, "taste");
         });
         var copy = document.getElementById("copy-btn");
         if (copy) copy.addEventListener("click", function () { copyReading(reading); });
