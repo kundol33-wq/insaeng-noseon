@@ -389,6 +389,54 @@
         box-shadow: 0 10px 24px rgba(0,0,0,0.3); transition: transform 0.1s; min-height: 3rem;
       }
       .unlock-btn:active { transform: scale(0.99); }
+      .lock-badge {
+        margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.25rem;
+        border-radius: 999px; background: var(--navy); color: var(--gold-light);
+        padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+      }
+      .lock-badge .icon-sm { width: 0.875rem; height: 0.875rem; }
+      .locked-preview { position: relative; padding: 1rem 1.25rem 1.25rem; }
+      .locked-preview .first-sentence { margin: 0; font-size: 1rem; line-height: 1.85; }
+      .blur-lines { margin-top: 1rem; display: grid; gap: 0.75rem; user-select: none; }
+      .blur-lines span {
+        display: block; height: 0.9375rem; border-radius: 999px;
+        background: linear-gradient(90deg, var(--dim), var(--border) 55%, var(--dim));
+        opacity: 0.5; filter: blur(3px);
+      }
+      .locked-fade {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 9rem; pointer-events: none;
+        background: linear-gradient(to bottom, transparent, var(--surface) 88%);
+      }
+      .locked-note {
+        position: relative; margin: 1rem 0 0; display: flex; align-items: center; gap: 0.5rem;
+        font-size: 0.875rem; font-weight: 600; color: var(--dim);
+      }
+      .locked-note .icon-sm { color: var(--accent); }
+      .unlock-teaser { margin-top: 1.25rem; }
+      .unlock-teaser .price-row { justify-content: center; margin-top: 1rem; }
+      .unlock-teaser .price-row .strike { opacity: 0.65; }
+      .unlock-teaser .price-row .zero { font-size: 1.25rem; font-weight: 700; color: var(--gold-light); }
+      .free-end {
+        margin-top: 1.25rem; border-radius: 1rem; background: var(--navy); color: var(--cream);
+        padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32);
+      }
+      .free-end .latin { color: var(--gold-light); font-size: 0.875rem; margin: 0; }
+      .free-end h3 { margin: 0.375rem 0 0; font-size: 1.375rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+      .free-end p.body { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.7; color: #c9d2e8; }
+      .paywall-list { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; text-align: left; }
+      .paywall-list li {
+        display: flex; gap: 0.75rem; align-items: flex-start;
+        border-radius: 0.75rem; background: rgba(255,255,255,0.08); padding: 0.875rem 1rem;
+      }
+      .paywall-list .icon-sm { margin-top: 0.1875rem; color: var(--gold-light); }
+      .paywall-list .t { font-weight: 700; line-height: 1.45; word-break: keep-all; }
+      .paywall-list .d { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.6; color: #c9d2e8; }
+      .paywall-back-btn {
+        margin-top: 0.75rem; width: 100%; border-radius: 0.75rem; padding: 0.75rem;
+        font-weight: 600; color: #c9d2e8; min-height: 2.75rem;
+      }
+      .progress-dots span.locked { background: transparent; box-shadow: inset 0 0 0 1.5px var(--gold); }
+      .progress-dots span.locked.current { background: var(--accent); box-shadow: 0 0 0 3px rgba(196,80,46,0.25); }
 
       .daeun-list { position: relative; margin: 1.25rem 0 0; padding: 0; list-style: none; border-left: 2px dashed var(--border); }
       .daeun-list li { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.625rem 0 0.625rem 1.5rem; }
@@ -3303,6 +3351,7 @@
         partnerInput: null,
         reading: null,
         unlocked: false,
+        paywall: false,
         step: 0,
         formError: ""
       };
@@ -3324,7 +3373,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미와 자기 성찰을 위한 콘텐츠예요.<br />중요한 결정은 풀이가 아닌 본인의 판단으로 내려주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용하고, 서버에 저장하지 않아요. 풀이를 다시 보려면 정보를 다시 입력해 주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>현재 모든 코스는 무료로 제공돼요. 유료 결제가 시작되면 가격과 환불 기준을 결제 전에 이곳과 결제 화면에 먼저 안내할게요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>1~3페이지는 무료로 전문을 공개하고, 4페이지부터는 제목과 첫 문장 미리보기로 보여줘요. 현재는 오픈 기념 무료 체험 기간이라 전체 풀이도 결제 없이 열려요. 유료 결제가 시작되면 가격과 환불 기준을 결제 전에 이곳과 결제 화면에 먼저 안내할게요.</p></div>" +
             "<div><h3>문의</h3><p>문의 이메일은 정식 오픈 시 이곳에 안내돼요. 그전까지는 풀이 화면의 복사·저장 기능을 이용해 주세요.</p></div>" +
           "</div></footer>";
       }
@@ -3343,7 +3392,7 @@
             '<span class="latin">' + esc(meta.latin) + "</span>" +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="price-row"><span class="free-pill ghost">무료로 시작하기</span><span style="opacity:.85">' + meta.sections.length + "개 정차역</span></span>" +
+            '<span class="price-row"><span class="free-pill ghost">1~3페이지 무료</span><span class="strike" style="opacity:.75">' + meta.price + '</span><span style="opacity:.85">' + meta.sections.length + "개 정차역</span></span>" +
             "</span></button>";
         }).join("");
 
@@ -3363,9 +3412,10 @@
           ["태어난 시간을 모르는데 풀이가 되나요?", "네, 돼요. 시주 빼고 년·월·일주만으로 풀이해요. 성격이랑 큰 흐름, 대운은 충분히 읽을 수 있고 시간까지 알면 말년·자식궁까지 더 정밀해져요."],
           ["음력 생일도 되나요?", "네, 돼요. 한국 음력 기준으로 양력으로 변환해 계산해요. 윤달에 태어났으면 입력 화면에서 윤달 체크해 주세요."],
           ["MBTI와 혈액형은 왜 입력하나요?", "사주 오행에 MBTI·혈액형 성향 겹쳐서 겹치는 부분이랑 충돌하는 부분을 풀이에 녹여요. 닮은 유럽 도시랑 인물 캐릭터도 매칭해줘요. 안 넣어도 풀이는 돼요. 근데 넣을수록 더 입체적이 돼요."],
-          ["풀이는 얼마나 길어요?", "종합 코스는 7개 챕터, 개별 코스는 6개 챕터예요. 챕터마다 한 정차역씩 넘기며 읽어요. 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 마지막 정차역에서 공개돼요."],
+          ["어디까지 무료로 읽을 수 있나요?", "1~3페이지까지 무료로 전문을 공개해요. 맛보기, 원국 검표와 닮은 도시, 첫 번째 정차역 챕터까지예요. 4페이지부터는 제목과 첫 문장만 미리보기로 보여주고, 나머지는 전체 풀이에서 열려요. 지금은 오픈 기념 무료 체험 기간이라 전체 풀이도 결제 없이 열 수 있어요."],
+          ["풀이는 얼마나 길어요?", "종합 코스는 7개 챕터, 개별 코스는 6개 챕터예요. 챕터마다 한 정차역씩 넘기며 읽어요. 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 전체 풀이 마지막 정차역 시기표에서 공개돼요."],
           ["풀이는 어떻게 진행되나요?", "맛보기부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어줄게요."],
-          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 대운 노선도랑 럭키 티켓까지 한 번에 확인할 수 있어요."],
+          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 시기표는 따로 파는 게 아니라 전체 풀이에 포함돼요. 대운 노선도랑 럭키 티켓까지 한 번에 확인할 수 있어요."],
           ["풀이를 다시 볼 수 있나요?", "풀이는 차장님이 매번 새로 써요. 같은 정보 입력해도 문장이 조금씩 다르게 나와요. 마음에 든 풀이는 전체 복사하거나 포토카드 저장해서 간직하세요."]
         ].map(function (f) {
           return "<details><summary>" + f[0] + icon("chevron", "icon-sm") + "</summary><p>" + f[1] + "</p></details>";
@@ -3379,20 +3429,20 @@
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">인생노선,<br />사주는 그 노선도입니다</h1>' +
-              '<p class="sub">생년월일시 여권에 찍어주세요. 밤기차 차장님이 만세력 검표하고 MBTI랑 혈액형까지 겹쳐서, 승객님 인생노선을 도시마다 멈춰 서서 읽어줄게요. 좋은 말만 하지 않아요. 맛보기부터 한 페이지씩 넘기며 읽어봐요.</p>' +
+              '<p class="sub">생년월일시 여권에 찍어주세요. 밤기차 차장님이 만세력 검표하고 MBTI랑 혈액형까지 겹쳐서, 승객님 인생노선을 도시마다 멈춰 서서 읽어줄게요. 좋은 말만 하지 않아요. 첫 3페이지는 무료로 전문을 읽어봐요. 그 뒤 노선은 제목과 첫 문장만 살짝 열어둘게요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르고 출발하기</a>" +
               '<span class="stamp">Boarding Now · 탑승 중</span></div>' +
             "</div>" +
           "</section>" +
 
           '<section class="section" id="courses">' +
-            '<div class="section-head"><h2 class="serif">여행 코스 고르기</h2><span class="note">한 역씩 넘기며 읽는 풀이</span></div>' +
+            '<div class="section-head"><h2 class="serif">여행 코스 고르기</h2><span class="note">1~3페이지 무료 · 이후 미리보기</span></div>' +
             '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택">' +
               '<img src="' + featured.image + '" alt="" aria-hidden="true" loading="lazy" decoding="async" /><span class="shade"></span>' +
               '<span class="inner"><span class="latin">' + featured.latin + " · Seoul → Europa</span>" +
               '<span class="label serif">' + featured.label + "</span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="free-pill">무료로 시작하기</span><span style="opacity:.85">' + featured.sections.length + "개 정차역</span>" + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span class="free-pill">1~3페이지 무료로 읽기</span><span class="strike" style="opacity:.75">' + featured.price + '</span><span style="opacity:.85">' + featured.sections.length + "개 정차역 · 시기표 포함</span>" + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
@@ -3401,7 +3451,7 @@
             [
               ["stamp", "여권 발급", "이름이랑 생년월일시, MBTI랑 혈액형 입력해요. 양력·음력 다 가능하고 태어난 시간 몰라도 출발할 수 있어요."],
               ["ticket", "차장님의 검표", "절기 기준으로 년주·월주·일주·시주 정확히 계산해서 사주팔자랑 오행, 대운·세운·월운 노선을 확정해요."],
-              ["train", "도시마다 정차하며 풀이", "차장님이 도시마다 멈춰 서서 원국 근거랑 구체적인 시기 짚어가며 승객님 이야기를 풀어줘요. 닮은 유럽 도시랑 인물 캐릭터, 포토카드도 발급돼요."]
+              ["train", "도시마다 정차하며 풀이", "차장님이 도시마다 멈춰 서서 원국 근거랑 구체적인 시기 짚어가며 승객님 이야기를 풀어줘요. 첫 3페이지는 무료로 전문을, 4페이지부터는 제목과 첫 문장 미리보기로 보여줘요. 닮은 유럽 도시랑 인물 캐릭터, 포토카드도 발급돼요."]
             ].map(function (s, i) {
               return "<li>" + (i < 2 ? '<span class="rail"></span>' : "") +
                 '<span class="dot">' + icon(s[0]) + "</span><div>" +
@@ -3412,8 +3462,8 @@
           '<section class="section"><div class="included">' +
             '<p class="latin">What\'s Included</p><h2 class="serif">티켓 한 장에 담긴 것들</h2>' +
             "<ul>" + included + "</ul>" +
-            '<div class="anchor"><span class="free">먼저 무료로 읽어보세요</span>' +
-            '<p class="small">맛보기부터 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 마지막 정차역에서는 돈·일·인연 흐름이 정점에 닿는 결정적 시기를 공개해요.</p></div>' +
+            '<div class="anchor"><span class="free">1~3페이지 무료 전문 공개</span>' +
+            '<p class="small">4페이지부터는 제목과 첫 문장만 미리보기로 보여줘요. 전체 풀이를 열면 남은 챕터 전문과 돈·일·인연 흐름이 정점에 닿는 결정적 시기 시기표까지 한 번에 확인할 수 있어요. 지금은 오픈 기념 무료 체험으로 결제 없이 열려요.</p></div>' +
           "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">오픈 준비 중</span></div>' +
@@ -3606,9 +3656,9 @@
           (isCompat ? personFormHtml("p2", "PASSENGER 2 · 여행 메이트", state.partnerInput) : "") +
           (state.formError ? '<p class="form-error" id="form-error" role="alert" tabindex="-1" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
           '<button type="button" class="submit-btn" id="submit-btn" aria-label="풀이 시작하기">' + icon("train") +
-          (isCompat ? "출발하기 — 궁합 맛보기 받기" : "출발하기 — 무료 맛보기 받기") + "</button>" +
+          (isCompat ? "출발하기 — 1~3페이지 무료로 읽기" : "출발하기 — 1~3페이지 무료로 읽기") + "</button>" +
           '<p class="form-note">년주·월주는 입춘이랑 절기 기준으로 계산해요. 입력하신 생년월일시는 풀이 생성에만 사용하고 저장하지 않아요.<br />' +
-          '<strong style="color:var(--accent)">맛보기부터 정차역 챕터까지</strong> 한 페이지씩 넘기며 보여줄게요.</p>' +
+          '<strong style="color:var(--accent)">1~3페이지는 무료로 전문을</strong> 보여줄게요. 4페이지부터는 제목과 첫 문장 미리보기예요. 전체 풀이에는 결정적 시기 시기표까지 포함돼요.</p>' +
           siteFooter() +
           "</main>";
         bindPersonForm("p1", state.input);
@@ -3692,6 +3742,7 @@
       function runReading(cat, reading) {
         state.reading = reading;
         state.unlocked = false;
+        state.paywall = false;
         state.step = 0;
         var stopLoading = startLoading(cat);
         var started = Date.now();
@@ -3857,28 +3908,41 @@
         return map[catId] || "흐름이 정점에 닿는 결정적 시기";
       }
 
+      var FREE_PAGES = 3;
+      function isLockedStep(step) { return !state.unlocked && step >= FREE_PAGES; }
       function progressHtml(step, total, label) {
         var dots = "";
         for (var i = 0; i < total; i++) {
-          dots += '<span class="' + (i < step ? "done" : i === step ? "current" : "") + '"></span>';
+          var cls = (i < step ? "done" : i === step ? "current" : "") +
+            (!state.unlocked && i >= FREE_PAGES ? " locked" : "");
+          dots += '<span class="' + cls.trim() + '"></span>';
         }
         return '<div class="progress-wrap" aria-label="진행 상황">' +
           '<div class="progress-meta"><span class="now">' + esc(label) + "</span>" +
-          '<span class="count">' + (step + 1) + " / " + total + " 역</span></div>" +
+          '<span class="count">' + (step + 1) + " / " + total + " 페이지</span></div>" +
           '<div class="progress-track"><div class="progress-fill" style="width:' + Math.round(((step + 1) / total) * 100) + '%"></div></div>' +
           '<div class="progress-dots" aria-hidden="true">' + dots + "</div></div>";
       }
 
       function stepNavHtml(step, total, canNext) {
         if (step <= 0 && !canNext) return "";
+        var nextLabel = "다음 정차역으로", nextIcon = "arrowRight";
+        if (!state.unlocked && step === FREE_PAGES - 1) { nextLabel = "4페이지 미리보기"; nextIcon = "lock"; }
+        else if (isLockedStep(step)) { nextLabel = "다음 미리보기"; nextIcon = "lock"; }
         return '<nav class="step-nav" aria-label="정차역 이동">' +
           (step > 0
             ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="이전 정차역으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "이전 역으로</button>"
             : "") +
           (canNext
-            ? '<button type="button" class="next-btn" id="next-btn" aria-label="다음 정차역으로 이동하기">다음 정차역으로' + icon("arrowRight", "icon-sm") + "</button>"
+            ? '<button type="button" class="next-btn" id="next-btn" aria-label="' + nextLabel + '">' + nextLabel + icon(nextIcon, "icon-sm") + "</button>"
             : "") +
           "</nav>";
+      }
+      function pageLabel(labels, step) {
+        if (state.paywall && !state.unlocked) return "전체 풀이 열기";
+        if (step < FREE_PAGES) return labels[step] + " · 무료 전문";
+        if (isLockedStep(step)) return labels[step] + " · 잠금 미리보기";
+        return labels[step];
       }
 
       function chapterHtml(section, i, totalChapters) {
@@ -3935,14 +3999,99 @@
           .sort(function (x, y) { return x.sortKey - y.sortKey; }).slice(0, 6);
       }
 
-      function unlockHtml(cat) {
-        return '<section class="unlock">' + icon("lockOpen") +
-          '<h3 class="serif">마지막 정차역, 결정적 시기만 남았어요</h3>' +
-          '<p class="lead">여기까지 한 역씩 잘 왔어요. 전체 코스 열면 마지막 역에서 ' + climaxText(cat.id) + "까지 연도와 월 짚어서 확인할 수 있어요.</p>" +
+      function firstSentence(body, maxLen) {
+        var text = String(body || "").replace(/\s+/g, " ").trim();
+        if (!text) return "";
+        var m = text.match(/^.*?[.!?。](?=\s|$)/);
+        var sentence = m ? m[0] : text;
+        // "봐봐요."처럼 첫 문장이 너무 짧으면 다음 문장까지 붙여 미리보기가 비지 않게 한다.
+        while (sentence.length < 30 && sentence.length < text.length) {
+          var rest = text.slice(sentence.length).trim();
+          var next = rest.match(/^.*?[.!?。](?=\s|$)/);
+          if (!next) break;
+          sentence += " " + next[0];
+        }
+        var limit = maxLen || 200;
+        if (sentence.length > limit) sentence = sentence.slice(0, limit).trim() + "…";
+        return sentence;
+      }
+      function blurLinesHtml() {
+        var widths = [100, 94, 98, 88, 96, 72];
+        return '<div class="blur-lines" aria-hidden="true">' + widths.map(function (w) {
+          return '<span style="width:' + w + '%"></span>';
+        }).join("") + "</div>";
+      }
+      function unlockTeaserHtml(cat, lead) {
+        return '<section class="unlock unlock-teaser">' + icon("lock") +
+          '<h3 class="serif">여기부터는 전체 풀이에서 열려요</h3>' +
+          '<p class="lead">' + lead + "</p>" +
+          '<div class="price-row"><span style="opacity:.8">정가</span><span class="strike">' + cat.price + "</span>" +
+          '<span style="font-weight:600">오픈 기념 무료 체험</span><span class="zero">0원</span></div>' +
+          '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
+          "</section>";
+      }
+      function lockedChapterHtml(section, i, totalChapters, cat) {
+        var arcLabels = ["출발역", "첫 번째 갈림길", "창밖이 바뀌는 구간", "환승역", "노선이 깊어지는 구간", "종착역 앞", "종착역 앞"];
+        var arc = i === (totalChapters || 0) - 1 ? "종착역 앞" : arcLabels[Math.min(i, arcLabels.length - 1)];
+        var remaining = totalChapters - i;
+        return '<div class="chapters"><article class="chapter"><div class="chapter-head">' +
+          '<span class="chapter-num serif">' + (i + 1) + "</span>" +
+          '<div style="min-width:0"><h4 class="serif">' + esc(section.title) + "</h4>" +
+          '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p></div>" +
+          '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span>" +
+          "</div>" +
+          '<div class="locked-preview"><p class="first-sentence">' + esc(firstSentence(section.body)) + "</p>" +
+          blurLinesHtml() + '<div class="locked-fade" aria-hidden="true"></div>' +
+          '<p class="locked-note">' + icon("lock", "icon-sm") + "제목과 첫 문장만 미리보기예요. 전문은 전체 풀이에서 열려요.</p>" +
+          "</div></article></div>" +
+          unlockTeaserHtml(cat, "이 챕터 전문부터 남은 " + remaining + "개 챕터, 마지막 정차역의 " +
+            climaxText(cat.id) + " 시기표까지 전체 풀이에 한 번에 담겨 있어요.");
+      }
+      function lockedTimelineHtml(cat, isCompat) {
+        return '<div class="chapters"><article class="chapter"><div class="chapter-head">' +
+          '<span class="chapter-num serif">' + icon("ticket", "icon-sm") + "</span>" +
+          '<div style="min-width:0"><h4 class="serif">마지막 정차역 — 결정적 시기</h4>' +
+          '<p class="station">종착역 · <span class="latin">The Decisive Moment</span></p></div>' +
+          '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span>" +
+          "</div>" +
+          '<div class="locked-preview"><p class="first-sentence">' + esc(climaxText(cat.id)) +
+          ", 원국에 선명히 찍혀 있어요.</p>" +
+          blurLinesHtml() + '<div class="locked-fade" aria-hidden="true"></div>' +
+          '<p class="locked-note">' + icon("lock", "icon-sm") + "연도와 월까지 짚는 시기표는 전체 풀이에 포함돼요.</p>" +
+          "</div></article></div>" +
+          unlockTeaserHtml(cat, isCompat
+            ? "남은 챕터 전문과 두 사람의 결정적 시기 시기표까지 전체 풀이에 한 번에 담겨 있어요."
+            : "남은 챕터 전문과 결정적 시기 시기표, 대운 노선도와 럭키 티켓까지 전체 풀이에 한 번에 담겨 있어요.");
+      }
+      function freeEndNoticeHtml(cat, sections) {
+        var remaining = sections.length - 1;
+        return '<section class="free-end"><p class="latin">Free Preview · 1–3 Pages</p>' +
+          '<h3 class="serif">무료 전문은 3페이지까지예요</h3>' +
+          '<p class="body">다음 페이지부터는 제목과 첫 문장만 미리보기로 보여줘요. 전체 풀이를 열면 남은 ' + remaining +
+          "개 챕터 전문과 " + climaxText(cat.id) + " 시기표까지 한 번에 확인할 수 있어요. 지금은 오픈 기념 무료 체험으로 결제 없이 열려요.</p>" +
+          '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
+          "</section>";
+      }
+      function paywallHtml(cat, sections, isCompat) {
+        var locked = sections.slice(1).map(function (sec, i) {
+          return "<li>" + icon("lock", "icon-sm") + '<div style="min-width:0"><div class="t">' +
+            (i + 2) + "번째 정차역 · " + esc(sec.city) + " — " + esc(sec.title) + '</div>' +
+            '<div class="d">' + esc(firstSentence(sec.body, 110)) + "</div></div></li>";
+        }).join("");
+        var extras = isCompat
+          ? "두 사람의 결정적 시기 시기표와 풀이 전체 복사까지 포함돼요."
+          : "결정적 시기 시기표, 대운 노선도, 럭키 티켓, 풀이 전체 복사까지 포함돼요.";
+        return '<section class="unlock" style="margin-top:1rem">' + icon("lockOpen") +
+          '<h3 class="serif">전체 풀이 열기</h3>' +
+          '<p class="lead">1~3페이지 무료 전문은 잘 읽으셨나요? 4페이지부터의 전문은 여기서 한 번에 열려요. ' + extras + "</p>" +
+          '<ul class="paywall-list">' + locked +
+          "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 정차역 — 결정적 시기 시기표</div>' +
+          '<div class="d">' + esc(climaxText(cat.id)) + "까지 연도와 월로 짚어줘요. 시기표는 전체 풀이에 포함돼요.</div></div></li></ul>" +
           '<div class="price-box"><p><span style="opacity:.8">정가</span><span class="strike">' + cat.price + "</span></p>" +
           '<p><span style="font-weight:600">오픈 기념 무료 체험</span><span class="zero">0원</span></p>' +
-          '<span class="small">지금은 체험 기간이라 결제 없이 바로 열려요. 정식 오픈 후에는 카페 두 잔 값도 안 되는 정가로 평생 간직할 인생 노선도 받는 셈이에요. 리포트 PDF 소장본이랑 차장님께 추가 질문 3회도 정식 오픈 시 포함돼요.</span></div>' +
-          '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="전체 코스 열고 마지막 역 보기">전체 코스 열고 마지막 역 보기</button>' +
+          '<span class="small">지금은 오픈 기념 무료 체험 기간이라 결제 없이 바로 열려요. 정식 오픈 후에는 정가로 전체 풀이를 열 수 있고, 가격과 환불 기준은 결제 전에 먼저 안내할게요.</span></div>' +
+          '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="오픈 기념 무료 체험으로 전체 풀이 열기">오픈 기념 무료 체험으로 전체 열기</button>' +
+          '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="미리보기로 돌아가기">미리보기로 돌아가기</button>' +
           "</section>";
       }
 
@@ -4016,7 +4165,9 @@
           .concat(["마지막 정차역 · 결정적 시기"]);
 
         var page = "";
-        if (step === 0) {
+        if (state.paywall && !state.unlocked) {
+          page = paywallHtml(cat, sections, false);
+        } else if (step === 0) {
           page =
             '<section class="boarding fade-rise" style="margin-top:1rem">' +
               '<div class="bp-head"><span class="left">' + icon("train", "icon-sm") + esc(cat.label) + "</span>" +
@@ -4054,9 +4205,12 @@
             photocardHtml();
         } else if (step < 2 + sections.length) {
           var idx = step - 2;
-          page = chapterHtml(sections[idx], idx, sections.length);
+          page = isLockedStep(step)
+            ? lockedChapterHtml(sections[idx], idx, sections.length, cat)
+            : chapterHtml(sections[idx], idx, sections.length) +
+              (step === FREE_PAGES - 1 && !state.unlocked ? freeEndNoticeHtml(cat, sections) : "");
         } else if (!state.unlocked) {
-          page = unlockHtml(cat);
+          page = lockedTimelineHtml(cat, false);
         } else {
           page =
             timelineHtml(reading.forecast) +
@@ -4072,13 +4226,13 @@
             }).join("") + "</div></section>";
         }
 
-        var canNext = step < maxStep;
+        var canNext = step < maxStep && !(state.paywall && !state.unlocked);
         app.innerHTML =
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
-          progressHtml(step, total, labels[step]) +
+          progressHtml(step, total, pageLabel(labels, step)) +
           page +
-          stepNavHtml(step, total, canNext) +
+          (state.paywall && !state.unlocked ? "" : stepNavHtml(step, total, canNext)) +
           siteFooter() +
           "</main>";
 
@@ -4121,7 +4275,9 @@
           .concat(["마지막 정차역 · 결정적 시기"]);
 
         var page = "";
-        if (step === 0) {
+        if (state.paywall && !state.unlocked) {
+          page = paywallHtml(cat, sections, true);
+        } else if (step === 0) {
           var teaserParts = compat.reasons.map(function (r) { return r.text; });
           if (compat.mbtiNote) teaserParts.push(compat.mbtiNote);
           if (compat.bloodNote) teaserParts.push("혈액형으로 보면 " + compat.bloodNote);
@@ -4152,9 +4308,12 @@
             photocardHtml();
         } else if (step < 2 + sections.length) {
           var idx = step - 2;
-          page = chapterHtml(sections[idx], idx, sections.length);
+          page = isLockedStep(step)
+            ? lockedChapterHtml(sections[idx], idx, sections.length, cat)
+            : chapterHtml(sections[idx], idx, sections.length) +
+              (step === FREE_PAGES - 1 && !state.unlocked ? freeEndNoticeHtml(cat, sections) : "");
         } else if (!state.unlocked) {
-          page = unlockHtml(cat);
+          page = lockedTimelineHtml(cat, true);
         } else {
           page =
             timelineHtml(compatForecast(reading)) +
@@ -4164,13 +4323,13 @@
             "</div>";
         }
 
-        var canNext = step < maxStep;
+        var canNext = step < maxStep && !(state.paywall && !state.unlocked);
         app.innerHTML =
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
-          progressHtml(step, total, labels[step]) +
+          progressHtml(step, total, pageLabel(labels, step)) +
           page +
-          stepNavHtml(step, total, canNext) +
+          (state.paywall && !state.unlocked ? "" : stepNavHtml(step, total, canNext)) +
           siteFooter() +
           "</main>";
 
@@ -4206,9 +4365,22 @@
           renderResult();
           window.scrollTo({ top: 0 });
         });
+        var paywallBtn = document.getElementById("paywall-btn");
+        if (paywallBtn) paywallBtn.addEventListener("click", function () {
+          state.paywall = true;
+          renderResult();
+          window.scrollTo({ top: 0 });
+        });
+        var paywallBack = document.getElementById("paywall-back-btn");
+        if (paywallBack) paywallBack.addEventListener("click", function () {
+          state.paywall = false;
+          renderResult();
+          window.scrollTo({ top: 0 });
+        });
         var unlock = document.getElementById("unlock-btn");
         if (unlock) unlock.addEventListener("click", function () {
           state.unlocked = true;
+          state.paywall = false;
           renderResult();
           window.scrollTo({ top: 0 });
         });
