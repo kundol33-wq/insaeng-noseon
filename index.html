@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d1a36" />
     <link rel="canonical" href="https://insaeng-noseon.vercel.app/" />
     <meta name="description" content="인생노선 — 생년월일시를 입력하면 밤기차 차장님이 만세력을 검표하고 유럽 도시마다 정차하며 사주를 딱 짚어줘요." />
@@ -31,15 +31,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
     <style>
+      /* 밤기차 톤 고정: 기기 라이트/다크 모드와 무관하게 항상 네이비 배경.
+         크림색은 티켓·여권 같은 종이 카드(--paper)에만 남긴다 */
       :root {
-        color-scheme: light dark;
-        --bg: #efe6cf;
-        --surface: #f7f0df;
-        --surface2: #fffaf0;
-        --text: #1b2a4a;
-        --dim: #6b6a5e;
-        --border: #d8cba6;
-        --accent: #c4502e;
+        color-scheme: dark;
+        --bg: #0d1a36;
+        --surface: #16294f;
+        --surface2: #1b3260;
+        --text: #f2ead2;
+        --dim: #a8b0c4;
+        --border: #2c4470;
+        --accent: #e0683f;
         --navy: #14264c;
         --navy-deep: #0d1a36;
         --gold: #c9a227;
@@ -49,26 +51,12 @@
         --cream: #f7f0df;
         --cream-dim: #e9e0c8;
         --mist: #a8b0c4;
-        --deco-star: rgba(20, 38, 76, 0.16);
-        --deco-glow: rgba(201, 162, 39, 0.13);
-        --deco-route-opacity: 0.22;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d1a36;
-          --surface: #16294f;
-          --surface2: #1b3260;
-          --text: #f2ead2;
-          --dim: #a8b0c4;
-          --border: #2c4470;
-          --accent: #e0683f;
-          --deco-star: rgba(232, 201, 106, 0.2);
-          --deco-glow: rgba(201, 162, 39, 0.05);
-          --deco-route-opacity: 0.26;
-        }
+        --deco-star: rgba(232, 201, 106, 0.55);
+        --deco-glow: rgba(201, 162, 39, 0.05);
+        --deco-route-opacity: 0.26;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; background: var(--bg); }
       body {
         margin: 0;
         /* 히어로 사진의 따뜻한 조명이 아래 배경으로 번지는 빛무리 */
@@ -134,9 +122,38 @@
       @keyframes fade-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
       .fade-rise { animation: fade-rise 0.55s ease both; }
       @media (prefers-reduced-motion: reduce) {
-        .train-window img, .track-line, .fade-rise { animation: none; }
+        .train-window img, .track-line, .fade-rise,
+        .starfield::before, .starfield::after, .hero::after { animation: none; }
         html { scroll-behavior: auto; }
       }
+
+      /* ---------- 별 반짝이는 밤하늘 배경 (모바일·데스크톱 공통) ---------- */
+      #app { position: relative; z-index: 1; }
+      .starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+      .starfield::before, .starfield::after {
+        content: ""; position: absolute; inset: 0;
+      }
+      .starfield::before {
+        background-image:
+          radial-gradient(circle, var(--deco-glow), transparent 70%),
+          radial-gradient(circle, var(--deco-glow), transparent 70%),
+          radial-gradient(var(--deco-star) 1px, transparent 1.6px),
+          radial-gradient(rgba(242, 234, 210, 0.5) 1px, transparent 1.6px);
+        background-size: 60rem 60rem, 52rem 52rem, 140px 140px, 220px 220px;
+        background-position: -22rem -24rem, calc(100% + 20rem) -26rem, 0 0, 70px 110px;
+        background-repeat: no-repeat, no-repeat, repeat, repeat;
+        animation: twinkle 3.4s ease-in-out infinite alternate;
+      }
+      .starfield::after {
+        background-image:
+          radial-gradient(rgba(232, 201, 106, 0.85) 1.3px, transparent 2px),
+          radial-gradient(rgba(242, 234, 210, 0.75) 1px, transparent 1.8px);
+        background-size: 190px 190px, 260px 260px;
+        background-position: 45px 80px, 130px 30px;
+        background-repeat: repeat;
+        animation: twinkle 2.6s ease-in-out -1.3s infinite alternate-reverse;
+      }
+      @keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
 
       /* ---------- 홈 ---------- */
       .wrap-home { margin: 0 auto; width: 100%; max-width: 48rem; padding-bottom: 4rem; }
@@ -152,7 +169,19 @@
           linear-gradient(to top, rgba(5,10,26,0.84), rgba(5,10,26,0.34) 46%, transparent 64%),
           linear-gradient(to bottom, rgba(5,10,26,0.2), transparent 26%);
       }
-      .hero-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.25rem 2.75rem; color: var(--cream); text-shadow: 0 2px 18px rgba(3,7,20,0.85), 0 1px 4px rgba(3,7,20,0.95); }
+      .hero::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background-image:
+          radial-gradient(rgba(232, 201, 106, 0.9) 1.3px, transparent 2px),
+          radial-gradient(rgba(242, 234, 210, 0.8) 1px, transparent 1.8px);
+        background-size: 170px 170px, 240px 240px;
+        background-position: 30px 20px, 110px 70px;
+        background-repeat: repeat;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+        mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.55) 42%, transparent 68%);
+        animation: twinkle 2.9s ease-in-out -0.7s infinite alternate;
+      }
+      .hero-text { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 1.25rem 2.75rem; color: var(--cream); text-shadow: 0 2px 18px rgba(3,7,20,0.85), 0 1px 4px rgba(3,7,20,0.95); }
       .hero-text .latin { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.02em; color: #f4dc96; margin: 0; }
       .hero-text h1 { margin: 0.25rem 0 0; font-size: 2.125rem; font-weight: 700; line-height: 1.25; word-break: keep-all; }
       .hero-text .sub { margin: 0.5rem 0 0; max-width: 28rem; font-size: 0.875rem; line-height: 1.6; color: #fdf6e3; }
@@ -207,12 +236,13 @@
       .steps .dot {
         z-index: 1; display: flex; height: 2.5rem; width: 2.5rem; flex-shrink: 0;
         align-items: center; justify-content: center; border-radius: 999px;
+        border: 1px solid rgba(201, 162, 39, 0.45);
         background: var(--navy); color: var(--gold-light);
       }
       .steps .title { font-weight: 600; margin: 0; }
       .steps .body { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.6; color: var(--dim); }
 
-      .included { border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 12px 28px rgba(13,26,54,0.3); }
+      .included { border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 12px 28px rgba(13,26,54,0.3); }
       .included .latin { font-size: 0.875rem; color: var(--gold-light); margin: 0; }
       .included h2 { margin: 0.25rem 0 0; font-size: 1.5rem; font-weight: 700; }
       .included ul { margin: 1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.625rem; font-size: 0.875rem; }
@@ -241,6 +271,7 @@
       }
       .daily {
         margin-top: 1rem; overflow: hidden; border-radius: 1rem;
+        color-scheme: light;
         background: var(--paper); color: var(--paper-text);
         box-shadow: 0 16px 36px rgba(13,26,54,0.28);
       }
@@ -337,7 +368,7 @@
       .form-head h2 { margin: 0.25rem 0 0; font-size: 1.875rem; font-weight: 700; }
       .form-head .desc { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--dim); }
 
-      .boarding { position: relative; margin-top: 1.5rem; overflow: hidden; border-radius: 1rem; background: var(--paper); color: var(--paper-text); box-shadow: 0 16px 36px rgba(13,26,54,0.28); }
+      .boarding { position: relative; margin-top: 1.5rem; overflow: hidden; border-radius: 1rem; color-scheme: light; background: var(--paper); color: var(--paper-text); box-shadow: 0 16px 36px rgba(13,26,54,0.28); }
       .bp-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: var(--navy); padding: 0.75rem 1.25rem; color: var(--cream); }
       .bp-head .left { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; }
       .bp-head .left .icon-sm { color: var(--gold-light); }
@@ -435,7 +466,7 @@
       .element-row { display: flex; align-items: center; gap: 0.75rem; }
       .element-dot {
         display: flex; height: 2rem; width: 2rem; flex-shrink: 0; align-items: center; justify-content: center;
-        border-radius: 999px; font-weight: 700; color: #fff;
+        border-radius: 999px; font-weight: 700; color: var(--navy-deep);
       }
       .element-main { min-width: 0; flex: 1; }
       .element-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 0.875rem; }
@@ -455,6 +486,7 @@
       .chapter-head { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px dashed var(--border); padding: 1rem 1.25rem; }
       .chapter-num {
         display: flex; height: 2.25rem; width: 2.25rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border: 1px solid rgba(201, 162, 39, 0.45);
         border-radius: 999px; background: var(--navy); font-weight: 700; color: var(--gold-light);
       }
       .chapter-head h4 { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
@@ -479,7 +511,7 @@
       .daymaster-figure .station-figure img, .result-section .station-figure img { aspect-ratio: 21 / 9; }
       .result-section .station-figure { margin: 1rem 0; box-shadow: 0 12px 28px rgba(13,26,54,0.25); }
 
-      .unlock { position: relative; margin-top: 1.25rem; overflow: hidden; border-radius: 1rem; background: var(--navy); padding: 1.5rem; text-align: center; color: var(--cream); box-shadow: 0 16px 36px rgba(13,26,54,0.35); }
+      .unlock { position: relative; margin-top: 1.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); padding: 1.5rem; text-align: center; color: var(--cream); box-shadow: 0 16px 36px rgba(13,26,54,0.35); }
       .unlock .icon { margin: 0 auto; width: 1.75rem; height: 1.75rem; color: var(--gold-light); display: block; }
       .unlock h3 { margin: 0.75rem 0 0; font-size: 1.5rem; font-weight: 700; }
       .unlock .lead { margin: 0.5rem auto 0; max-width: 24rem; font-size: 0.875rem; line-height: 1.65; color: #c9d2e8; }
@@ -523,7 +555,7 @@
       .payment-notice { margin: 0.875rem auto 0; max-width: 24rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1); padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.65; color: #f2ead2; }
       .payment-notice[hidden] { display: none; }
       .free-end {
-        margin-top: 1.25rem; border-radius: 1rem; background: var(--navy); color: var(--cream);
+        margin-top: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream);
         padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32);
       }
       .free-end .latin { color: var(--gold-light); font-size: 0.875rem; margin: 0; }
@@ -552,7 +584,7 @@
       .daeun-age { width: 6rem; flex-shrink: 0; font-size: 0.875rem; color: var(--dim); }
       .daeun-age.current { font-weight: 700; color: var(--text); }
       .daeun-pillar { border-radius: 0.5rem; background: var(--surface); padding: 0.375rem 0.75rem; font-weight: 700; white-space: nowrap; }
-      .daeun-pillar.current { background: var(--navy); color: var(--cream); }
+      .daeun-pillar.current { border: 1px solid rgba(201, 162, 39, 0.45); background: var(--navy); color: var(--cream); }
       .daeun-pillar .hj { font-size: 0.875rem; opacity: 0.7; }
       .daeun-tg { font-size: 0.875rem; color: var(--dim); white-space: nowrap; }
       .daeun-list .stamp { margin-left: auto; flex-shrink: 0; transform: rotate(-2deg); font-size: 10px; color: var(--accent); white-space: nowrap; }
@@ -573,8 +605,8 @@
         border-radius: 0.75rem; padding: 0.875rem; font-weight: 600; min-height: 3rem;
         background: var(--surface); box-shadow: 0 2px 8px rgba(13,26,54,0.08); color: var(--text);
       }
-      .action-btn.primary { background: var(--navy); color: var(--cream); }
-      .action-btn .ok { color: #16a34a; }
+      .action-btn.primary { border: 1px solid var(--border); background: var(--navy); color: var(--cream); }
+      .action-btn .ok { color: #4ade80; }
 
       .rerun { margin-top: 2rem; }
       .rerun h4 { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
@@ -582,7 +614,7 @@
       .rerun-chip { border-radius: 999px; background: var(--surface); padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(13,26,54,0.08); min-height: 2.75rem; color: var(--text); }
 
       /* ---------- 도시 매칭 · 포토카드 ---------- */
-      .city-match { margin-top: 2rem; overflow: hidden; border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 16px 36px rgba(13,26,54,0.35); }
+      .city-match { margin-top: 2rem; overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 16px 36px rgba(13,26,54,0.35); }
       .city-match .inner { padding: 1.5rem 1.25rem; text-align: center; }
       .city-match .latin { color: var(--gold-light); font-size: 0.875rem; margin: 0; }
       .city-match h3 { margin: 0.375rem 0 0; font-size: 1rem; font-weight: 600; color: #c9d2e8; }
@@ -623,30 +655,12 @@
       .prev-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 0.75rem; background: var(--surface); box-shadow: 0 2px 8px rgba(13,26,54,0.1); padding: 0.875rem 1rem; font-weight: 600; color: var(--text); min-height: 3.25rem; }
       .next-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.75rem; background: var(--accent); color: #fff; padding: 0.875rem 1rem; font-size: 1.0625rem; font-weight: 700; box-shadow: 0 10px 24px rgba(196,80,46,0.32); min-height: 3.25rem; transition: transform 0.1s; }
       .next-btn:active { transform: scale(0.99); }
-      .climax-callout { margin-top: 1rem; border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32); }
+      .climax-callout { margin-top: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32); }
       .climax-callout .latin { color: var(--gold-light); font-size: 0.875rem; margin: 0; }
       .climax-callout .when { margin: 0.375rem 0 0; font-size: 1.625rem; font-weight: 700; line-height: 1.3; }
       .climax-callout .why { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.7; color: #c9d2e8; }
 
       /* ---------- 넓은 화면: 배경 장식 + 데스크톱 레이아웃 ---------- */
-      @media (min-width: 768px) {
-        #app { position: relative; z-index: 1; }
-        body::before {
-          content: "";
-          position: fixed;
-          inset: 0;
-          z-index: 0;
-          pointer-events: none;
-          background-image:
-            radial-gradient(circle, var(--deco-glow), transparent 70%),
-            radial-gradient(circle, var(--deco-glow), transparent 70%),
-            radial-gradient(var(--deco-star) 1px, transparent 1.6px),
-            radial-gradient(var(--deco-star) 1px, transparent 1.6px);
-          background-size: 60rem 60rem, 52rem 52rem, 140px 140px, 220px 220px;
-          background-position: -22rem -24rem, calc(100% + 20rem) -26rem, 0 0, 70px 110px;
-          background-repeat: no-repeat, no-repeat, repeat, repeat;
-        }
-      }
       @media (min-width: 1024px) {
         html, body { overflow-x: hidden; overflow-x: clip; }
         .wrap-home { max-width: 72rem; }
@@ -713,6 +727,7 @@
     </style>
   </head>
   <body>
+    <div class="starfield" aria-hidden="true"></div>
     <div id="app"></div>
     <noscript><p style="padding:2rem 1.25rem;text-align:center;line-height:1.7">인생노선 풀이는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜고 다시 열어주세요.</p></noscript>
     <script>
@@ -1100,27 +1115,27 @@
       };
 
       var ELEMENT_INFO = {
-        목: { country: "오스트리아의 숲", latin: "Wienerwald", color: "#2e7d4f", colorName: "초록",
+        목: { country: "오스트리아의 숲", latin: "Wienerwald", color: "#57b87e", colorName: "초록",
           trait: "성장하고 뻗어나가는 기운", excess: "고집이랑 화가 치밀고 벌여놓은 일만 많아져요", lack: "시작하는 힘이 약해지고 결정을 자꾸 미뤄요",
           organ: "간·담과 근육, 눈", routine: "아침에 산책하고 스트레칭으로 몸을 깨우세요. 초록 보이는 곳에서 쉬는 게 약이에요",
           item: "작은 화분이나 나무 소재 소품", food: "신맛 나는 과일과 나물 반찬", number: "3 · 8",
           cities: ["빈", "뮌헨", "루체른"], cityLatin: "Wien" },
-        화: { country: "스페인의 태양", latin: "Sevilla", color: "#c4502e", colorName: "붉은색",
+        화: { country: "스페인의 태양", latin: "Sevilla", color: "#e8835f", colorName: "붉은색",
           trait: "밝히고 표현하는 기운", excess: "감정이 출렁이고 말이 앞서서 후회할 일이 늘어요", lack: "표현이 줄고 의욕이 가라앉아요",
           organ: "심장과 혈액순환, 눈", routine: "햇빛 쬐며 걸으세요. 땀 나는 운동으로 열을 돌려야 돼요",
           item: "향초나 붉은 스카프", food: "따뜻하고 살짝 매콤한 음식", number: "2 · 7",
           cities: ["세비야", "마드리드", "니스"], cityLatin: "Sevilla" },
-        토: { country: "이탈리아의 대지", latin: "Toscana", color: "#b8862b", colorName: "황토색·베이지",
+        토: { country: "이탈리아의 대지", latin: "Toscana", color: "#d9a441", colorName: "황토색·베이지",
           trait: "중심을 잡고 품는 기운", excess: "걱정이랑 고집이 늘고 몸이 무거워져요", lack: "마음이 붕 뜨고 생활 리듬이 흔들려요",
           organ: "비위와 소화기", routine: "밥이랑 잠 시간을 일정하게 지키세요. 흙 밟는 산책이 중심을 잡아줘요",
           item: "도자기 컵이나 가죽 지갑", food: "고구마·감자 같은 뿌리채소", number: "5 · 0",
           cities: ["토스카나", "프라하", "잘츠부르크"], cityLatin: "Toscana" },
-        금: { country: "스위스의 금고", latin: "Zürich", color: "#7d828c", colorName: "흰색·은색",
+        금: { country: "스위스의 금고", latin: "Zürich", color: "#aab0ba", colorName: "흰색·은색",
           trait: "다듬고 결단하는 기운", excess: "예민하고 날카로워져서 관계에 금이 가요", lack: "마무리가 약해지고 결단이 늦어져요",
           organ: "폐와 대장, 피부", routine: "깊게 숨 쉬고 주변을 정리하세요. 금속 소품 하나 가까이 두는 것도 좋아요",
           item: "은색 액세서리나 금속 볼펜", food: "흰살생선과 알싸한 채소", number: "4 · 9",
           cities: ["취리히", "빈", "코펜하겐"], cityLatin: "Zürich" },
-        수: { country: "네덜란드의 운하", latin: "Amsterdam", color: "#2b5ea7", colorName: "검은색·남색",
+        수: { country: "네덜란드의 운하", latin: "Amsterdam", color: "#6ea8e8", colorName: "검은색·남색",
           trait: "흐르고 스며드는 지혜의 기운", excess: "생각이 깊어져서 우울해지거나 결정이 늦어져요", lack: "유연함이 줄고 조급해져요",
           organ: "신장과 방광, 허리", routine: "물 자주 마시세요. 물가 산책이랑 충분한 잠으로 기운을 채워야 돼요",
           item: "남색 노트나 물병", food: "해산물과 따뜻한 국물 요리", number: "1 · 6",
