@@ -229,6 +229,75 @@
       .reviews-empty h3 { margin: 0.875rem 0 0; font-size: 1.125rem; font-weight: 700; }
       .reviews-empty p { margin: 0.5rem auto 0; max-width: 28rem; font-size: 0.875rem; line-height: 1.65; color: var(--dim); }
 
+      /* ---------- 오늘의 운세 (홈) ---------- */
+      .btn-ghost {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        border-radius: 999px; border: 1.5px solid rgba(247,240,223,0.65);
+        background: rgba(7,13,32,0.55); color: var(--cream);
+        padding: 0.75rem 1.25rem; font-weight: 700; text-decoration: none; min-height: 2.75rem;
+        text-shadow: none;
+      }
+      .daily {
+        margin-top: 1rem; overflow: hidden; border-radius: 1rem;
+        background: var(--paper); color: var(--paper-text);
+        box-shadow: 0 16px 36px rgba(13,26,54,0.28);
+      }
+      .daily-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+        background: var(--navy); padding: 0.75rem 1.25rem; color: var(--cream);
+      }
+      .daily-top .left { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; }
+      .daily-top .left .icon-sm { color: var(--gold-light); }
+      .daily-top .latin { font-size: 0.875rem; color: var(--gold-light); white-space: nowrap; }
+      .daily-body { padding: 1.25rem; display: grid; gap: 1.25rem; }
+      .daily-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+      .daily-intro h3 { margin: 0; font-size: 1.375rem; font-weight: 700; word-break: keep-all; }
+      .daily-intro p { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #6b6a5e; }
+      .daily-intro .stamp { flex-shrink: 0; transform: rotate(-3deg); font-size: 0.75rem; color: #c4502e; }
+      .daily-form { display: grid; gap: 0.75rem; }
+      .daily-cal { display: flex; gap: 0.5rem; }
+      .daily-cal .toggle-btn { padding: 0.5rem; min-height: 2.75rem; }
+      .daily-submit {
+        display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.5rem;
+        border-radius: 0.75rem; background: var(--accent); padding: 0.875rem;
+        font-size: 1rem; font-weight: 700; color: #fff; min-height: 3rem;
+        box-shadow: 0 10px 24px rgba(196,80,46,0.3);
+      }
+      .daily-result { border-top: 1.5px dashed #d8cba6; padding-top: 1.25rem; }
+      .daily-score-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+      .daily-score { font-size: 2.75rem; font-weight: 700; line-height: 1; color: var(--navy); }
+      .daily-score small { font-size: 1rem; color: #8a6d1c; }
+      .daily-stars { color: #c9a227; font-size: 1.125rem; letter-spacing: 0.15em; }
+      .daily-headline { margin: 0.75rem 0 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+      .daily-relation { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #6b6a5e; }
+      .daily-domains { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+      .daily-domain .top { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 700; }
+      .daily-domain .top .v { color: #c4502e; }
+      .daily-domain .track { margin-top: 0.3125rem; height: 0.4375rem; border-radius: 999px; background: #e7dcc0; overflow: hidden; }
+      .daily-domain .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--accent)); }
+      .daily-lucky { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .daily-lucky span { border-radius: 999px; background: #fffaf0; border: 1px solid #d8cba6; padding: 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 600; }
+      .daily-advice { margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.7; }
+      .daily-share { margin-top: 1rem; }
+      @media (min-width: 1024px) {
+        .daily-body { grid-template-columns: 1fr 1.15fr; gap: 2rem; padding: 1.75rem 2rem; }
+        .daily-result { border-top: none; border-left: 1.5px dashed #d8cba6; padding-top: 0; padding-left: 2rem; }
+        .daily-result-empty { display: flex; align-items: center; }
+      }
+
+      /* ---------- 공유 버튼 ---------- */
+      .share-bar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .share-btn {
+        display: inline-flex; align-items: center; gap: 0.4375rem;
+        border-radius: 999px; padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 700;
+        min-height: 2.75rem; box-shadow: 0 4px 14px rgba(13,26,54,0.14);
+      }
+      .share-btn.kakao { background: #fee500; color: #191919; }
+      .share-btn.link { background: var(--surface); color: var(--text); }
+      .share-note { width: 100%; margin: 0; font-size: 0.75rem; line-height: 1.55; color: var(--dim); }
+      .photocard-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+      .photocard-actions .download-btn { margin-top: 0; }
+
       .faq { margin-top: 1rem; display: grid; gap: 0.625rem; }
       .faq details { border-radius: 0.75rem; background: var(--surface); box-shadow: 0 2px 8px rgba(13,26,54,0.08); }
       .faq summary {
@@ -3476,7 +3545,10 @@
         copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
         arrowLeft: '<path d="M20 12H5"/><polyline points="11 6 5 12 11 18"/>',
         arrowRight: '<path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/>',
-        download: '<path d="M12 4v11"/><polyline points="6.5 10.5 12 16 17.5 10.5"/><path d="M5 21h14"/>'
+        download: '<path d="M12 4v11"/><polyline points="6.5 10.5 12 16 17.5 10.5"/><path d="M5 21h14"/>',
+        share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/>',
+        link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
+        message: '<path d="M21 12a8 8 0 0 1-8 8c-1.2 0-2.4-.3-3.4-.7L4 20l.8-3.2A8 8 0 1 1 21 12z"/>'
       };
       function icon(name, cls) {
         return '<svg class="' + (cls || "icon") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -3502,7 +3574,10 @@
         unlocked: false,
         paywall: false,
         step: 0,
-        formError: ""
+        formError: "",
+        dailyInput: null,
+        daily: null,
+        dailyError: ""
       };
       var app = document.getElementById("app");
 
@@ -3513,15 +3588,426 @@
       }
       function go(view) {
         state.view = view;
+        if (view !== "result") clearShareUrl();
         render();
         window.scrollTo({ top: 0 });
+      }
+
+      /* ---------- 공유 링크 · 카카오톡 공유 ----------
+         공유 주소는 공개 사이트 주소 기준으로 만든다. 입력값은 주소 뒤
+         파라미터에 담기고, 링크를 열면 같은 코스로 자동 복원된다.
+         서버에는 아무것도 저장하지 않는다. */
+      var SITE_URL = "https://insaeng-noseon.vercel.app/";
+
+      function encodePersonParams(params, input, suffix) {
+        if (!input) return;
+        if (input.name) params.set("n" + suffix, input.name);
+        params.set("g" + suffix, input.gender === "male" ? "m" : "f");
+        params.set("cal" + suffix, input.calendarType === "lunar" ? "l" : "s");
+        if (input.calendarType === "lunar" && input.isLeapMonth) params.set("leap" + suffix, "1");
+        params.set("y" + suffix, String(input.year));
+        params.set("m" + suffix, String(input.month));
+        params.set("d" + suffix, String(input.day));
+        params.set("h" + suffix, input.hour === null ? "x" : String(input.hour));
+        if (input.hour !== null && input.minute) params.set("min" + suffix, String(input.minute));
+        if (input.mbti) params.set("mbti" + suffix, input.mbti);
+        if (input.blood) params.set("blood" + suffix, input.blood);
+      }
+
+      function buildShareUrl() {
+        if (!state.input) return SITE_URL;
+        var cat = (state.reading && state.reading.category) || state.category;
+        var params = new URLSearchParams();
+        params.set("c", cat.id);
+        encodePersonParams(params, state.input, "");
+        if (cat.id === "compat") encodePersonParams(params, state.partnerInput, "2");
+        if (state.step > 0) params.set("s", String(state.step));
+        return SITE_URL + "?" + params.toString();
+      }
+
+      function syncShareUrl() {
+        try {
+          var q = buildShareUrl().slice(SITE_URL.length);
+          history.replaceState(null, "", q || location.pathname);
+        } catch (e) { /* 주소 갱신이 막힌 환경에서는 조용히 넘어간다 */ }
+      }
+      function clearShareUrl() {
+        try { history.replaceState(null, "", location.pathname); } catch (e) { /* 무시 */ }
+      }
+
+      function personFromParams(params, suffix) {
+        var year = Number(params.get("y" + suffix));
+        var month = Number(params.get("m" + suffix));
+        var day = Number(params.get("d" + suffix));
+        var hourRaw = params.get("h" + suffix);
+        var nowYear = new Date().getFullYear();
+        if (!year || year < 1930 || year > nowYear) return null;
+        if (!month || month < 1 || month > 12) return null;
+        if (!day || day < 1 || day > 31) return null;
+        var hour;
+        if (hourRaw === "x") hour = null;
+        else if (hourRaw !== null && hourRaw !== "" && Number(hourRaw) >= 0 && Number(hourRaw) <= 23) hour = Number(hourRaw);
+        else return null;
+        var minute = Number(params.get("min" + suffix) || 0);
+        if ([0, 10, 20, 30, 40, 50].indexOf(minute) < 0) minute = 0;
+        var mbti = params.get("mbti" + suffix) || "";
+        if (MBTI_TYPES.indexOf(mbti) < 0) mbti = "";
+        var blood = params.get("blood" + suffix) || "";
+        if (["A", "B", "O", "AB"].indexOf(blood) < 0) blood = "";
+        return {
+          name: (params.get("n" + suffix) || "").slice(0, 20),
+          gender: params.get("g" + suffix) === "m" ? "male" : "female",
+          calendarType: params.get("cal" + suffix) === "l" ? "lunar" : "solar",
+          isLeapMonth: params.get("leap" + suffix) === "1",
+          year: year, month: month, day: day,
+          hour: hour, minute: hour === null ? 0 : minute,
+          blood: blood, mbti: mbti
+        };
+      }
+
+      // 공유 링크로 들어오면 입력값을 복원해 바로 풀이를 다시 연다.
+      function restoreFromUrl() {
+        var params;
+        try { params = new URLSearchParams(location.search); } catch (e) { return false; }
+        if (!params.has("c") || !params.has("y")) return false;
+        var cat = ALL_CATEGORIES.filter(function (c) { return c.id === params.get("c"); })[0];
+        if (!cat) return false;
+        var input = personFromParams(params, "");
+        if (!input) return false;
+        var partner = null;
+        if (cat.id === "compat") {
+          partner = personFromParams(params, "2");
+          if (!partner) return false;
+        }
+        state.category = cat;
+        state.input = input;
+        state.partnerInput = partner;
+        var step = Number(params.get("s") || 0);
+        if (!(step >= 0) || step > 20) step = 0;
+        var res = beginReading(cat, input, partner, Math.floor(step));
+        if (res && res.error) {
+          state.formError = res.error;
+          go("form");
+        }
+        return true;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return copyTextFallback(text); });
+        }
+        return Promise.resolve(copyTextFallback(text));
+      }
+      function copyTextFallback(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch (e) { return false; }
+      }
+
+      function flashButtonLabel(btn, text) {
+        var label = btn ? btn.querySelector("[data-share-label]") : null;
+        if (!label) return;
+        var original = label.getAttribute("data-original") || label.textContent;
+        label.setAttribute("data-original", original);
+        label.textContent = text;
+        setTimeout(function () { label.textContent = original; }, 2200);
+      }
+
+      // 카카오톡 공유: 기기 공유 시트에서 카카오톡을 고르는 방식이 기본이고,
+      // 공유 시트가 없으면 문구와 링크를 복사해 붙여넣을 수 있게 한다.
+      function shareViaKakao(btn, title, text, url) {
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: url }).then(function () {
+            flashButtonLabel(btn, "공유했어요");
+          }, function (err) {
+            if (err && err.name === "AbortError") return;
+            copyText(text + "\n" + url).then(function (ok) {
+              flashButtonLabel(btn, ok ? "복사됐어요 · 카톡에 붙여넣어요" : "복사에 실패했어요");
+            });
+          });
+        } else {
+          copyText(text + "\n" + url).then(function (ok) {
+            flashButtonLabel(btn, ok ? "복사됐어요 · 카톡에 붙여넣어요" : "복사에 실패했어요");
+          });
+        }
+      }
+      function copyShareLink(btn, url) {
+        copyText(url).then(function (ok) {
+          flashButtonLabel(btn, ok ? "링크 복사됐어요" : "복사에 실패했어요");
+        });
+      }
+
+      function readingShareText(reading) {
+        if (reading.compat) {
+          return "[인생노선] " + reading.a.meta.name + " × " + reading.b.meta.name + " 궁합 " +
+            reading.compatData.score + "점 — " + reading.compatData.headline +
+            "\n함께 가면 좋은 유럽 도시: " + reading.cityMatch[0].city.city +
+            " (매칭 " + reading.cityMatch[0].percent + "%)\n밤기차 차장님의 풀이를 같이 봐요.";
+        }
+        return "[인생노선] " + reading.result.headline +
+          "\n닮은 유럽 도시: " + reading.cityMatch[0].city.city +
+          " (매칭 " + reading.cityMatch[0].percent + "%)" +
+          "\n생년월일시로 읽는 내 인생 노선도, 밤기차 차장님이 검표해줘요.";
+      }
+
+      function shareBarHtml() {
+        return '<div class="share-bar">' +
+          '<button type="button" class="share-btn kakao" data-share="kakao" aria-label="카카오톡으로 결과 공유하기">' +
+          icon("message", "icon-sm") + '<span data-share-label>카카오톡 공유</span></button>' +
+          '<button type="button" class="share-btn link" data-share="link" aria-label="결과 링크 복사하기">' +
+          icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button>' +
+          '<p class="share-note">링크를 열면 이 풀이가 그대로 다시 열려요. 링크 주소에 입력하신 생년월일시가 담기니, 보여주고 싶은 분께만 보내주세요.</p>' +
+          "</div>";
+      }
+
+      /* ---------- 오늘의 운세 ----------
+         오늘 일진(日辰)과 승객님 일주의 십신·지지 관계로 읽는다.
+         같은 생년월일이면 그날 하루는 같은 운세가 나온다. */
+      var DAILY_TENGOD = {
+        비견: { score: 74, line: "내 페이스로 밀어붙이기 좋은 날이에요. 남 눈치 보지 말고 내 노선대로 가요.", advice: "혼자 결정해야 할 일이 있으면 오늘 정해요. 다만 고집이 세지는 날이라, 반박은 한 번만 들어줘요.", boosts: { money: 0, work: 8, love: 2, health: 4 } },
+        겁재: { score: 66, line: "경쟁심이 붙는 날이에요. 이기려는 마음은 좋지만 지갑은 조심해요.", advice: "충동구매랑 남한테 베푸는 큰돈은 오늘만 참아요. 승부는 실력으로만 봐요.", boosts: { money: -10, work: 6, love: -2, health: 0 } },
+        식신: { score: 86, line: "먹는 복이랑 표현하는 복이 같이 오는 날이에요. 즐겁게 풀어내면 일이 돼요.", advice: "맛있는 거 챙겨 먹고, 미뤄둔 아이디어는 오늘 꺼내봐요. 말과 글에 힘이 실려요.", boosts: { money: 6, work: 8, love: 8, health: 10 } },
+        상관: { score: 70, line: "입이 근질거리는 날이에요. 재치는 빛나는데 윗사람한테는 조심해요.", advice: "하고 싶은 말은 한 번 걸러서 해요. 대신 창작·발표·협상처럼 튀어야 하는 자리에선 강해요.", boosts: { money: 2, work: 4, love: 6, health: -2 } },
+        편재: { score: 82, line: "돈의 움직임이 보이는 날이에요. 기회 포착이 빨라지는 하루예요.", advice: "투자·거래·부업 제안이 오면 오늘 안에 검토해요. 단, 한 방 욕심은 금물이에요.", boosts: { money: 14, work: 6, love: 4, health: 0 } },
+        정재: { score: 80, line: "차곡차곡 쌓이는 날이에요. 성실함이 그대로 돈으로 돌아와요.", advice: "가계부 정리, 정기 지출 점검하기 딱 좋아요. 약속은 꼭 지키는 쪽으로 가요.", boosts: { money: 12, work: 6, love: 6, health: 4 } },
+        편관: { score: 62, line: "압박이 들어오는 날이에요. 피하지 말고 정면으로 받아치면 오히려 커져요.", advice: "급한 일부터 쳐내고, 몸은 무리하지 마요. 운전·운동 중 부상 조심해요.", boosts: { money: -4, work: 2, love: -4, health: -8 } },
+        정관: { score: 78, line: "인정받는 날이에요. 규칙대로 가면 윗사람 눈에 띄어요.", advice: "보고·면접·계약처럼 격식이 필요한 일을 오늘 처리해요. 단정한 차림이 복을 불러요.", boosts: { money: 4, work: 12, love: 6, health: 2 } },
+        편인: { score: 68, line: "생각이 깊어지는 날이에요. 혼자만의 시간이 약이 돼요.", advice: "공부·기획·자료 정리에 좋아요. 대신 생각만 하다 하루 보내지 않게 마감 시간을 정해요.", boosts: { money: -2, work: 4, love: -4, health: 6 } },
+        정인: { score: 84, line: "귀인이 붙는 날이에요. 도움받는 일, 배우는 일에 복이 있어요.", advice: "어른이나 선배한테 조언 구하기 좋아요. 문서·자격·계약 관련 소식도 기대해봐요.", boosts: { money: 4, work: 8, love: 6, health: 8 } }
+      };
+      var DAILY_ELEMENT_LUCKY = {
+        목: { color: "청록·초록", item: "나무 소재 소품" },
+        화: { color: "붉은색", item: "따뜻한 음료 한 잔" },
+        토: { color: "황금·베이지", item: "가죽 지갑" },
+        금: { color: "흰색·은색", item: "금속 액세서리" },
+        수: { color: "남색·검정", item: "물 한 병 챙기기" }
+      };
+      var DAILY_TIME_SLOTS = ["오전 7~9시", "오전 9~11시", "오전 11시~오후 1시", "오후 1~3시", "오후 3~5시", "오후 5~7시", "오후 7~9시"];
+      var YUKHAP = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
+      var SAMHAP_GROUPS = [[8, 0, 4], [2, 6, 10], [5, 9, 1], [11, 3, 7]];
+
+      function kstToday() {
+        var n = new Date(Date.now() + 9 * 3600000);
+        return { year: n.getUTCFullYear(), month: n.getUTCMonth() + 1, day: n.getUTCDate(), weekday: n.getUTCDay() };
+      }
+      function dayPillarIndex(y, m, d) {
+        return (((jdn(y, m, d) + 49) % 60) + 60) % 60;
+      }
+
+      function computeDaily(input) {
+        var year = input.year, month = input.month, day = input.day;
+        if (input.calendarType === "lunar") {
+          var solar = lunarToSolar(year, month, day, input.isLeapMonth);
+          if (!solar) return { error: "입력하신 음력 날짜를 찾을 수 없어요. 윤달 여부와 날짜를 다시 확인해 주세요." };
+          year = solar.year; month = solar.month; day = solar.day;
+        } else {
+          var check = new Date(Date.UTC(year, month - 1, day));
+          if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+            return { error: "존재하지 않는 날짜예요. 생년월일을 다시 확인해 주세요." };
+          }
+        }
+        var today = kstToday();
+        var myIdx = dayPillarIndex(year, month, day);
+        var todayIdx = dayPillarIndex(today.year, today.month, today.day);
+        var myStem = myIdx % 10, myBranch = myIdx % 12;
+        var todayStem = todayIdx % 10, todayBranch = todayIdx % 12;
+        var tg = tenGod(myStem, todayStem);
+        var info = DAILY_TENGOD[tg] || DAILY_TENGOD["비견"];
+
+        var relationScore = 0, relationText = "";
+        var myBranchKo = BRANCHES[myBranch].ko, todayBranchKo = BRANCHES[todayBranch].ko;
+        if (Math.abs(myBranch - todayBranch) === 6) {
+          relationScore = -8;
+          relationText = "내 일지 " + myBranchKo + "와 오늘 " + todayBranchKo + "가 충(沖)이라 부딪힘이 생기기 쉬워요. 일정은 여유 있게 잡아요.";
+        } else if (YUKHAP.some(function (p) { return p.indexOf(myBranch) >= 0 && p.indexOf(todayBranch) >= 0 && myBranch !== todayBranch; })) {
+          relationScore = 7;
+          relationText = "내 일지 " + myBranchKo + "와 오늘 " + todayBranchKo + "가 육합(六合)이라 사람 일이 부드럽게 풀려요.";
+        } else if (SAMHAP_GROUPS.some(function (g) { return g.indexOf(myBranch) >= 0 && g.indexOf(todayBranch) >= 0 && myBranch !== todayBranch; })) {
+          relationScore = 5;
+          relationText = "내 일지 " + myBranchKo + "와 오늘 " + todayBranchKo + "가 같은 삼합(三合) 국이라 흐름이 한 방향으로 모여요.";
+        } else if (myBranch === todayBranch) {
+          relationScore = 3;
+          relationText = "오늘 일지가 내 일지 " + myBranchKo + "와 같아요. 평소 내 리듬이 강해지는 날이에요.";
+        } else {
+          relationText = "내 일지 " + myBranchKo + "와 오늘 " + todayBranchKo + ", 큰 충돌 없이 무난하게 흘러가요.";
+        }
+
+        var dateKey = today.year + "-" + today.month + "-" + today.day;
+        var seedBase = [year, month, day, dateKey].join("-");
+        var score = Math.max(42, Math.min(97, info.score + relationScore));
+        var domains = [
+          { key: "money", label: "재물" },
+          { key: "work", label: "일·학업" },
+          { key: "love", label: "인연" },
+          { key: "health", label: "건강" }
+        ].map(function (d) {
+          var rng = mulberry32(hashSeed(seedBase + "-" + d.key));
+          var jitter = Math.floor(rng() * 13) - 6;
+          var value = Math.max(35, Math.min(98, score + (info.boosts[d.key] || 0) + jitter));
+          return { key: d.key, label: d.label, value: value };
+        });
+        var rngLucky = mulberry32(hashSeed(seedBase + "-lucky"));
+        var luckyEl = DAILY_ELEMENT_LUCKY[STEMS[todayStem].element] || DAILY_ELEMENT_LUCKY["토"];
+        return {
+          dateKey: dateKey,
+          today: today,
+          todayPillarKo: STEMS[todayStem].ko + BRANCHES[todayBranch].ko,
+          todayPillarHanja: STEMS[todayStem].hanja + BRANCHES[todayBranch].hanja,
+          myPillarKo: STEMS[myStem].ko + BRANCHES[myBranch].ko,
+          tenGod: tg,
+          score: score,
+          stars: Math.max(1, Math.min(5, Math.round(score / 20))),
+          headline: info.line,
+          advice: info.advice,
+          relationText: relationText,
+          domains: domains,
+          luckyColor: luckyEl.color,
+          luckyItem: luckyEl.item,
+          luckyNumber: 1 + Math.floor(rngLucky() * 9),
+          luckyTime: DAILY_TIME_SLOTS[Math.floor(rngLucky() * DAILY_TIME_SLOTS.length)]
+        };
+      }
+
+      function dailySectionHtml() {
+        var today = kstToday();
+        var todayIdx = dayPillarIndex(today.year, today.month, today.day);
+        var todayKo = STEMS[todayIdx % 10].ko + BRANCHES[todayIdx % 12].ko;
+        var todayHanja = STEMS[todayIdx % 10].hanja + BRANCHES[todayIdx % 12].hanja;
+        var weekdayKo = ["일", "월", "화", "수", "목", "금", "토"][today.weekday];
+
+        // 이미 입력한 생년월일이 있으면 오늘 운세를 바로 보여준다.
+        var source = state.dailyInput || state.input;
+        if (source && source.year && (!state.daily || state.daily.dateKey !== today.year + "-" + today.month + "-" + today.day)) {
+          var computed = computeDaily(source);
+          if (!computed.error) { state.daily = computed; state.dailyInput = source; }
+        }
+        var v = state.dailyInput || state.input || {};
+        var years = "", months = "", days = "";
+        for (var y = today.year; y >= 1930; y--) years += '<option value="' + y + '"' + (v.year === y ? " selected" : "") + ">" + y + "년</option>";
+        for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (v.month === m ? " selected" : "") + ">" + m + "월</option>";
+        for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (v.day === d ? " selected" : "") + ">" + d + "일</option>";
+        var isLunar = v.calendarType === "lunar";
+
+        var resultHtml;
+        if (state.daily) {
+          var f = state.daily;
+          var stars = "";
+          for (var i = 0; i < 5; i++) stars += i < f.stars ? "★" : "☆";
+          resultHtml = '<div class="daily-result" aria-live="polite">' +
+            '<div class="daily-score-row"><span class="daily-score serif">' + f.score + "<small>점</small></span>" +
+            '<span><span class="daily-stars" aria-label="별점 5점 만점에 ' + f.stars + '점">' + stars + "</span><br />" +
+            '<span style="font-size:.8125rem;color:#6b6a5e">내 일주 ' + f.myPillarKo + " · 오늘은 " + f.tenGod + "의 날</span></span></div>" +
+            '<p class="daily-headline">' + esc(f.headline) + "</p>" +
+            '<p class="daily-relation">' + esc(f.relationText) + "</p>" +
+            '<div class="daily-domains">' + f.domains.map(function (d) {
+              return '<div class="daily-domain"><div class="top"><span>' + d.label + '</span><span class="v">' + d.value + '</span></div>' +
+                '<div class="track"><div class="fill" style="width:' + d.value + '%"></div></div></div>';
+            }).join("") + "</div>" +
+            '<div class="daily-lucky"><span>행운의 색 · ' + esc(f.luckyColor) + "</span><span>행운의 숫자 · " + f.luckyNumber + "</span>" +
+            "<span>좋은 시간 · " + esc(f.luckyTime) + "</span><span>챙길 것 · " + esc(f.luckyItem) + "</span></div>" +
+            '<p class="daily-advice"><strong>차장님의 한마디.</strong> ' + esc(f.advice) + "</p>" +
+            '<div class="daily-share"><button type="button" class="share-btn kakao" id="daily-share-btn" aria-label="오늘의 운세 카카오톡으로 공유하기">' +
+            icon("message", "icon-sm") + '<span data-share-label>오늘 운세 카카오톡 공유</span></button></div>' +
+            "</div>";
+        } else {
+          resultHtml = '<div class="daily-result daily-result-empty"><p style="margin:0;font-size:.9375rem;line-height:1.7;color:#6b6a5e">' +
+            "생년월일만 넣으면 오늘 일진 <strong>" + todayKo + "(" + todayHanja + ")</strong>이 승객님 일주와 어떻게 맞물리는지 바로 검표해줘요. 매일 자정에 새 운세로 바뀌어요.</p></div>";
+        }
+
+        return '<section class="section" id="daily">' +
+          '<div class="section-head"><h2 class="serif">오늘의 운세</h2><span class="note">매일 무료 · 생년월일만으로</span></div>' +
+          '<div class="daily">' +
+          '<div class="daily-top"><span class="left">' + icon("sun", "icon-sm") + "DAILY FORTUNE</span>" +
+          '<span class="latin">' + today.year + "." + today.month + "." + today.day + " (" + weekdayKo + ") · " + todayKo + "일</span></div>" +
+          '<div class="daily-body"><div>' +
+          '<div class="daily-intro"><div><h3 class="serif">오늘 노선, 미리 검표해요</h3>' +
+          "<p>오늘 일진 " + todayKo + "(" + todayHanja + ")과 승객님 일주를 맞춰서 총운·재물·일·인연·건강을 읽어줘요.</p></div>" +
+          '<span class="stamp">무료</span></div>' +
+          '<div class="daily-form" style="margin-top:1rem">' +
+          '<div class="daily-cal" role="group" aria-label="달력 종류">' +
+          '<button type="button" class="toggle-btn' + (!isLunar ? " active" : "") + '" data-daily-cal="solar" aria-pressed="' + (!isLunar) + '">양력</button>' +
+          '<button type="button" class="toggle-btn' + (isLunar ? " active" : "") + '" data-daily-cal="lunar" aria-pressed="' + isLunar + '">음력</button></div>' +
+          '<label class="leap-label" id="daily-leap-wrap" style="display:' + (isLunar ? "flex" : "none") + ';margin-top:0">' +
+          '<input type="checkbox" id="daily-leap"' + (v.isLeapMonth ? " checked" : "") + " />윤달에 태어났어요</label>" +
+          '<div class="grid-3">' +
+          '<select class="select" id="daily-year" aria-label="태어난 연도"><option value="">연도</option>' + years + "</select>" +
+          '<select class="select" id="daily-month" aria-label="태어난 월"><option value="">월</option>' + months + "</select>" +
+          '<select class="select" id="daily-day" aria-label="태어난 일"><option value="">일</option>' + days + "</select></div>" +
+          (state.dailyError ? '<p class="form-error" role="alert">' + esc(state.dailyError) + "</p>" : "") +
+          '<button type="button" class="daily-submit" id="daily-submit" aria-label="오늘의 운세 보기">' + icon("sun", "icon-sm") + "오늘 운세 보기</button>" +
+          "</div></div>" +
+          resultHtml +
+          "</div></div></section>";
+      }
+
+      function bindDaily() {
+        var calType = (state.dailyInput || state.input || {}).calendarType === "lunar" ? "lunar" : "solar";
+        app.querySelectorAll("[data-daily-cal]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            calType = btn.getAttribute("data-daily-cal");
+            app.querySelectorAll("[data-daily-cal]").forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-pressed", String(active));
+            });
+            var wrap = document.getElementById("daily-leap-wrap");
+            if (wrap) wrap.style.display = calType === "lunar" ? "flex" : "none";
+          });
+        });
+        var submit = document.getElementById("daily-submit");
+        if (submit) submit.addEventListener("click", function () {
+          var year = document.getElementById("daily-year").value;
+          var month = document.getElementById("daily-month").value;
+          var day = document.getElementById("daily-day").value;
+          if (!year || !month || !day) {
+            state.dailyError = "생년월일을 모두 선택해 주세요. 날짜가 있어야 오늘 노선을 검표할 수 있어요.";
+            renderHome();
+            var sec = document.getElementById("daily");
+            if (sec) sec.scrollIntoView({ block: "start" });
+            return;
+          }
+          var input = {
+            calendarType: calType,
+            isLeapMonth: calType === "lunar" && document.getElementById("daily-leap").checked,
+            year: Number(year), month: Number(month), day: Number(day)
+          };
+          var result = computeDaily(input);
+          if (result.error) {
+            state.dailyError = result.error;
+            state.dailyInput = input;
+          } else {
+            state.dailyError = "";
+            state.dailyInput = input;
+            state.daily = result;
+          }
+          renderHome();
+          var section = document.getElementById("daily");
+          if (section) section.scrollIntoView({ block: "start" });
+        });
+        var shareBtn = document.getElementById("daily-share-btn");
+        if (shareBtn && state.daily) shareBtn.addEventListener("click", function () {
+          var f = state.daily;
+          shareViaKakao(shareBtn, "인생노선 오늘의 운세",
+            "[인생노선] 오늘의 운세 " + f.score + "점 — " + f.headline +
+            "\n행운의 색 " + f.luckyColor + " · 숫자 " + f.luckyNumber + " · 좋은 시간 " + f.luckyTime +
+            "\n내 생년월일로 오늘 운세 무료로 봐요.",
+            SITE_URL);
+        });
       }
 
       function siteFooter() {
         return '<footer class="footer">' + icon("moon", "icon-sm") +
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미와 자기 성찰을 위한 콘텐츠예요.<br />중요한 결정은 풀이가 아닌 본인의 판단으로 내려주세요." +
           '<div class="footer-notes">' +
-            "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용하고, 서버에 저장하지 않아요. 풀이를 다시 보려면 정보를 다시 입력해 주세요.</p></div>" +
+            "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용하고, 서버에 저장하지 않아요. 결과 화면의 공유 링크에는 입력 정보가 주소에 담겨서, 링크를 받은 분이 같은 풀이를 열 수 있어요. 보여주고 싶은 분께만 보내주세요.</p></div>" +
             "<div><h3>이용·환불 안내</h3><p>1~3페이지는 무료로 전문을 공개하고, 4페이지부터는 제목과 첫 문장 미리보기로 보여줘요. 현재는 오픈 기념 무료 체험 기간이라 전체 풀이도 결제 없이 열려요. 유료 결제가 시작되면 가격과 환불 기준을 결제 전에 이곳과 결제 화면에 먼저 안내할게요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 점이나 문제가 생기면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 보내주세요.</p></div>' +
           "</div></footer>";
@@ -3552,7 +4038,9 @@
           "지난 전환점을 짚는 과거 검표 + 대운·세운·월운 시기표",
           "오행 × MBTI × 혈액형 유럽 도시 매칭 + 캐릭터 서사",
           "인스타 스토리 비율 포토카드 발급",
-          "행운의 도시·색·소품 럭키 티켓"
+          "행운의 도시·색·소품 럭키 티켓",
+          "공유 링크로 결과 다시 보기 + 카카오톡 공유",
+          "오늘의 운세 무료 (매일 일진 기준)"
         ].map(function (item) {
           return "<li>" + icon("check", "icon-sm") + "<span>" + item + "</span></li>";
         }).join("");
@@ -3565,7 +4053,8 @@
           ["풀이는 얼마나 길어요?", "종합 코스는 7개 챕터, 개별 코스는 6개 챕터예요. 챕터마다 한 정차역씩 넘기며 읽어요. 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 전체 풀이 마지막 정차역 시기표에서 공개돼요."],
           ["풀이는 어떻게 진행되나요?", "맛보기부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어줄게요."],
           ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 시기표는 따로 파는 게 아니라 전체 풀이에 포함돼요. 대운 노선도랑 럭키 티켓까지 한 번에 확인할 수 있어요."],
-          ["풀이를 다시 볼 수 있나요?", "풀이는 차장님이 매번 새로 써요. 같은 정보 입력해도 문장이 조금씩 다르게 나와요. 마음에 든 풀이는 전체 복사하거나 포토카드 저장해서 간직하세요."]
+          ["풀이를 다시 볼 수 있나요?", "네. 결과 화면에서 '결과 링크 복사'를 눌러 링크를 간직하거나 카카오톡으로 보내면, 링크를 열 때 같은 코스로 풀이가 다시 열려요. 차장님이 매번 새로 쓰기 때문에 문장은 조금씩 다르게 나올 수 있어요. 마음에 든 풀이는 전체 복사하거나 포토카드로도 저장해두세요."],
+          ["오늘의 운세는 어떻게 보나요?", "홈 화면 '오늘의 운세'에서 생년월일만 넣으면 무료로 볼 수 있어요. 오늘 일진과 승객님 일주의 십신·지지 관계를 맞춰 총운과 재물·일·인연·건강을 읽어줘요. 매일 자정에 새 운세로 바뀌어요."]
         ].map(function (f) {
           return "<details><summary>" + f[0] + icon("chevron", "icon-sm") + "</summary><p>" + f[1] + "</p></details>";
         }).join("");
@@ -3578,11 +4067,14 @@
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">인생노선,<br />사주는 그 노선도입니다</h1>' +
-              '<p class="sub">생년월일시 여권에 찍어주세요. 밤기차 차장님이 만세력 검표하고 MBTI랑 혈액형까지 겹쳐서, 승객님 인생노선을 도시마다 멈춰 서서 읽어줄게요. 좋은 말만 하지 않아요. 첫 3페이지는 무료로 전문을 읽어봐요. 그 뒤 노선은 제목과 첫 문장만 살짝 열어둘게요.</p>' +
+              '<p class="sub">생년월일시만 넣으면, 밤기차 차장님이 사주를 읽어드려요. 첫 3페이지는 무료예요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르고 출발하기</a>" +
+              '<a class="btn-ghost" href="#daily" aria-label="오늘의 운세 무료로 보기">' + icon("sun", "icon-sm") + "오늘의 운세 무료</a>" +
               '<span class="stamp">Boarding Now · 탑승 중</span></div>' +
             "</div>" +
           "</section>" +
+
+          dailySectionHtml() +
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">여행 코스 고르기</h2><span class="note">1~3페이지 무료 · 이후 미리보기</span></div>' +
@@ -3638,6 +4130,7 @@
             if (meta) { state.category = meta; state.formError = ""; go("form"); }
           });
         });
+        bindDaily();
       }
 
       /* ---------- 입력 폼 ---------- */
@@ -3807,7 +4300,8 @@
           '<button type="button" class="submit-btn" id="submit-btn" aria-label="풀이 시작하기">' + icon("train") +
           (isCompat ? "출발하기 — 1~3페이지 무료로 읽기" : "출발하기 — 1~3페이지 무료로 읽기") + "</button>" +
           '<p class="form-note">년주·월주는 입춘이랑 절기 기준으로 계산해요. 입력하신 생년월일시는 풀이 생성에만 사용하고 저장하지 않아요.<br />' +
-          '<strong style="color:var(--accent)">1~3페이지는 무료로 전문을</strong> 보여줄게요. 4페이지부터는 제목과 첫 문장 미리보기예요. 전체 풀이에는 결정적 시기 시기표까지 포함돼요.</p>' +
+          '<strong style="color:var(--accent)">1~3페이지는 무료로 전문을</strong> 보여줄게요. 4페이지부터는 제목과 첫 문장 미리보기예요. 전체 풀이에는 결정적 시기 시기표까지 포함돼요.<br />' +
+          '결과 화면에서 공유 링크를 만들 수 있어요. 링크 주소에 입력 정보가 담기니 보여주고 싶은 분께만 보내주세요.</p>' +
           siteFooter() +
           "</main>";
         bindPersonForm("p1", state.input);
@@ -3848,21 +4342,13 @@
         return { chart: chart, meta: meta, birthLabel: birthLabel, input: input };
       }
 
-      function submitForm() {
-        var cat = state.category;
-        var r1 = readPersonForm("p1");
-        if (r1.error) { state.input = r1.partial; state.formError = r1.error; renderForm(); return; }
-        var personA = buildPerson(r1.input);
-        if (personA.error) { state.input = r1.input; state.formError = personA.error; renderForm(); return; }
-        state.input = r1.input;
-        state.formError = "";
-
+      // 입력값으로 풀이를 시작한다. 폼 제출과 공유 링크 복원이 같이 쓴다.
+      function beginReading(cat, inputA, inputB, initialStep) {
+        var personA = buildPerson(inputA);
+        if (personA.error) return { error: personA.error, field: "a" };
         if (cat.id === "compat") {
-          var r2 = readPersonForm("p2");
-          if (r2.error) { state.partnerInput = r2.partial; state.formError = "여행 메이트 정보: " + r2.error; renderForm(); return; }
-          var personB = buildPerson(r2.input);
-          if (personB.error) { state.partnerInput = r2.input; state.formError = "여행 메이트 정보: " + personB.error; renderForm(); return; }
-          state.partnerInput = r2.input;
+          var personB = buildPerson(inputB);
+          if (personB.error) return { error: personB.error, field: "b" };
           if (!personA.meta.name) personA.meta.name = "첫 번째 승객님";
           if (!personB.meta.name) personB.meta.name = "두 번째 승객님";
           personA.ctx = analyze(personA.chart, personA.meta);
@@ -3873,7 +4359,7 @@
             sections: compatSections(personA, personB, compat),
             cityMatch: matchCitiesCompat(personA, personB),
             source: "template"
-          });
+          }, initialStep);
         } else {
           personA.ctx = analyze(personA.chart, personA.meta);
           var result = generateReading(cat, personA.chart, personA.meta);
@@ -3883,19 +4369,41 @@
             special: specialText(personA.ctx),
             forecast: forecastEvents(personA.ctx),
             source: "template"
-          });
+          }, initialStep);
         }
+        return {};
+      }
+
+      function submitForm() {
+        var cat = state.category;
+        var r1 = readPersonForm("p1");
+        if (r1.error) { state.input = r1.partial; state.formError = r1.error; renderForm(); return; }
+        state.input = r1.input;
+        var partnerInput = null;
+        if (cat.id === "compat") {
+          var r2 = readPersonForm("p2");
+          if (r2.error) { state.partnerInput = r2.partial; state.formError = "여행 메이트 정보: " + r2.error; renderForm(); return; }
+          partnerInput = r2.input;
+          state.partnerInput = r2.input;
+        }
+        var res = beginReading(cat, r1.input, partnerInput, 0);
+        if (res.error) {
+          state.formError = res.field === "b" ? "여행 메이트 정보: " + res.error : res.error;
+          renderForm();
+          return;
+        }
+        state.formError = "";
       }
 
       // 템플릿 풀이를 폴백으로 깔아두고, 밤기차 로딩 화면 뒤에서 LLM 생성을 기다린다.
       // 1단계(free): 무료 1~3페이지(headline·summary·첫 챕터)만 생성한다.
       // 4페이지 이후 미리보기는 템플릿 제목·첫 문장으로 보여주고, 뒷부분 생성은
       // 전체 풀이를 여는 순간(unlockFullReading)으로 미룬다.
-      function runReading(cat, reading) {
+      function runReading(cat, reading, initialStep) {
         state.reading = reading;
         state.unlocked = false;
         state.paywall = false;
-        state.step = 0;
+        state.step = initialStep || 0;
         reading.fullStageDone = false;
         reading.fullStageLoading = false;
         var stopLoading = startLoading(cat, "free");
@@ -4093,9 +4601,14 @@
         return '<section class="photocard-wrap"><h3 class="serif">공유용 포토카드</h3>' +
           '<p class="sub">인스타 스토리 비율(9:16)로 발급해줘요. 저장해서 스토리에 올려봐요.</p>' +
           '<canvas class="photocard-canvas" id="photocard" width="1080" height="1920" aria-label="유럽 도시 매칭 포토카드 미리보기"></canvas>' +
-          '<br /><button type="button" class="download-btn" id="download-card" aria-label="포토카드 이미지 저장하기">' +
+          '<div class="photocard-actions">' +
+          '<button type="button" class="download-btn" id="download-card" aria-label="포토카드 이미지 저장하기">' +
           icon("download", "icon-sm") + "포토카드 저장하기</button>" +
-          '<p class="sub" style="font-size:.75rem">저장이 안 되면 이미지를 길게 눌러 저장하세요.</p></section>';
+          '<button type="button" class="share-btn kakao" data-share="kakao" aria-label="카카오톡으로 결과 공유하기">' +
+          icon("message", "icon-sm") + '<span data-share-label>카카오톡 공유</span></button>' +
+          '<button type="button" class="share-btn link" data-share="link" aria-label="결과 링크 복사하기">' +
+          icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button></div>' +
+          '<p class="sub" style="font-size:.75rem">저장이 안 되면 이미지를 길게 눌러 저장하세요. 카카오톡 공유는 결과 링크와 함께 보내져요.</p></section>';
       }
 
       function climaxText(catId) {
@@ -4354,6 +4867,7 @@
         if (!reading) { go("home"); return; }
         if (reading.compat) renderCompatResult(reading);
         else renderSingleResult(reading);
+        syncShareUrl();
       }
 
       function renderSingleResult(reading) {
@@ -4442,6 +4956,7 @@
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
           progressHtml(step, total, pageLabel(labels, step)) +
+          shareBarHtml() +
           page +
           (state.paywall && !state.unlocked ? "" : stepNavHtml(step, total, canNext)) +
           siteFooter() +
@@ -4539,6 +5054,7 @@
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
           progressHtml(step, total, pageLabel(labels, step)) +
+          shareBarHtml() +
           page +
           (state.paywall && !state.unlocked ? "" : stepNavHtml(step, total, canNext)) +
           siteFooter() +
@@ -4560,6 +5076,15 @@
       }
 
       function bindResultCommon(reading) {
+        app.querySelectorAll("[data-share]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.getAttribute("data-share") === "kakao") {
+              shareViaKakao(btn, "인생노선 — 유럽 밤기차 사주", readingShareText(reading), buildShareUrl());
+            } else {
+              copyShareLink(btn, buildShareUrl());
+            }
+          });
+        });
         var back = document.getElementById("back-btn");
         if (back) back.addEventListener("click", function () { go("home"); });
         var home = document.getElementById("home-btn");
@@ -4795,7 +5320,7 @@
         }
       }
 
-      render();
+      if (!restoreFromUrl()) render();
 </script>
   </body>
 </html>
