@@ -270,13 +270,22 @@
       .included .anchor .anchor-title { font-size: 1.5rem; font-weight: 700; color: var(--gold-light); }
       .included .anchor .small { width: 100%; font-size: 0.75rem; line-height: 1.6; color: var(--mist); margin: 0; }
 
-      .reviews-empty {
-        margin-top: 1rem; border: 1.5px dashed var(--border); border-radius: 1rem;
-        background: var(--surface); padding: 1.5rem 1.25rem; text-align: center;
+      /* 승객 후기 — 엽서처럼 종이 카드(--paper)에 적힌 한마디 */
+      .reviews { margin-top: 1rem; display: grid; gap: 0.75rem; }
+      @media (min-width: 640px) { .reviews { grid-template-columns: 1fr 1fr; } }
+      .review {
+        margin: 0; display: flex; flex-direction: column; gap: 0.625rem;
+        border-radius: 1rem; background: var(--paper); color: var(--paper-text);
+        padding: 1.25rem; box-shadow: 0 10px 24px rgba(3,7,20,0.3);
       }
-      .reviews-empty .stamp { transform: rotate(-2deg); font-size: 0.75rem; color: var(--accent); }
-      .reviews-empty h3 { margin: 0.875rem 0 0; font-size: 1.125rem; font-weight: 700; }
-      .reviews-empty p { margin: 0.5rem auto 0; max-width: 28rem; font-size: 0.875rem; line-height: 1.65; color: var(--dim); }
+      .review-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .review-stars { display: inline-flex; gap: 0.125rem; color: var(--gold); }
+      .review-stars .icon-sm { width: 1rem; height: 1rem; fill: var(--gold-light); }
+      .review-route { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #8a6d1c; white-space: nowrap; }
+      .review blockquote { margin: 0; font-size: 0.9375rem; line-height: 1.7; word-break: keep-all; }
+      .review figcaption { margin-top: auto; padding-top: 0.625rem; border-top: 1.5px dashed rgba(27,42,74,0.25); font-size: 0.8125rem; color: #4a5878; }
+      .review figcaption strong { color: var(--paper-text); }
+      .reviews-note { margin: 0.75rem 0 0; font-size: 0.75rem; line-height: 1.6; color: var(--dim); }
 
       /* ---------- 오늘의 운세 (홈) ---------- */
       .btn-ghost {
@@ -830,6 +839,7 @@
         .included { padding: 2rem; }
         .included h2 { font-size: 1.75rem; }
         .faq { grid-template-columns: 1fr 1fr; align-items: start; }
+        .reviews { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         .conductor { display: grid; grid-template-columns: 1.05fr 1fr; }
         .conductor > img { height: 100%; min-height: 18rem; }
         .conductor .inner { display: flex; flex-direction: column; justify-content: center; padding: 2rem; }
@@ -4697,6 +4707,23 @@
           return "<details><summary>" + f[0] + icon("chevron", "icon-sm") + "</summary><p>" + f[1] + "</p></details>";
         }).join("");
 
+        /* 승객 후기 — 아직 실제 후기가 없어 예시로 표시한다.
+           실제 후기가 쌓이면 이 배열을 동의받은 후기로 교체하고 '예시' 표기를 지운다. */
+        var reviews = [
+          ["유럽 일주 종합 코스", "사주 앱은 몇 번 써봤는데, 이렇게 챕터별로 길게 읽어주는 건 처음이에요. 성격 얘기하다가 재물 새는 구멍까지 짚어줘서 중간에 캡처해뒀어요.", "30대 승객 · 종합 코스"],
+          ["파리행 연애 코스", "늘 같은 패턴으로 연애가 끝나는 이유를 정차역마다 풀어주는데, 찔리는 말이 많아서 웃으면서 읽었어요. 끌리는 상대 얘기는 소름 돋았고요.", "20대 승객 · 연애 코스"],
+          ["취리히행 재물 코스", "돈 버는 방식이랑 새는 구멍을 나눠서 보여주는 게 좋았어요. 시기표에서 조심할 달까지 찍어주니까 올해 계획 세우기 편해요.", "40대 승객 · 재물 코스"],
+          ["베를린행 직업 코스", "이직 고민 중이었는데 환승역 챕터에서 시기까지 짚어줘서 결정에 도움이 됐어요. 좋은 말만 하지 않는 게 오히려 믿음이 가요.", "30대 승객 · 직업 코스"],
+          ["여행 메이트 궁합 코스", "남자친구랑 같이 봤어요. 궁합 점수만 던져주는 게 아니라 부딪히는 지점이랑 같이 가는 법까지 알려줘서 둘이 한참 얘기했어요.", "20대 승객 · 궁합 코스"],
+          ["빈행 신년 코스", "내년 상·하반기 기회랑 과제를 나눠줘서 다이어리에 적어뒀어요. 포토카드도 예뻐서 스토리에 올렸더니 친구들이 어디서 했냐고 물어봐요.", "30대 승객 · 신년 코스"]
+        ].map(function (r) {
+          return '<figure class="review"><div class="review-top">' +
+            '<span class="review-stars" role="img" aria-label="별점 5점 만점에 5점">' + icon("star", "icon-sm").repeat(5) + "</span>" +
+            '<span class="review-route">' + r[0] + "</span></div>" +
+            "<blockquote>" + r[1] + "</blockquote>" +
+            "<figcaption><strong>" + r[2] + "</strong></figcaption></figure>";
+        }).join("");
+
         app.innerHTML =
           '<main class="wrap-home">' +
           '<section class="hero">' +
@@ -4750,10 +4777,9 @@
             '<p class="body">유럽 밤기차 30년 운행하며 수많은 승객 사연 들어온 차장님이에요. 좋은 말만 늘어놓지 않아요. 원국 근거랑 구체적인 시기 짚어가며 장점이랑 그림자를 같이 이야기해요. 찔리는 말도 해요. 풀이 끝나면 닮은 유럽 도시랑 행운의 소품까지 챙겨줘요.</p></div>' +
           "</div></section>" +
 
-          '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">후기 모으는 중</span></div>' +
-            '<div class="reviews-empty"><span class="stamp">Collecting</span>' +
-            '<h3 class="serif">승객 후기는 아직 모으는 중이에요</h3>' +
-            '<p>없는 후기를 지어내서 보여주지 않을게요. 실제 승객 후기가 쌓이면, 동의받은 후기만 이 자리에 올려요.</p></div></section>' +
+          '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">예시 후기</span></div>' +
+            '<div class="reviews">' + reviews + "</div>" +
+            '<p class="reviews-note">아직 실제 후기를 모으는 중이라, 위 후기는 어떤 이야기가 오갈지 보여주는 예시예요. 실제 승객 후기가 쌓이면 동의받은 후기로 바꿔 올려요.</p></section>' +
 
           '<section class="section"><h2 class="serif">출발 전 자주 묻는 질문</h2><div class="faq">' + faqs + "</div></section>" +
 
