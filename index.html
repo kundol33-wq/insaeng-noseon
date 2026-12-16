@@ -177,8 +177,10 @@
       .course-featured .latin { font-size: 0.875rem; color: var(--gold-light); }
       .course-featured .label { font-size: 1.5rem; font-weight: 700; }
       .course-featured .desc { margin-top: 0.25rem; max-width: 24rem; font-size: 0.875rem; color: var(--cream-dim); }
-      .price-row { margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
-      .strike { text-decoration: line-through; opacity: 0.6; }
+      .price-row { margin-top: 0.75rem; display: flex; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
+      .strike { text-decoration: line-through; opacity: 0.6; white-space: nowrap; }
+      /* 정가 취소선 옆 할인가 — 잠금 화면의 0원 표기와 같은 금빛 강조 */
+      .sale-price { color: var(--gold-light); font-size: 1rem; font-weight: 800; white-space: nowrap; }
 
       .course-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
       .course-card {
@@ -195,6 +197,7 @@
       .course-card .label { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
       .course-card .desc { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; opacity: 0.85; }
       .course-card .price-row { margin-top: 0.5rem; font-size: 0.75rem; }
+      .course-card .sale-price { font-size: 0.8125rem; }
 
       .steps { margin: 1rem 0 0; padding: 0; list-style: none; }
       .steps li { position: relative; display: flex; gap: 1rem; padding-bottom: 1.5rem; }
@@ -4427,13 +4430,13 @@
           var img = meta.image
             ? '<img src="' + meta.image + '" alt="" aria-hidden="true" width="2560" height="1600" loading="lazy" decoding="async" /><div class="shade"></div>'
             : "";
-          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택">' +
+          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + " 선택, 정가 " + meta.price + ', 무료 체험 0원">' +
             img +
             '<span class="inner">' + icon(meta.icon) +
             '<span class="latin">' + esc(meta.latin) + "</span>" +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="price-row"><span class="strike" style="opacity:.75">' + meta.price + '</span><span style="opacity:.85">' + meta.sections.length + "개 정차역</span></span>" +
+            '<span class="price-row"><span class="strike" style="opacity:.75">' + meta.price + '</span><span class="sale-price">무료 체험 0원</span><span style="opacity:.85">' + meta.sections.length + "개 정차역</span></span>" +
             "</span></button>";
         }).join("");
 
@@ -4484,12 +4487,12 @@
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">여행 코스 고르기</h2></div>' +
-            '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택">' +
+            '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + " 선택, 정가 " + featured.price + ', 무료 체험 0원">' +
               '<img src="' + featured.image + '" alt="" aria-hidden="true" width="2560" height="1600" loading="lazy" decoding="async" /><span class="shade"></span>' +
               '<span class="inner"><span class="latin">' + featured.latin + " · Seoul → Europa</span>" +
               '<span class="label serif">' + featured.label + "</span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="strike" style="opacity:.75">' + featured.price + '</span><span style="opacity:.85">' + featured.sections.length + "개 정차역 · 시기표 포함</span>" + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span class="strike" style="opacity:.75">' + featured.price + '</span><span class="sale-price">무료 체험 0원</span><span style="opacity:.85">' + featured.sections.length + "개 정차역 · 시기표 포함</span>" + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
