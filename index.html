@@ -4707,7 +4707,7 @@
         [0, 10, 20, 30, 40, 50].forEach(function (mm) {
           minutes += '<option value="' + mm + '"' + (v.minute === mm ? " selected" : "") + ">" + mm + "분</option>";
         });
-        var mbtiOptions = '<option value="">MBTI 선택 (선택 사항)</option>' + MBTI_TYPES.map(function (t) {
+        var mbtiOptions = '<option value="">MBTI</option>' + MBTI_TYPES.map(function (t) {
           return '<option value="' + t + '"' + (v.mbti === t ? " selected" : "") + ">" + t + "</option>";
         }).join("");
         var bloodBtns = ["A", "B", "O", "AB", ""].map(function (b) {
@@ -4750,8 +4750,8 @@
             '<div><span class="field-label">BLOOD TYPE · 혈액형 (선택 · 도시 매칭에 반영)</span>' +
             '<div class="blood-row">' + bloodBtns + "</div></div>" +
 
-            '<div><span class="field-label">MBTI · 성격 유형 (선택 · 풀이와 도시 매칭에 반영)</span>' +
-            '<select class="select" id="' + prefix + '-mbti" aria-label="' + lp + 'MBTI 선택">' + mbtiOptions + "</select>" +
+            '<div><span class="field-label">MBTI · 성격 유형 (풀이와 도시 매칭에 반영)</span>' +
+            '<select class="select" id="' + prefix + '-mbti" aria-label="' + lp + 'MBTI">' + mbtiOptions + "</select>" +
             '<p class="field-hint">MBTI랑 혈액형 넣으면 사주랑 겹치는 부분, 충돌하는 부분까지 풀이에 녹여줘요.</p></div>' +
           "</div>" +
           '<div class="perforation"></div>' +
