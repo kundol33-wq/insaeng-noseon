@@ -712,6 +712,10 @@
       .month-body { margin-top: 0.75rem; font-size: 0.9375rem; line-height: 1.75; }
       .month-body p { margin: 0; }
       .month-body p + p { margin-top: 0.5rem; color: var(--dim); }
+      .month-body p.forecast-meta, .forecast-meta { color: var(--gold-light); font-size: 0.8125rem; font-weight: 600; line-height: 1.6; }
+      .month-body p.forecast-action { color: var(--text); }
+      .month-body p.forecast-avoid, .forecast-avoid { color: #ffb59d; }
+      .month-period { width: 100%; font-size: 0.8125rem; color: var(--dim); }
       .payment-notice.wide { max-width: none; margin-left: 0; margin-right: 0; text-align: left; }
       .progress-dots span.locked { background: transparent; box-shadow: inset 0 0 0 1.5px var(--gold); }
       .progress-dots span.locked.current { background: var(--accent); box-shadow: 0 0 0 3px rgba(196,80,46,0.25); }
@@ -1837,34 +1841,330 @@
         return pieces.join(" ");
       }
 
+      /* 과거 검표 — 한 가지 신호만으로 해를 고르지 않는다.
+         출생 이후 전 구간을 스캔해 대운 전환·세운 천간/지지 십신·원국 궁과의
+         합충형파해·천간합충·삼합 완성·공망·용신/기신·신살(역마·도화·화개·
+         천을귀인·양인)·12운성·원국 패턴 발현·대운과의 상호작용이 겹치는 해를
+         고른다. 사건 문구는 나이대(학창 시절/사회 초년/30대…)에 맞춰 번역하고,
+         고른 해는 월운까지 다시 스캔해 신호가 가장 세게 겹치는 달을 짚는다. */
       function pastEvents(ctx) {
-        var now = new Date(Date.now() + 9 * 3600000);
-        var nowYear = now.getUTCFullYear();
-        var c = ctx.chart;
+        var c = ctx.chart, deep = deepOf(ctx);
+        var nowYear = new Date(Date.now() + 9 * 3600000).getUTCFullYear();
+        var birthYear = parseInt(String(c.solarDate).slice(0, 4), 10);
+        if (!birthYear) birthYear = nowYear - ctx.meta.age;
         var spouseTGs = ctx.meta.gender === "male" ? ["편재", "정재"] : ["편관", "정관"];
-        var scored = [];
-        for (var y = nowYear - 9; y <= nowYear - 1; y++) {
-          var ageAt = ctx.meta.age - (nowYear - y);
-          if (ageAt < 10) continue;
+        var PA = { "0-9": 1, "1-4": 1, "2-11": 1, "3-6": 1, "5-8": 1, "7-10": 1 };
+        var HAE = { "0-7": 1, "1-6": 1, "2-5": 1, "3-4": 1, "8-11": 1, "9-10": 1 };
+        var STEM_HAP = { "0-5": 1, "1-6": 1, "2-7": 1, "3-8": 1, "4-9": 1 };
+        var STEM_CHUNG = { "0-6": 1, "1-7": 1, "2-8": 1, "3-9": 1, "4-10": 1, "5-11": 1 };
+        var SAMHAP = [
+          { branches: [8, 0, 4], element: "수", wang: 0, domain: "study" },
+          { branches: [11, 3, 7], element: "목", wang: 3, domain: "work" },
+          { branches: [2, 6, 10], element: "화", wang: 6, domain: "love" },
+          { branches: [5, 9, 1], element: "금", wang: 9, domain: "work" }
+        ];
+        function groupOf(tg) {
+          var found = "";
+          Object.keys(GROUPS).forEach(function (g) { if (GROUPS[g].indexOf(tg) >= 0) found = g; });
+          return found;
+        }
+        function relType(a, b) {
+          if (BRANCH_CLASH[a] === b) return "충";
+          if (BRANCH_HARMONY[a] === b) return "합";
+          if (a === b) return [4, 6, 9, 11].indexOf(a) >= 0 ? "자형" : "복음";
+          var k = Math.min(a, b) + "-" + Math.max(a, b);
+          if (PA[k]) return "파";
+          if (HAE[k]) return "해";
+          if ((a === 0 && b === 3) || (a === 3 && b === 0)) return "형";
+          var hyung = [[2, 5, 8], [1, 10, 7]];
+          for (var i = 0; i < hyung.length; i++) {
+            if (hyung[i].indexOf(a) >= 0 && hyung[i].indexOf(b) >= 0) return "형";
+          }
+          return "";
+        }
+        // 세운 십신을 나이대에 맞는 실제 사건으로 번역한다.
+        function tgSignal(tg, age) {
+          var teen = age < 19, young = age < 25;
+          if (tg === "비견") return { domain: "people", event: teen ? "친구 관계에서 내 몫과 자존심을 세우는 일" : "동료와 경쟁하거나 내 몫을 주장하며 독립하는 일" };
+          if (tg === "겁재") return { domain: "caution", event: teen ? "친구와 돈·경쟁이 얽혀 충동적으로 쓰는 일" : "경쟁이 붙고 큰 지출이나 빌려준 돈 문제가 생기는 일" };
+          if (tg === "식신") return { domain: "luck", event: "먹고 즐기며 표현하는 일이 늘어나고 새 취미·새 일이 시작되는 변화" };
+          if (tg === "상관") return { domain: "work", event: teen ? "진로 방향을 틀거나 선생님·규칙과 부딪히는 일" : young ? "전공·첫 일터의 틀을 깨고 방향을 바꾸는 일" : "상사·조직과 부딪히거나 일하는 방식을 바꾸는 일" };
+          if (tg === "편재") return spouseTGs.indexOf(tg) >= 0 && !teen
+            ? { domain: "love", event: "인연이 돈·생활 문제와 함께 구체화되는 일" }
+            : { domain: "money", event: teen ? "집안 돈 흐름이나 용돈·알바 규모가 바뀌는 일" : "월급 밖의 큰돈·거래·부수입이 움직이는 일" };
+          if (tg === "정재") return spouseTGs.indexOf(tg) >= 0 && !teen
+            ? { domain: "love", event: "안정적인 인연이 자리 잡거나 관계가 생활로 굳어지는 일" }
+            : { domain: "money", event: teen ? "돈을 모으고 관리하는 습관이 자리 잡는 일" : "월급·계약·저축·자산 같은 꾸준한 돈이 정해지는 일" };
+          if (tg === "편관") return spouseTGs.indexOf(tg) >= 0 && !teen
+            ? { domain: "love", event: "책임감 강한 인연이 들어오거나 관계에 압박이 생기는 일" }
+            : { domain: "work", event: teen ? "시험·선생님·규칙의 압박이 세지는 일" : "시험·책임·상사의 압박이 세지고 버텨야 하는 일" };
+          if (tg === "정관") return spouseTGs.indexOf(tg) >= 0 && !teen
+            ? { domain: "love", event: "공식적인 인연이 들어오거나 관계가 약속으로 굳어지는 일" }
+            : { domain: "work", event: teen ? "학교에서 자리와 평가가 바뀌는 일" : young ? "취업·시험·공식 자리로 인정받는 일" : "승진·자리·공식 평가가 바뀌는 일" };
+          if (tg === "편인") return { domain: "study", event: "혼자 파고든 공부·기술 때문에 방향이 바뀌는 일" };
+          return { domain: "study", event: teen ? "공부·선생님·어른의 도움이 진로를 바꾸는 일" : "문서·자격·계약·어른의 도움이 들어오는 일" };
+        }
+        function palaceSignal(pos, type, age) {
+          var teen = age < 19, young = age < 25;
+          if (type === "충") {
+            if (pos === "년지") return { domain: "family", event: young ? "집안·고향 자리에서 벗어나거나 이사하는 일" : "부모·집안 일과 사는 곳이 함께 움직이는 일" };
+            if (pos === "월지") return { domain: "work", event: teen ? "학교·학원 환경이 바뀌는 일" : young ? "전공·첫 일터·사는 곳이 바뀌는 일" : "이직·부서 이동·사는 곳 변화가 겹치는 일" };
+            if (pos === "일지") return { domain: "love", event: teen ? "가까운 관계가 흔들리고 생활 리듬이 바뀌는 일" : "가까운 관계와 생활 패턴이 함께 바뀌는 일" };
+            return { domain: "caution", event: "진행하던 일의 결실 방향이 바뀌는 일" };
+          }
+          if (type === "합") {
+            if (pos === "년지") return { domain: "family", event: "집안의 도움을 받거나 부모와 가까워지는 일" };
+            if (pos === "월지") return { domain: "work", event: teen ? "학교·소속 자리에서 안정감을 찾는 일" : "일터·소속 자리가 안정되고 역할이 굳어지는 일" };
+            if (pos === "일지") return { domain: "love", event: teen ? "가까운 사람과 마음이 가까워지는 일" : "곁의 사람과 가까워져 동거·결혼 같은 얘기가 나오는 일" };
+            return { domain: "luck", event: "준비하던 일의 결실이 묶여서 들어오는 일" };
+          }
+          if (type === "형" || type === "자형") return { domain: "caution", event: "갈등이 곪거나 몸이 먼저 신호를 보내는 일" };
+          if (type === "파" || type === "해") return { domain: "caution", event: "약속이 어긋나고 서운함이 쌓이는 일" };
+          if (pos === "월지") return { domain: "work", event: "같은 자리에서 역할이 굳어지고 반복되는 일" };
+          if (pos === "일지") return { domain: "love", event: "같은 관계 패턴이 반복되는 일" };
+          if (pos === "년지") return { domain: "family", event: "집안의 익숙한 패턴이 반복되는 일" };
+          return { domain: "caution", event: "미뤄둔 결실 문제가 다시 떠오르는 일" };
+        }
+        // 역마·도화·화개는 년지·일지의 삼합국으로 정해진다.
+        function samhapKey(branch) {
+          if ([8, 0, 4].indexOf(branch) >= 0) return "수국";
+          if ([2, 6, 10].indexOf(branch) >= 0) return "화국";
+          if ([5, 9, 1].indexOf(branch) >= 0) return "금국";
+          return "목국";
+        }
+        var sinsalByKey = {
+          yeokma: { 수국: 2, 화국: 8, 금국: 11, 목국: 5 },
+          dohwa: { 수국: 9, 화국: 3, 금국: 6, 목국: 0 },
+          hwagae: { 수국: 4, 화국: 10, 금국: 1, 목국: 7 }
+        };
+        var baseKeys = [samhapKey(c.yearPillar.branch), samhapKey(c.dayPillar.branch)];
+        function sinsalBranches(kind) {
+          return baseKeys.map(function (k) { return sinsalByKey[kind][k]; });
+        }
+        var guiinMap = { 0: [1, 7], 4: [1, 7], 6: [1, 7], 1: [0, 8], 5: [0, 8], 2: [9, 11], 3: [9, 11], 7: [2, 6], 8: [3, 5], 9: [3, 5] };
+        var yanginBranch = { 0: 3, 1: 4, 2: 6, 3: 7, 4: 6, 5: 7, 6: 9, 7: 10, 8: 0, 9: 1 }[c.dayStem];
+        var patternTriggers = {
+          "식상생재": { groups: ["식상", "재성"], domain: "money", event: "재능을 내놓은 일이 수입으로 연결되는 일" },
+          "재생관": { groups: ["재성", "관성"], domain: "work", event: "실적이 자리와 인정으로 이어지는 일" },
+          "관인상생": { groups: ["관성", "인성"], domain: "work", event: "공부·자격이 자리로 이어지는 일" },
+          "살인상생": { groups: ["관성", "인성"], domain: "work", event: "압박을 공부와 준비로 돌파해 인정받는 일" },
+          "식신제살": { groups: ["식상", "관성"], domain: "health", event: "압박 속에서도 여유와 표현으로 빠져나오는 일" },
+          "상관견관": { groups: ["식상", "관성"], domain: "work", event: "말 한마디로 상사·조직과 정면으로 부딪히는 일" },
+          "상관패인": { groups: ["식상", "인성"], domain: "work", event: "날카로운 재능이 자격·전문성으로 인정받는 일" },
+          "군겁쟁재": { groups: ["비겁", "재성"], domain: "money", event: "가까운 사람과 돈이 얽혀 내 몫이 새는 일" },
+          "재다신약": { groups: ["재성"], domain: "health", event: "돈 기회는 커지는데 몸과 마음이 먼저 지치는 일" },
+          "관살혼잡": { groups: ["관성"], domain: "work", event: "두 얼굴의 상사·상대 사이에서 기준이 흔들리는 일" },
+          "인성 과다": { groups: ["식상"], domain: "work", event: "생각만 하던 일을 밖으로 꺼내야 했던 일" },
+          "비겁 과다·무관성": { groups: ["관성", "비겁"], domain: "work", event: "조직의 틀과 부딪혀 내 이름으로 서려는 일" },
+          "무재성": { groups: ["재성"], domain: "money", event: "돈 자체보다 일과 의미를 좇다 수입이 따라오는 일" },
+          "무관성": { groups: ["관성"], domain: "work", event: "남이 정한 규칙과 부딪혀 내 기준을 세우는 일" },
+          "무인성": { groups: ["인성"], domain: "study", event: "부딪혀 익힌 경험이 자격처럼 쓰이는 일" },
+          "무식상": { groups: ["식상"], domain: "people", event: "쌓아둔 속마음이 한 번에 터져 나오는 일" }
+        };
+        var stageSignals = {
+          장생: { domain: "luck", event: "새로 배우고 시작하는 일이 열리는 변화" },
+          건록: { domain: "work", event: "제 몫을 해내며 독립하는 일" },
+          제왕: { domain: "work", event: "주도권을 쥐고 정점에 서는 일" },
+          묘: { domain: "money", event: "돈·자료·기억을 쌓아두거나 묻어둔 일이 드러나는 일" },
+          절: { domain: "caution", event: "하던 일을 끊고 다시 시작하는 일" },
+          병: { domain: "health", event: "체력이 떨어져 생활 리듬을 바꿔야 했던 일" },
+          사: { domain: "study", event: "움직임이 멈추고 혼자 깊이 파고드는 일" }
+        };
+        var candidates = [];
+        for (var y = birthYear + 7; y <= nowYear - 1; y++) {
+          var age = y - birthYear; // 그해에 되는 나이
           var idx = (((y - 4) % 60) + 60) % 60;
           var p = makePillar(idx % 10, idx % 12, c.dayStem);
-          var score = 0, what = null;
+          var signals = [], domainScore = {};
+          function add(domain, score, label, event) {
+            signals.push({ domain: domain, score: score, label: label, event: event });
+            domainScore[domain] = (domainScore[domain] || 0) + score;
+          }
+          var daeun = c.daeun.filter(function (d) { return age >= d.startAge && age <= d.endAge; })[0];
           var daeunStart = c.daeun.filter(function (d) { return d.startYear === y; })[0];
-          if (daeunStart) { score += 5; what = "대운이 " + josa(daeunStart.pillar.ko, "으로", "로") + " 바뀌면서 삶의 방향 자체가 달라지는 전환"; }
-          else if (BRANCH_CLASH[p.branch] === c.monthPillar.branch) { score += 4; what = "직업궁인 월지가 충해서 이사·이직·환경 변화가 겹치는 일"; }
-          else if (BRANCH_CLASH[p.branch] === c.dayPillar.branch) { score += 4; what = "배우자궁인 일지가 충해서 가까운 관계랑 생활에 큰 변화가 오는 일"; }
-          else if (spouseTGs.indexOf(p.tenGodStem) >= 0 && spouseTGs.indexOf(p.tenGodBranch) >= 0) { score += 4; what = "배우자성이 강하게 들어와서 인연이 구체화되거나 관계가 깊어지는 일"; }
-          else if (p.tenGodStem === "편재" || p.tenGodStem === "정재") { score += 3; what = "재성이 들어와서 돈 흐름이 크게 움직이는 일"; }
-          else if (p.tenGodStem === "편관" || p.tenGodStem === "정관") { score += 3; what = "관성이 들어와서 자리·시험·책임의 변화가 오는 일"; }
-          else if (p.tenGodStem === "식신" || p.tenGodStem === "상관") { score += 2; what = "식상이 들어와서 새로운 시작이랑 표현의 기회가 열리는 일"; }
-          else if (p.tenGodStem === "편인" || p.tenGodStem === "정인") { score += 2; what = "인성이 들어와서 공부·문서·계약이 삶에 들어오는 일"; }
-          else if (p.tenGodStem === "겁재") { score += 2; what = "겁재가 들어와서 경쟁이랑 큰 지출이 겹치는 일"; }
-          if (what) scored.push({ year: y, ageAt: ageAt, score: score, pillar: p, what: what });
+          if (daeunStart) {
+            add("move", 5, "대운 전환(" + daeunStart.pillar.ko + " 대운 시작)",
+              age < 19 ? "학교·사는 곳·진로 방향이 크게 바뀌는 전환" : "일·사는 곳·곁의 사람 중 하나가 바뀌는 큰 전환");
+          }
+          // 세운 천간·지지 십신 (천간이 더 크게 드러난다)
+          var stemSig = tgSignal(p.tenGodStem, age);
+          add(stemSig.domain, 2.2, "세운 천간 " + p.tenGodStem, stemSig.event);
+          var branchSig = tgSignal(p.tenGodBranch, age);
+          add(branchSig.domain, 1.6, "세운 지지 " + p.tenGodBranch, branchSig.event);
+          if (groupOf(p.tenGodStem) === groupOf(p.tenGodBranch)) {
+            add(stemSig.domain, 1.4, groupOf(p.tenGodStem) + " 겹침", stemSig.event);
+          }
+          if (spouseTGs.indexOf(p.tenGodStem) >= 0 && spouseTGs.indexOf(p.tenGodBranch) >= 0 && age >= 19) {
+            add("love", 2.2, "배우자성 겹침", "인연이 구체화되거나 관계가 다음 단계로 넘어가는 일");
+          }
+          // 세운 지지 × 원국 궁 합충형파해
+          pillarList(c).forEach(function (x) {
+            var type = relType(p.branch, x.pillar.branch);
+            if (!type) return;
+            var weight = type === "충" ? (x.branchPos === "월지" || x.branchPos === "일지" ? 3.4 : 2.8)
+              : type === "합" ? (x.branchPos === "일지" ? 3 : 2.4)
+              : type === "형" || type === "자형" ? 2.2
+              : type === "복음" ? 1.6 : 1.5;
+            var sig = palaceSignal(x.branchPos, type, age);
+            add(sig.domain, weight, x.branchPos + " " + type, sig.event);
+          });
+          // 세운 천간 × 원국 천간 합충
+          pillarList(c).forEach(function (x) {
+            var k = Math.min(p.stem, x.pillar.stem) + "-" + Math.max(p.stem, x.pillar.stem);
+            if (STEM_HAP[k] && x.stemPos === "일간") add("love", 2.6, "일간 천간합", "사람·계약과 단단히 묶이는 일");
+            else if (STEM_HAP[k] && x.stemPos === "월간") add("work", 2, "월간 천간합", "직업의 간판이 사람·계약과 묶이는 일");
+            else if (STEM_CHUNG[k] && x.stemPos === "일간") add("caution", 2.4, "일간 천간충", "가치관이 부딪혀 방향을 다시 정하는 일");
+            else if (STEM_CHUNG[k] && x.stemPos === "월간") add("work", 2.2, "월간 천간충", "직업의 간판이 흔들리고 역할이 바뀌는 일");
+          });
+          // 삼합 완성 / 반합
+          var natalBranches = pillarList(c).map(function (x) { return x.pillar.branch; });
+          SAMHAP.forEach(function (s) {
+            if (s.branches.indexOf(p.branch) < 0) return;
+            var present = s.branches.filter(function (b) { return natalBranches.indexOf(b) >= 0; });
+            if (present.length === 2 && present.indexOf(p.branch) < 0) {
+              add(s.domain, 2.8, s.element + "국 삼합 완성", s.element + " 기운이 한 방향으로 뭉쳐 큰 흐름이 정해지는 일");
+            } else if (p.branch === s.wang && present.length >= 1 && present.indexOf(p.branch) < 0) {
+              add(s.domain, 1.8, s.element + "국 반합", s.element + " 기운이 뭉치기 시작해 일이 크게 움직이는 일");
+            }
+          });
+          // 공망
+          if (deep.gongmang.branches.indexOf(p.branch) >= 0) {
+            var gmHit = deep.gongmang.hits.filter(function (h) { return BRANCHES[p.branch].ko === h.ko; })[0];
+            if (gmHit) add("caution", 2.4, "공망 자리 발현", "비어 있던 " + PALACE[gmHit.pos].domain + " 문제가 실제로 드러나는 일");
+            else add("caution", 1.8, "공망 세운", "계획한 일이 비거나 늦어져 방향을 바꾸는 일");
+          }
+          // 용신·기신·조후
+          var yearElements = [p.stemElement, p.branchElement];
+          var supportHits = yearElements.filter(function (e) { return e === c.supportElement; }).length;
+          if (supportHits) add("luck", supportHits === 2 ? 2.4 : 1.2, "용신 " + c.supportElement, "준비해둔 일이 순조롭게 풀리는 일");
+          var gisinHits = yearElements.filter(function (e) { return e === deep.gisin; }).length;
+          if (gisinHits) add("caution", gisinHits === 2 ? 2.2 : 1.1, "기신 " + deep.gisin, "무리하면 몸·돈·관계 중 하나가 흔들리는 일");
+          if (deep.johu.need && yearElements.indexOf(deep.johu.need) >= 0) {
+            add("health", 1.1, "조후 " + deep.johu.need, "컨디션과 판단이 회복되는 일");
+          }
+          // 신살 발현
+          if (sinsalBranches("yeokma").indexOf(p.branch) >= 0) {
+            add("move", 2.4, "역마", age < 19 ? "이사·전학·여행으로 환경이 바뀌는 일" : "이사·이직·여행처럼 자리를 옮기는 일");
+          }
+          if (sinsalBranches("dohwa").indexOf(p.branch) >= 0 && age >= 15) {
+            add("love", 2.4, "도화", "사람 시선을 끌고 인연이 붙는 일");
+          }
+          if (sinsalBranches("hwagae").indexOf(p.branch) >= 0) {
+            add("study", 1.5, "화개", "혼자만의 시간과 취향·공부에 깊이 빠지는 일");
+          }
+          if ((guiinMap[c.dayStem] || []).indexOf(p.branch) >= 0) {
+            add("luck", 2, "천을귀인", "돕는 사람이나 좋은 소식이 길을 여는 일");
+          }
+          if (p.branch === yanginBranch) {
+            add("caution", 2, "양인", "칼 같은 결단이 필요하거나 몸을 크게 쓰는 일");
+          }
+          // 12운성
+          var stage = twelveStage(c.dayStem, p.branch);
+          if (stageSignals[stage]) add(stageSignals[stage].domain, 1.4, "12운성 " + stage, stageSignals[stage].event);
+          // 원국 패턴 발현
+          var yearGroups = [groupOf(p.tenGodStem), groupOf(p.tenGodBranch)];
+          deep.patterns.forEach(function (pat) {
+            var trigger = patternTriggers[pat.name];
+            if (!trigger) return;
+            if (trigger.groups.some(function (g) { return yearGroups.indexOf(g) >= 0; })) {
+              add(trigger.domain, 2.2, "원국 '" + pat.name + "' 발현", trigger.event);
+            }
+          });
+          // 대운과의 상호작용
+          if (daeun && !daeunStart) {
+            var dRel = relType(p.branch, daeun.pillar.branch);
+            if (dRel === "충") add("move", 2.4, "세운·대운 충", "10년 흐름이 흔들려 방향을 다시 잡는 일");
+            else if (dRel === "합") add("luck", 1.7, "세운·대운 합", "10년 흐름이 굳어져 준비한 일이 자리 잡는 일");
+            if (yearGroups.indexOf(groupOf(daeun.pillar.tenGodStem)) >= 0) {
+              var dSig = tgSignal(daeun.pillar.tenGodStem, age);
+              add(dSig.domain, 1.5, "대운 주제 증폭(" + daeun.pillar.tenGodStem + ")", dSig.event);
+            }
+          }
+          signals.sort(function (a, b) { return b.score - a.score; });
+          var domains = Object.keys(domainScore).sort(function (a, b) { return domainScore[b] - domainScore[a]; });
+          var yearsAgo = nowYear - y;
+          var recency = yearsAgo <= 3 ? 1.6 : yearsAgo <= 6 ? 1.1 : yearsAgo <= 10 ? 0.7 : yearsAgo <= 15 ? 0.3 : yearsAgo > 32 ? -1 : 0;
+          var ageAdj = age < 13 ? -4.5 : age < 16 ? -3 : age < 19 ? -0.8 : 0;
+          var score = (domainScore[domains[0]] || 0) + (domainScore[domains[1]] || 0) * 0.45 +
+            Math.min(signals.length, 7) * 0.35 + recency + ageAdj;
+          candidates.push({ year: y, age: age, pillar: p, score: score, domain: domains[0], signals: signals });
         }
-        scored.sort(function (a, b) { return b.score - a.score || b.year - a.year; });
-        return scored.slice(0, 2).sort(function (a, b) { return a.year - b.year; }).map(function (e) {
-          return { year: e.year,
-            text: e.year + "년(만 " + e.ageAt + "세 무렵), " + e.pillar.ko + "년이에요. " + e.what + "이 있었죠? 가슴에 손 얹고 떠올려봐요." };
+        // 영역·연도가 겹치지 않게 3개 고른다.
+        var picked = [];
+        while (picked.length < 3 && candidates.length) {
+          var best = null, bestScore = -Infinity, bestIdx = -1;
+          candidates.forEach(function (cand, i) {
+            var adjusted = cand.score;
+            picked.forEach(function (sel) {
+              if (sel.domain === cand.domain) adjusted -= 1.3;
+              var gap = Math.abs(sel.year - cand.year);
+              if (gap <= 1) adjusted -= 3.2;
+              else if (gap <= 3) adjusted -= 1.2;
+              if (sel.signals[0] && cand.signals[0] && sel.signals[0].label === cand.signals[0].label) adjusted -= 1;
+            });
+            if (adjusted > bestScore) { bestScore = adjusted; best = cand; bestIdx = i; }
+          });
+          if (!best) break;
+          picked.push(best);
+          candidates.splice(bestIdx, 1);
+        }
+        picked.sort(function (a, b) { return a.year - b.year; });
+        // 고른 해는 월운까지 스캔해 신호가 가장 세게 겹치는 달을 짚는다.
+        var domainGroups = {
+          money: ["재성", "식상"], work: ["관성", "인성", "식상"], love: ["재성", "관성"],
+          move: ["비겁", "식상"], family: ["인성", "비겁"], health: ["관성", "인성"],
+          study: ["인성", "식상"], caution: ["비겁", "관성"], luck: ["식상", "인성"], people: ["비겁"]
+        };
+        var domainPalace = { work: c.monthPillar.branch, love: c.dayPillar.branch, family: c.yearPillar.branch, move: c.monthPillar.branch };
+        return picked.map(function (cand, pickIdx) {
+          var bestMonth = null, bestMonthScore = 0;
+          monthlyPillars(cand.year, c.dayStem).forEach(function (m) {
+            var ms = 0;
+            var groups = domainGroups[cand.domain] || [];
+            if (groups.indexOf(groupOf(m.pillar.tenGodStem)) >= 0) ms += 2;
+            if (groups.indexOf(groupOf(m.pillar.tenGodBranch)) >= 0) ms += 1.2;
+            if (spouseTGs.indexOf(m.pillar.tenGodStem) >= 0 && cand.domain === "love") ms += 1.6;
+            var palaceBranch = domainPalace[cand.domain];
+            if (palaceBranch != null && BRANCH_CLASH[m.pillar.branch] === palaceBranch) ms += 2.2;
+            if (palaceBranch != null && BRANCH_HARMONY[m.pillar.branch] === palaceBranch) ms += 1.6;
+            if (sinsalBranches("yeokma").indexOf(m.pillar.branch) >= 0 && cand.domain === "move") ms += 1.8;
+            if (sinsalBranches("dohwa").indexOf(m.pillar.branch) >= 0 && cand.domain === "love") ms += 1.8;
+            if (m.pillar.stemElement === c.supportElement) ms += 0.7;
+            if (m.pillar.stemElement === deep.gisin && cand.domain === "caution") ms += 1;
+            if (ms > bestMonthScore) { bestMonthScore = ms; bestMonth = m; }
+          });
+          var monthPhrase = bestMonth && bestMonthScore >= 2
+            ? (bestMonth.year > cand.year ? "이듬해 1월 절기 무렵" : bestMonth.month + "월 절기 무렵")
+            : "그해";
+          var events = [];
+          // 용신·기신·조후·12운성 같은 일반 신호보다 이직·이사·관계 같은
+          // 구체 사건을 먼저 짚어야 과거 검표가 맞았다는 느낌이 난다.
+          cand.signals.slice().sort(function (a, b) {
+            function adj(x) { return x.score - (/^(용신|기신|조후|12운성)/.test(x.label) ? 1.6 : 0); }
+            return adj(b) - adj(a);
+          }).forEach(function (s) { if (events.indexOf(s.event) < 0) events.push(s.event); });
+          var labels = [];
+          cand.signals.forEach(function (s) { if (labels.indexOf(s.label) < 0 && labels.length < 3) labels.push(s.label); });
+          var labelText = labels.join("·");
+          var e1 = events[0] || "삶의 방향이 바뀌는 일";
+          var e2 = events[1] || "";
+          var text;
+          if (pickIdx === 0) {
+            text = cand.year + "년(" + cand.age + "세가 되는 해) " + monthPhrase + ", " + josa(e1, "이", "가") + " 있었을 거예요. " +
+              josa(labelText, "이", "가") + " 겹친 해라 " + (e2 ? josa(e2, "도", "도") + " 같은 해에 있었을 거예요." : "방향이 한 번 꺾인 해예요.");
+          } else if (pickIdx === 1) {
+            text = cand.year + "년 " + monthPhrase + "은 " + josa(e1, "이", "가") + " 선명한 해예요. " +
+              josa(labelText, "이", "가") + " 겹쳤으니 " + (e2 ? josa(e2, "도", "도") + " 떠올리면 맞아떨어질 거예요." : "그 무렵을 떠올려봐요.");
+          } else {
+            text = cand.age + "세가 되는 " + cand.year + "년, " + monthPhrase + " " + josa(e1, "이", "가") + " 있었죠? " +
+              josa(labelText, "이", "가") + " 겹친 해라 " + (e2 ? josa(e2, "까지", "까지") + " 같이 움직였을 거예요." : "가슴에 손 얹고 떠올려봐요.");
+          }
+          return {
+            year: cand.year, age: cand.age, pillar: cand.pillar.ko, domain: cand.domain,
+            month: bestMonth && bestMonthScore >= 2 ? bestMonth.label : "",
+            period: bestMonth && bestMonthScore >= 2 ? bestMonth.period || "" : "",
+            signals: labels, score: Math.round(cand.score * 10) / 10, text: text
+          };
         });
       }
 
@@ -1897,8 +2197,10 @@
           sinsal: extraSinsal(ctx),
           patterns: detectPatterns(ctx),
           dayRel: dayRel,
-          past: pastEvents(ctx)
+          past: []
         };
+        // 과거 검표는 패턴·공망·기신까지 확정된 뒤에 계산한다.
+        ctx._deep.past = pastEvents(ctx);
         return ctx._deep;
       }
 
@@ -2684,12 +2986,13 @@
             ? "원국에 '" + deep.patterns[0].name + "' 구조가 있어요. " + (function () { var parts = deep.patterns[0].text.split(". "); var out = parts[0]; var k = 1; while (out.length < 25 && k < parts.length) { out += ". " + parts[k]; k++; } return out; })() + ". "
             : "") +
           (deep.past.length
-            ? "검표하다 보니 과거 전환점도 보여요. " + deep.past.map(function (e) { return e.text; }).join(" ") + " "
+            ? "과거 검표부터 할게요. " + deep.past.map(function (e) { return e.text; }).join(" ") +
+              " 이 과거가 맞으면, 앞으로의 시기도 같은 방식으로 신호가 겹치는 달을 짚어 읽으면 돼요. "
             : "");
         var summary =
           (meta.name ? meta.name + " 승객님, " : "승객님, ") + "자, 앉아봐요. " +
           "일간은 " + chart.dayMaster + "(" + chart.dayMasterHanja + "), " + dm.city + "의 " + josa(dm.nickname, "이에요", "예요") + ". " + dm.core + " " +
-          hitSentences.slice(0, 2).join(" ") + " " +
+          hitSentences.slice(0, 1).join(" ") + " " +
           "원국에서 제일 두드러지는 건 " + ctx.dominantTG + " 기운이고, 오행으로는 " + chart.strongest + " 기운이 " + ctx.pct(chart.strongest) + "%로 제일 강해요. " +
           strengthText(ctx) + " " + deepSummary +
           (meta.mbti || meta.blood
@@ -3128,35 +3431,44 @@
       }
 
       /* ================= 월운 · 시기 예측 ================= */
+      // 월운은 달력의 1일이 아니라 절기부터 다음 절기 전까지다.
+      // 시기표에 "2027년 3월"만 적으면 실제 구간(경칩~청명)과 어긋나므로
+      // 절기 시작·종료 날짜까지 계산해 period로 함께 돌려준다.
       function monthlyPillars(year, dayStem) {
         var yearIdx = (((year - 4) % 60) + 60) % 60;
         var yearStem = yearIdx % 10;
         var terms = [
-          { lon: 315, order: 0 }, { lon: 345, order: 1 }, { lon: 15, order: 2 },
-          { lon: 45, order: 3 }, { lon: 75, order: 4 }, { lon: 105, order: 5 },
-          { lon: 135, order: 6 }, { lon: 165, order: 7 }, { lon: 195, order: 8 },
-          { lon: 225, order: 9 }, { lon: 255, order: 10 }
+          { lon: 315, order: 0, name: "입춘" }, { lon: 345, order: 1, name: "경칩" },
+          { lon: 15, order: 2, name: "청명" }, { lon: 45, order: 3, name: "입하" },
+          { lon: 75, order: 4, name: "망종" }, { lon: 105, order: 5, name: "소서" },
+          { lon: 135, order: 6, name: "입추" }, { lon: 165, order: 7, name: "백로" },
+          { lon: 195, order: 8, name: "한로" }, { lon: 225, order: 9, name: "입동" },
+          { lon: 255, order: 10, name: "대설" }, { lon: 285, order: 11, name: "소한" }
         ];
-        var out = terms.map(function (t) {
-          var moment = termMoment(year, t.lon);
+        var starts = terms.map(function (t) {
+          return termMoment(t.order === 11 ? year + 1 : year, t.lon);
+        });
+        var nextIpchun = termMoment(year + 1, 315);
+        function kstParts(moment) {
           var kst = new Date(moment + 9 * 3600000);
+          return { year: kst.getUTCFullYear(), month: kst.getUTCMonth() + 1, day: kst.getUTCDate() };
+        }
+        return terms.map(function (t, i) {
+          var startMoment = starts[i];
+          var endMoment = i + 1 < starts.length ? starts[i + 1] : nextIpchun;
+          var start = kstParts(startMoment), end = kstParts(endMoment);
           var branch = (2 + t.order) % 12;
           var stem = ((yearStem % 5) * 2 + 2 + t.order) % 10;
+          var endLabel = (end.year !== start.year ? end.year + "년 " : "") + end.month + "월 " + end.day + "일";
           return {
-            year: kst.getUTCFullYear(), month: kst.getUTCMonth() + 1,
-            label: kst.getUTCFullYear() + "년 " + (kst.getUTCMonth() + 1) + "월",
+            year: start.year, month: start.month, day: start.day,
+            label: start.year + "년 " + start.month + "월",
+            termName: t.name,
+            startMoment: startMoment, endMoment: endMoment,
+            period: start.month + "월 " + start.day + "일 " + t.name + "부터 " + endLabel + " 다음 절기 전까지",
             pillar: makePillar(stem, branch, dayStem)
           };
         });
-        // 축월: 다음 해 1월 소한부터
-        var sohan = termMoment(year + 1, 285);
-        var kst2 = new Date(sohan + 9 * 3600000);
-        out.push({
-          year: kst2.getUTCFullYear(), month: kst2.getUTCMonth() + 1,
-          label: kst2.getUTCFullYear() + "년 " + (kst2.getUTCMonth() + 1) + "월",
-          pillar: makePillar(((yearStem % 5) * 2 + 2 + 11) % 10, 1, dayStem)
-        });
-        return out;
       }
 
       /* 시기표 문구 풀 — 근거(kind)마다 설명·행동을 따로 둔다.
@@ -3164,7 +3476,7 @@
          같은 문장이 반복되지 않는다. 행동은 그 근거에서 실제로 먹히는 것만. */
       var FORECAST_DESC = {
         "편재": [
-          "{base}은 편재가 천간에 들어오는 달이에요. 월급 밖의 돈 — 부수입·거래·성과급처럼 한 번에 움직이는 큰 흐름이 열려요. 가만히 있으면 스쳐 가고, 먼저 제안하는 사람한테 붙어요.",
+          "{base}은 편재가 들어오는 달이에요. 월급 밖의 돈 — 부수입·거래·성과급처럼 한 번에 움직이는 큰 흐름이 열려요. 가만히 있으면 스쳐 가고, 먼저 제안하는 사람한테 붙어요.",
           "{base}은 편재의 달이에요. 돈이 사람을 거쳐 들어와요. 소개·거래처·옛 동료처럼 아는 얼굴을 통해 일과 수입 기회가 같이 와요.",
           "{base}에도 편재가 들어와요. 들어오는 만큼 나가는 것도 커지는 달이라, 수입이 늘어도 손에 남는지는 따로 챙겨야 해요.",
           "{base}은 조건을 바꾸는 편재의 달이에요. 같은 일을 해도 단가·수수료·배분율을 다시 정하면 수입이 달라지는 시기예요.",
@@ -3172,7 +3484,7 @@
           "{base}에도 편재 기운이 와요. 기회와 유혹이 한 얼굴로 와요. 크게 벌 제안일수록 조건을 글로 확인해야 진짜 기회가 돼요."
         ],
         "정재": [
-          "{base}은 정재가 천간에 들어오는 달이에요. 월급·계약·정기 수입처럼 꾸준한 돈이 단단해져요. 화려하진 않아도 몇 년을 받쳐주는 수입이 정해지는 시기예요.",
+          "{base}은 정재가 들어오는 달이에요. 월급·계약·정기 수입처럼 꾸준한 돈이 단단해져요. 화려하진 않아도 몇 년을 받쳐주는 수입이 정해지는 시기예요.",
           "{base}은 정재의 달이에요. 성실하게 쌓아온 일이 정산으로 돌아와요. 그동안 티 안 나던 노력이 숫자로 확인되는 달이에요.",
           "{base}에도 정재가 들어와요. 새 수입보다 새는 돈을 막는 쪽이 더 크게 남는 달이에요. 고정비를 손보면 그 효과가 매달 반복돼요.",
           "{base}은 신용이 돈이 되는 정재의 달이에요. 계약 갱신·대출 조건·한도처럼 '믿을 만한 사람'에게 주는 조건이 유리하게 풀려요.",
@@ -3284,7 +3596,7 @@
           "{base}에도 귀인 기운이 닿아요. 받은 도움을 그달 안에 갚으면 인연이 다음 기회로 이어져요."
         ],
         "용신": [
-          "{base}은 용신 {el} 기운이 천간에 들어오는 달이에요. 준비해둔 일이 순조롭게 풀려요. 시작하기 제일 좋은 달이에요.",
+          "{base}은 용신 {el} 기운이 들어오는 달이에요. 준비해둔 일이 순조롭게 풀려요. 시작하기 제일 좋은 달이에요.",
           "{base}은 나한테 맞는 {el} 기운이 들어오는 달이에요. 무리하지 않아도 흐름이 내 편이에요.",
           "{base}에도 용신 {el} 기운이 와요. 결정이 명료해지는 달이라, 미뤄둔 선택을 내리기 좋아요.",
           "{base}은 몸의 리듬이 맞아떨어지는 용신의 달이에요. 이 달에 고정한 운동·수면 루틴이 오래 가요.",
@@ -3298,6 +3610,51 @@
           "{base}은 기신 {el} 기운이 다시 세지는 달이에요. 버티는 게 이기는 달이니 무리한 승부를 피하세요.",
           "{base}은 조급함이 실수가 되는 기신의 달이에요. 계약서에 사인하기 전에 하루는 묵혀두세요.",
           "{base}에도 기신 {el} 기운이 와요. 지출과 일정을 평소의 80%만 잡으면 나머지가 덜 흔들려요."
+        ],
+        "상관": [
+          "{base}은 상관이 들어오는 달이에요. 말과 아이디어가 날카로워져 틀을 깨는 제안은 통하는데, 상사·조직과는 정면으로 부딪히기 쉬워요.",
+          "{base}은 상관의 달이에요. 기존 방식이 답답하게 느껴지고 내 방식으로 바꾸고 싶은 마음이 세져요. 바꾸는 방향은 맞는데 말의 각도가 결과를 정해요.",
+          "{base}에도 상관이 와요. 발표·제안·글처럼 밖으로 꺼내는 일은 강해지고, 회의 자리 한마디가 평판을 흔들 수 있는 달이에요."
+        ],
+        "비견": [
+          "{base}은 비견이 들어오는 달이에요. 내 몫과 자존심이 세져서 동료와 경쟁하거나 독립하고 싶은 마음이 커져요.",
+          "{base}은 비견의 달이에요. 남에게 기대기보다 내 힘으로 서려는 기운이 강해요. 대신 가까운 사람과 돈·역할을 두고 부딪히기 쉬워요.",
+          "{base}에도 비견이 와요. 같은 일을 하는 사람과 비교가 붙는 달이라, 내 이름으로 하는 일을 만들면 오히려 힘이 돼요."
+        ],
+        "식신": [
+          "{base}은 식신이 들어오는 달이에요. 먹고 쉬고 표현하는 리듬이 회복돼요. 무리해서 달리기보다 몸을 채울 때 다음 일이 풀려요.",
+          "{base}은 식신의 달이에요. 취미·맛집·가벼운 모임처럼 즐기는 일에서 사람과 기회가 붙어요. 표정이 부드러워지는 달이에요.",
+          "{base}에도 식신이 와요. 만든 것을 가볍게 내놓기 좋은 달이라, 완성도보다 먼저 보여주는 쪽이 이득이에요."
+        ],
+        "월지합": [
+          "{base}은 월운 지지가 월지(직업궁)와 합하는 달이에요. 일터·소속 자리가 안정되고 맡은 역할이 굳어져요.",
+          "{base}은 직업궁과 합하는 달이에요. 조직 안에서 내 자리가 또렷해지고, 같이 일하는 사람과 호흡이 맞아요.",
+          "{base}에도 월지합이 와요. 계약·소속·역할을 확정하기 좋은 달이라, 애매하던 조건을 문서로 굳히면 오래 가요."
+        ],
+        "년지충": [
+          "{base}은 월운 지지가 년지(뿌리·집안 자리)와 충하는 달이에요. 부모·집안 일이나 사는 곳 문제가 실제로 움직여요.",
+          "{base}은 뿌리 자리가 흔들리는 충의 달이에요. 이사·독립·집안 결정이 몰릴 수 있어요. 미뤄둔 집 얘기가 표면으로 올라와요.",
+          "{base}에도 년지충이 와요. 고향·집안과 거리를 다시 정하게 되는 달이에요. 감정으로 결정하면 뒤에 후회가 남아요."
+        ],
+        "역마": [
+          "{base}은 역마가 닿는 달이에요. 이사·이직·여행·출장처럼 자리를 옮기는 일이 실제로 움직여요. 가만히 있으면 답답함만 커져요.",
+          "{base}은 역마의 달이에요. 움직일수록 기회가 붙어요. 새 장소·새 사람·새 동선이 일과 인연을 같이 데려와요.",
+          "{base}에도 역마가 와요. 이동 계획이 구체화되는 달이라, 날짜와 비용을 정하면 흐름이 빨라져요."
+        ],
+        "도화": [
+          "{base}은 도화가 닿는 달이에요. 사람 시선을 끌고 인연이 붙기 쉬워요. 본인은 평소와 같은데 주변 반응이 달라지는 달이에요.",
+          "{base}은 도화의 달이에요. 소개·모임·프로필처럼 나를 보여주는 자리에서 만남의 질이 달라져요.",
+          "{base}에도 도화가 와요. 매력이 강해지는 만큼 가벼운 인연도 붙어요. 진지한 사람과 스치는 사람을 구분해야 하는 달이에요."
+        ],
+        "삼합": [
+          "{base}은 원국의 반합을 완성해 삼합이 이뤄지는 달이에요. 흩어져 있던 흐름이 한 방향으로 뭉쳐 일이 크게 움직여요.",
+          "{base}은 삼합이 완성되는 달이에요. 준비해둔 것들이 한꺼번에 연결돼 결과가 커지는 시기예요.",
+          "{base}에도 삼합 기운이 와요. 사람·돈·일이 한 물줄기로 모이는 달이라, 중심 목표 하나에 집중하면 속도가 붙어요."
+        ],
+        "공망": [
+          "{base}은 공망에 닿는 달이에요. 계획한 일이 비거나 늦어지기 쉬워요. 억지로 채우려 하면 헛돈과 헛시간이 나가요.",
+          "{base}은 공망의 달이에요. 기대한 답이 늦게 오고, 약속이 흐려지기 쉬워요. 확인을 한 번 더 하는 사람이 손해를 피해요.",
+          "{base}에도 공망이 와요. 비어 있는 시간을 정리와 휴식으로 쓰면 다음 달이 빨라져요. 큰 계약은 조건을 다시 확인하세요."
         ],
         "대운전환": [
           "{year}년 무렵 {age}세부터 {ko} 대운({tg})으로 노선이 바뀌어요. 그 전후 1~2년에 이직·이사·관계 같은 큰 전환이 몰려요.",
@@ -3445,6 +3802,51 @@
           "그 달에 할 것: 계약서에 사인하기 전에 하루는 묵혀두세요. 이 달의 실수는 대부분 조급함에서 나와요.",
           "그 달에 할 것: 지출과 일정을 평소의 80%만 잡으세요. 여유를 남기는 게 이 달의 전략이에요."
         ],
+        "상관": [
+          "그 달에 할 것: 바꾸고 싶은 방식은 제안서로 써서 내세요. 말로 던지면 반박이 되고, 글로 내면 기획이 돼요. 회의에서는 결론보다 근거를 먼저 말하세요.",
+          "그 달에 할 것: 발표·글·포트폴리오처럼 밖으로 꺼내는 일을 이 달에 하세요. 상관의 달엔 보여주는 사람이 기회를 가져가요.",
+          "그 달에 할 것: 상사와 부딪힐 얘기는 하루 묵혀 문장으로 다듬어 보내세요. 하고 싶은 말의 70%만, 나머지는 결과로 보여주세요."
+        ],
+        "비견": [
+          "그 달에 할 것: 내 이름으로 하는 일을 하나 만드세요. 사이드 프로젝트든 개인 브랜드든, 비견의 달에 시작한 독립 실험이 오래 가요.",
+          "그 달에 할 것: 역할과 돈의 몫을 문서로 나눠두세요. 가까운 사이일수록 이 달엔 구두 약속이 깨져요.",
+          "그 달에 할 것: 경쟁 상대를 이기려 하기보다 내 강점을 한 줄로 정리해 보여주세요. 비교가 붙는 달이라 차별점이 곧 무기예요."
+        ],
+        "식신": [
+          "그 달에 할 것: 수면과 식사 시간을 먼저 고정하세요. 식신의 달에 회복한 몸이 다음 달 속도를 정해요. 가벼운 운동을 주 3회 넣으세요.",
+          "그 달에 할 것: 좋아하는 사람과 밥 먹는 자리를 만드세요. 이 달엔 즐기는 자리에서 인연과 제안이 붙어요.",
+          "그 달에 할 것: 만든 것을 가볍게 공개하세요. 완성도를 기다리면 식신의 흐름이 지나가요. 먼저 보여주고 반응으로 다듬으세요."
+        ],
+        "월지합": [
+          "그 달에 할 것: 역할·계약·소속 조건을 문서로 확정하세요. 월지합의 달에 굳힌 조건은 오래 가요. 애매한 구두 약속을 정리하기 제일 좋은 달이에요.",
+          "그 달에 할 것: 같이 일하는 사람과 호흡을 맞추는 회의를 잡으세요. 이 달엔 협업 구조를 짜면 마찰이 줄어요.",
+          "그 달에 할 것: 맡은 일을 장기 계획으로 바꿔 상사에게 보여주세요. 자리가 안정되는 달이라 다음 단계 얘기가 통해요."
+        ],
+        "년지충": [
+          "그 달에 할 것: 이사·집안 결정을 해야 하면 비용과 날짜를 표로 적어 비교하세요. 감정이 아니라 조건으로 정해야 후회가 없어요.",
+          "그 달에 할 것: 부모·집안과 미뤄둔 얘기를 먼저 꺼내세요. 년지충의 달엔 피할수록 일이 커져요. 짧게, 사실만 말하세요.",
+          "그 달에 할 것: 집 관련 서류·계약·짐 정리를 이 달에 마치세요. 뿌리 자리가 움직이는 달이라 정리한 만큼 다음이 가벼워져요."
+        ],
+        "역마": [
+          "그 달에 할 것: 이사·이직·여행 중 하나는 날짜를 정해 실제로 움직이세요. 역마의 달엔 움직이는 쪽으로 기회가 붙어요. 비용 상한부터 정하세요.",
+          "그 달에 할 것: 새 장소·새 모임에 한 번은 나가세요. 동선을 바꾸면 만나는 사람이 바뀌고, 그 사람이 기회를 데려와요.",
+          "그 달에 할 것: 이동 계획을 예약까지 끝내세요. 막연한 계획은 답답함만 키우고, 날짜가 정해지면 흐름이 빨라져요."
+        ],
+        "도화": [
+          "그 달에 할 것: 프로필 사진과 소개 문구를 새로 다듬고 모임에 나가세요. 도화의 달엔 보여주는 만큼 인연이 붙어요.",
+          "그 달에 할 것: 관심 있는 사람에게 먼저 가볍게 연락하세요. 이 달엔 기다리는 쪽보다 먼저 움직이는 쪽이 유리해요.",
+          "그 달에 할 것: 옷차림과 첫인상에 조금만 투자하세요. 도화의 달엔 작은 변화가 사람 반응을 크게 바꿔요."
+        ],
+        "삼합": [
+          "그 달에 할 것: 목표 하나를 정해 사람·돈·시간을 거기에 모으세요. 삼합의 달엔 집중한 쪽으로 결과가 크게 뭉쳐요.",
+          "그 달에 할 것: 흩어져 있던 프로젝트와 연락처를 하나로 연결하세요. 연결이 곧 성과가 되는 달이에요.",
+          "그 달에 할 것: 큰 제안·계약·발표를 이 달에 맞추세요. 흐름이 뭉치는 달이라 같은 노력으로 결과가 커져요."
+        ],
+        "공망": [
+          "그 달에 할 것: 일정과 지출에 여유를 남기고, 중요한 약속은 전날 한 번 더 확인하세요. 비는 시간을 정리와 휴식으로 쓰세요.",
+          "그 달에 할 것: 답이 늦는 일은 재촉보다 확인 메일 한 번으로 정리하세요. 공망의 달엔 기다리는 쪽이 손해를 피해요.",
+          "그 달에 할 것: 큰 계약은 조건을 다시 읽고 사인하세요. 서두르면 비어 있는 조항이 뒤에 문제가 돼요."
+        ],
         "대운전환": [
           "그 달에 할 것: 전환 목표를 정하고 역산해서 준비를 시작하세요. 자격·자금·인맥 중 제일 약한 것부터 채우는 게 순서예요. 대운이 바뀌는 해에 준비된 사람만 노선을 갈아타요.",
           "그 달에 할 것: 지난 10년 방식을 목록으로 적어, 버릴 것과 가져갈 것을 나누세요. 전환기엔 정리한 만큼 새 노선이 빨라져요.",
@@ -3453,6 +3855,36 @@
           "그 달에 할 것: 옛것을 정리하는 일정을 잡으세요. 안 쓰는 물건·계약·습관을 비우면 새 대운이 들어올 자리가 생겨요.",
           "그 달에 할 것: 다음 10년의 첫 1년 목표를 한 장으로 적어보세요. 출발 속도가 10년의 방향을 정해요."
         ]
+      };
+      /* 시기표 '피할 것' — 할 것만큼 구체적으로, 그 달에 하면 손해 보는 행동만 적는다. */
+      var FORECAST_AVOID = {
+        "편재": ["동업·공동 투자·보증은 계약서 없이 시작하지 마세요. 크게 벌 제안일수록 선입금 요구가 섞이면 거절하세요.", "들어온 돈을 그날 다 쓰지 마세요. 큰 구매와 투자 결정은 다음 달로 미루세요.", "단가·수수료를 구두로만 정하지 마세요. 조건이 바뀌는 달이라 글로 남기지 않으면 손해가 돼요."],
+        "정재": ["단발성 고수익 제안에 정기 수입을 걸지 마세요. 이 달엔 꾸준한 돈이 이겨요.", "고정비를 늘리는 계약(할부·구독·장기 약정)은 다음 달로 미루세요.", "받을 돈을 미루지 마세요. 정산·환급을 챙기지 않으면 그대로 새요."],
+        "식상생재": ["완성될 때까지 숨겨두지 마세요. 이 달엔 늦게 꺼낸 재능이 돈이 안 돼요.", "가격을 말하지 않고 일부터 시작하지 마세요. 단가 없는 제안은 공짜 일이 돼요.", "남의 방식 그대로 베끼지 마세요. 내 경험이 들어간 형태여야 돈이 붙어요."],
+        "세운재성": ["정점 달에 처음 준비를 시작하지 마세요. 제안 자료는 두 달 전부터 갖춰야 해요.", "계약 조건을 전날까지 확정하지 않은 채 사인하지 마세요.", "일회성 돈에 맞춰 고정비를 늘리지 마세요. 재성의 해가 지나면 부담만 남아요."],
+        "겁재": ["돈 빌려주기·보증·동업·공동 명의는 이 달엔 전부 거절하세요.", "투자 권유와 '지금 아니면 안 된다'는 말에 응하지 마세요.", "남과 비교해서 쓰는 돈, 충동 구매를 끊으세요. 큰 구매는 3일 뒤에 다시 보세요."],
+        "정관": ["공식 절차를 건너뛰는 지름길을 쓰지 마세요. 이 달엔 편법이 발목을 잡아요.", "성과를 혼자만 알고 있지 마세요. 보이지 않는 성과는 평가에 안 들어가요.", "책임 제안을 이유 없이 거절하지 마세요. 대신 범위와 권한을 문서로 정하세요."],
+        "편관": ["즉흥적인 사표·항의·공개 비난을 하지 마세요. 기록 없는 감정 대응이 제일 위험해요.", "수면을 줄여 버티지 마세요. 컨디션이 무너지면 평가까지 같이 무너져요.", "합의 내용을 구두로만 남기지 마세요. 전부 메일·문서로 남기세요."],
+        "정인": ["서류 마감을 미루지 마세요. 좋은 달이라도 늦게 내면 통과가 안 돼요.", "계약서를 읽지 않고 사인하지 마세요. 불리한 조항은 이 달에 고쳐달라고 해야 통해요.", "도움을 받고 인사 없이 넘기지 마세요. 받은 도움은 바로 갚아야 인연이 이어져요."],
+        "편인": ["흔한 스펙 경쟁에 시간을 쓰지 마세요. 이 달엔 틈새 전문성이 무기예요.", "모임만 다니며 결과물을 미루지 마세요. 혼자 만든 증거가 인정받는 달이에요.", "공부를 시작만 하고 제출·완성을 미루지 마세요. 증거로 남겨야 몸값이 돼요."],
+        "월지충": ["감정적으로 반응해 바로 그만두지 마세요. 조건부터 확인하고 움직이세요.", "상사·동료와 마찰을 키우지 마세요. 환경이 바뀌어도 평판은 따라가요.", "성과 자료 없이 이동하지 마세요. 인수인계 문서가 다음 자리 첫인상을 정해요."],
+        "배우자강": ["기다리기만 하지 마세요. 이 달엔 먼저 연락하는 쪽으로 인연이 붙어요.", "다음 단계 얘기를 막연하게만 하지 마세요. 날짜와 조건 없이 말하면 답이 안 와요.", "바쁘다는 이유로 같이 있는 시간을 미루지 마세요. 기운이 그냥 지나가요."],
+        "배우자": ["집에만 있지 마세요. 인연은 사람 모이는 자리에서 와요.", "소개 제안을 조건만 따져 거절하지 마세요. 한 번은 만나봐야 해요.", "연락을 그 주 안에 하지 않고 미루지 마세요. 인연 기운은 속도가 정해요."],
+        "일지합": ["고마움을 말하지 않고 당연하게 여기지 마세요. 이 달엔 표현이 관계를 한 단계 올려요.", "다퉜던 얘기를 묻어두지 마세요. 합하는 달엔 사과가 평소보다 잘 먹혀요.", "둘만의 시간을 일정 뒤로 미루지 마세요. 같이 있는 시간이 회복인 달이에요."],
+        "일지충": ["서운한 얘기를 문자로 보내지 마세요. 글이 실제보다 세게 읽혀요.", "화가 난 날 결론을 내지 마세요. 하룻밤 자고 다시 얘기하세요.", "큰 계약·대출·동거 결정을 감정으로 정하지 마세요. 조건을 종이에 적어 비교하세요."],
+        "천을귀인": ["혼자 끌어안고 알리지 않지 마세요. 귀인은 찾아가는 사람에게 와요.", "부탁을 막연하게 말하지 마세요. 무엇을, 언제까지인지 구체적으로 말해야 움직여요.", "받은 도움을 그달 안에 갚지 않고 넘기지 마세요. 인연이 다음 기회로 이어져요."],
+        "용신": ["미뤄둔 중요한 일을 또 미루지 마세요. 흐름이 내 편인 달은 자주 오지 않아요.", "계획만 세우고 실행을 다음 달로 넘기지 마세요.", "몸에 맞는 루틴을 무리한 일정으로 깨지 마세요. 이 달에 고정한 리듬이 오래 가요."],
+        "기신": ["큰 결정·무리한 확장·레버리지를 이 달에 하지 마세요.", "계약서에 사인하기 전에 하루 묵히지 않는 실수를 피하세요. 조급함이 실수가 돼요.", "남의 속도에 끌려가지 마세요. 지출과 일정을 평소의 80%만 잡으세요."],
+        "상관": ["회의에서 즉흥적으로 쏘아붙이지 마세요. 맞는 말도 각도가 세면 평판이 흔들려요.", "상사를 공개적으로 비판하지 마세요. 제안은 글로, 근거와 함께 내세요.", "바꾸고 싶은 방식을 말로만 던지지 마세요. 제안서로 써야 기획이 돼요."],
+        "비견": ["가까운 사람과 돈·역할을 구두로만 나누지 마세요. 몫 다툼이 생겨요.", "경쟁 상대를 이기려 무리한 지출을 하지 마세요.", "독립을 감정으로 결정하지 마세요. 현금 흐름과 실력을 먼저 갖추세요."],
+        "식신": ["무리한 야근과 일정으로 회복 리듬을 깨지 마세요.", "완성도를 기다리며 공개를 미루지 마세요.", "먹고 쉬는 시간을 죄책감으로 줄이지 마세요. 이 달엔 회복이 실력이에요."],
+        "월지합": ["애매한 구두 약속을 그대로 두지 마세요. 이 달에 문서로 굳혀야 오래 가요.", "안정된 자리에 안주해 다음 단계 얘기를 미루지 마세요.", "협업 구조를 혼자 정하지 마세요. 같이 짜야 마찰이 줄어요."],
+        "년지충": ["집안 결정을 감정으로 내리지 마세요. 비용과 날짜를 표로 비교하세요.", "부모·집안 얘기를 피하지 마세요. 피할수록 일이 커져요.", "집 관련 계약을 확인 없이 사인하지 마세요. 뿌리 자리가 움직이는 달이에요."],
+        "역마": ["답답하다고 충동적으로 사표부터 내지 마세요. 이동은 날짜와 비용을 정해 움직이세요.", "이동 계획을 막연하게만 두지 마세요. 예약까지 끝내야 흐름이 빨라져요.", "새 장소에서 큰돈을 바로 쓰지 마세요. 동선이 바뀌는 달엔 지출도 같이 흔들려요."],
+        "도화": ["가벼운 인연에 진지한 약속을 하지 마세요. 진지한 사람과 스치는 사람을 구분하세요.", "프로필·소개를 방치하지 마세요. 보여주는 만큼 인연이 붙는 달이에요.", "관심 있는 사람 연락을 미루지 마세요. 이 달엔 속도가 결과를 정해요."],
+        "삼합": ["목표를 여러 개로 흩지 마세요. 삼합의 달엔 집중한 쪽으로 결과가 뭉쳐요.", "큰 제안·계약을 다음 달로 미루지 마세요. 흐름이 뭉치는 달은 자주 오지 않아요.", "연결할 사람과 프로젝트를 따로 놀게 두지 마세요. 연결이 곧 성과예요."],
+        "공망": ["억지로 채우려 큰돈을 쓰지 마세요. 비는 달엔 헛돈이 나가요.", "중요한 약속을 확인 없이 믿지 마세요. 전날 한 번 더 확인하세요.", "큰 계약을 서둘러 사인하지 마세요. 비어 있는 조항이 뒤에 문제가 돼요."],
+        "대운전환": ["일·사는 곳·관계를 한꺼번에 바꾸지 마세요. 하나씩 순서대로 바꾸세요.", "준비 없이 전환 해를 맞지 마세요. 자격·자금·인맥 중 약한 것부터 채우세요.", "옛것을 정리하지 않고 새것만 얹지 마세요. 비운 만큼 새 노선이 빨라져요."]
       };
       var FORECAST_CLIMAX = {
         "편재": "고정 수입 밖의 큰돈이 움직이는 달이에요. 이 달을 놓치면 다음 기회는 한참 뒤예요.",
@@ -3469,6 +3901,18 @@
         "일지합": "곁의 사람과 마음이 가장 가까워지는 달이에요.",
         "천을귀인": "귀인이 닿는 정점이에요. 사람 하나가 흐름을 바꿔요.",
         "용신": "흐름이 가장 내 편인 달이에요. 시작하는 일마다 첫 단추가 잘 끼워져요.",
+        "상관": "틀을 깨는 제안이 통하는 달이에요. 말의 각도만 잡으면 판이 바뀌어요.",
+        "비견": "내 이름으로 서는 힘이 가장 세지는 달이에요.",
+        "식신": "몸과 마음이 회복되는 달이에요. 채운 만큼 다음이 빨라져요.",
+        "월지합": "자리가 안정되고 역할이 굳어지는 달이에요.",
+        "년지충": "뿌리·집안 자리가 움직이는 전환점이에요.",
+        "역마": "자리를 옮길수록 기회가 붙는 달이에요.",
+        "도화": "사람 시선이 모이고 인연이 붙는 달이에요.",
+        "삼합": "흩어진 흐름이 한 방향으로 뭉치는 정점이에요.",
+        "공망": "비우고 확인해야 손해를 피하는 달이에요.",
+        "겁재": "돈이 새기 쉬운 달이에요. 지키는 쪽이 이기는 달이에요.",
+        "일지충": "가까운 관계와 생활이 흔들리는 달이에요. 결정은 감정이 가라앉은 뒤에 하세요.",
+        "기신": "무리하면 티가 나는 달이에요. 지키는 게 이기는 달이에요.",
         "대운전환": "10년 노선이 바뀌는 전환점이에요. 전후 1~2년이 인생의 갈림길이에요."
       };
       function fillForecastText(template, vars) {
@@ -3479,7 +3923,14 @@
       // 한 풀이 안에서 같은 설명·행동 문장이 반복되지 않게, 근거별 등장 순서대로
       // 풀에서 다음 문구를 골라 돌려준다. 시기표·복사본이 같은 결과를 쓴다.
       function forecastDisplayList(forecast) {
-        var seenKind = {}, usedAction = {};
+        var seenKind = {}, usedAction = {}, usedAvoid = {};
+        function pick(pool, occ, used) {
+          for (var i = 0; i < pool.length; i++) {
+            var candidate = pool[(occ + i) % pool.length];
+            if (!used[candidate]) { used[candidate] = true; return candidate; }
+          }
+          return pool.length ? pool[occ % pool.length] : "";
+        }
         return (forecast || []).map(function (e) {
           var kind = e.kind || "";
           var occ = seenKind[kind] || 0;
@@ -3488,94 +3939,220 @@
           var text = descPool
             ? fillForecastText(descPool[occ % descPool.length], e.vars || {})
             : e.text;
-          var actionPool = FORECAST_ACTION[kind] || [];
-          var action = "";
-          for (var i = 0; i < actionPool.length; i++) {
-            var candidate = actionPool[(occ + i) % actionPool.length];
-            if (!usedAction[candidate]) { action = candidate; break; }
-          }
-          if (!action && actionPool.length) {
+          var action = pick(FORECAST_ACTION[kind] || [], occ, usedAction);
+          if (action && occ >= (FORECAST_ACTION[kind] || []).length) {
             var prepSuffix = [" 이번엔 전달에 미리 준비해두세요.", " 준비는 두 달 전부터 시작하세요.",
               " 달 초에 일정부터 잡아두세요.", " 이번엔 조건을 글로 남기는 것까지 챙기세요."];
-            action = actionPool[occ % actionPool.length] + prepSuffix[occ % prepSuffix.length];
+            action += prepSuffix[occ % prepSuffix.length];
           }
-          if (action) usedAction[action] = true;
-          return { text: text, action: action };
+          var avoidBody = pick(FORECAST_AVOID[kind] || [], occ, usedAvoid);
+          if (e.domain === "health" && kind === "기신") {
+            action = "그 달에 할 것: 수면 시간을 먼저 고정하고 검진·휴식처럼 미뤄둔 몸 관리를 이 달에 하세요. 야근과 무리한 운동은 주 2회로 제한하세요.";
+            avoidBody = "몸이 보내는 신호를 무시하고 버티지 마세요. 이 달 무리하면 컨디션으로 바로 티가 나요.";
+          }
+          return {
+            text: text, action: action,
+            avoid: avoidBody ? "피할 것: " + avoidBody : "",
+            when: e.when || "", period: e.period || "", domain: e.domain || "",
+            kind: kind, signals: e.signals || []
+          };
         });
       }
 
+      /* 시기표 — 월운 한 가지 신호만 보지 않는다.
+         월운 천간·지지 십신에 세운·대운의 주제, 원국 궁과의 합충, 삼합 완성,
+         공망·역마·도화·천을귀인·용신/기신, 원국 패턴 발현이 겹치는 달에
+         가중치를 줘서, 신호가 실제로 몰리는 달을 고른다. 각 달은 절기 기간과
+         겹친 근거(signals)를 함께 들고 가서 화면·복사본·LLM이 같은 시기를 쓴다. */
       function forecastEvents(ctx) {
-        var chart = ctx.chart;
-        var now = new Date(Date.now() + 9 * 3600000);
-        var nowYear = now.getUTCFullYear(), nowMonth = now.getUTCMonth() + 1;
+        var chart = ctx.chart, deep = deepOf(ctx);
+        var nowMoment = Date.now();
+        var nowYear = new Date(nowMoment + 9 * 3600000).getUTCFullYear();
+        var horizon = nowMoment + 30 * 30.44 * 86400000;
+        var birthYear = parseInt(String(chart.solarDate).slice(0, 4), 10) || (nowYear - ctx.meta.age);
         var spouseTGs = ctx.meta.gender === "male" ? ["편재", "정재"] : ["편관", "정관"];
         var guiinMap = { 0: [1, 7], 4: [1, 7], 6: [1, 7], 1: [0, 8], 5: [0, 8], 2: [9, 11], 3: [9, 11], 7: [2, 6], 8: [3, 5], 9: [3, 5] };
         var guiinBranches = guiinMap[chart.dayStem] || [];
+        function samhapKey(branch) {
+          if ([8, 0, 4].indexOf(branch) >= 0) return "수국";
+          if ([2, 6, 10].indexOf(branch) >= 0) return "화국";
+          if ([5, 9, 1].indexOf(branch) >= 0) return "금국";
+          return "목국";
+        }
+        var yeokmaByKey = { 수국: 2, 화국: 8, 금국: 11, 목국: 5 };
+        var dohwaByKey = { 수국: 9, 화국: 3, 금국: 6, 목국: 0 };
+        var baseKeys = [samhapKey(chart.yearPillar.branch), samhapKey(chart.dayPillar.branch)];
+        var yeokmaBranches = baseKeys.map(function (k) { return yeokmaByKey[k]; });
+        var dohwaBranches = baseKeys.map(function (k) { return dohwaByKey[k]; });
+        var patternNames = deep.patterns.map(function (p) { return p.name; });
+        function groupOf(tg) {
+          var found = "";
+          Object.keys(GROUPS).forEach(function (g) { if (GROUPS[g].indexOf(tg) >= 0) found = g; });
+          return found;
+        }
+        var SAMHAP = [
+          { branches: [8, 0, 4], element: "수" }, { branches: [11, 3, 7], element: "목" },
+          { branches: [2, 6, 10], element: "화" }, { branches: [5, 9, 1], element: "금" }
+        ];
+        var natalBranches = pillarList(chart).map(function (x) { return x.pillar.branch; });
         var events = [];
-        [nowYear, nowYear + 1, nowYear + 2].forEach(function (y) {
+        for (var y = nowYear - 1; y <= nowYear + 2; y++) {
           var yearIdx = (((y - 4) % 60) + 60) % 60;
           var yearPillar = makePillar(yearIdx % 10, yearIdx % 12, chart.dayStem);
           monthlyPillars(y, chart.dayStem).forEach(function (m) {
-            if (m.year < nowYear || (m.year === nowYear && m.month < nowMonth)) return;
+            if (m.endMoment <= nowMoment || m.startMoment > horizon) return;
             var tgS = m.pillar.tenGodStem, tgB = m.pillar.tenGodBranch;
             var base = m.label + " " + m.pillar.ko + "월";
-            // kind = 근거 종류. 설명·행동 문구는 kind별 풀에서 골라 같은 근거가
-            // 겹쳐도 문장이 반복되지 않게 한다 (forecastDisplayList 참고).
-            function add(domain, score, kind, vars) {
+            var ageTurn = m.year - birthYear;
+            var daeun = chart.daeun.filter(function (d) { return ageTurn >= d.startAge && ageTurn <= d.endAge; })[0];
+            // 이 달에 겹치는 맥락 신호 — 후보 영역과 맞으면 점수와 근거에 붙는다.
+            var context = [];
+            function ctxSignal(label, domains, boost) { context.push({ label: label, domains: domains, boost: boost }); }
+            var yearGroups = [groupOf(yearPillar.tenGodStem), groupOf(yearPillar.tenGodBranch)];
+            if (yearGroups.indexOf("재성") >= 0) ctxSignal("세운 재성", ["money", "love"], 1.4);
+            if (yearGroups.indexOf("관성") >= 0) ctxSignal("세운 관성", ["work", "love"], 1.2);
+            if (yearGroups.indexOf("인성") >= 0) ctxSignal("세운 인성", ["work"], 1);
+            if (yearGroups.indexOf("식상") >= 0) ctxSignal("세운 식상", ["money", "work"], 1);
+            if (yearGroups.indexOf("비겁") >= 0) ctxSignal("세운 비겁", ["caution"], 1);
+            if (daeun) {
+              var daeunGroup = groupOf(daeun.pillar.tenGodStem);
+              var daeunDomains = { 재성: ["money", "love"], 관성: ["work", "love"], 인성: ["work"], 식상: ["money", "work"], 비겁: ["caution"] }[daeunGroup] || [];
+              ctxSignal("대운 " + daeun.pillar.ko + "(" + daeun.pillar.tenGodStem + ")", daeunDomains, 1);
+              if (BRANCH_CLASH[m.pillar.branch] === daeun.pillar.branch) ctxSignal("월운·대운 충", ["work", "caution"], 1.4);
+              if (BRANCH_HARMONY[m.pillar.branch] === daeun.pillar.branch) ctxSignal("월운·대운 합", ["work", "luck"], 1.1);
+            }
+            if (BRANCH_CLASH[m.pillar.branch] === yearPillar.branch) ctxSignal("월운·세운 충", ["caution", "work"], 1.2);
+            if (BRANCH_HARMONY[m.pillar.branch] === yearPillar.branch) ctxSignal("월운·세운 합", ["luck", "work", "money"], 1);
+            if (BRANCH_CLASH[m.pillar.branch] === chart.yearPillar.branch) ctxSignal("년지 충", ["caution"], 1.2);
+            if (chart.hourPillar && BRANCH_CLASH[m.pillar.branch] === chart.hourPillar.branch) ctxSignal("시지 충", ["caution"], 0.9);
+            SAMHAP.forEach(function (s) {
+              if (s.branches.indexOf(m.pillar.branch) < 0) return;
+              var present = s.branches.filter(function (b) { return natalBranches.indexOf(b) >= 0; });
+              if (present.length === 2 && present.indexOf(m.pillar.branch) < 0) {
+                ctxSignal(s.element + "국 삼합 완성", ["money", "work", "luck", "love"], 1.6);
+              }
+            });
+            if (m.pillar.stemElement === chart.supportElement || m.pillar.branchElement === chart.supportElement) {
+              ctxSignal("용신 " + chart.supportElement, ["money", "work", "love", "luck", "health"], 0.9);
+            }
+            if (m.pillar.stemElement === deep.gisin || m.pillar.branchElement === deep.gisin) {
+              ctxSignal("기신 " + deep.gisin, ["caution", "health"], 0.9);
+            }
+            if (patternNames.indexOf("식상생재") >= 0 && ["식상", "재성"].indexOf(groupOf(tgS)) >= 0) {
+              ctxSignal("원국 '식상생재' 발현", ["money"], 1.3);
+            }
+            if (patternNames.indexOf("군겁쟁재") >= 0 && ["비겁", "재성"].indexOf(groupOf(tgS)) >= 0) {
+              ctxSignal("원국 '군겁쟁재' 발현", ["caution", "money"], 1.2);
+            }
+            if (patternNames.indexOf("상관견관") >= 0 && ["식상", "관성"].indexOf(groupOf(tgS)) >= 0) {
+              ctxSignal("원국 '상관견관' 발현", ["work", "caution"], 1.2);
+            }
+            var monthsAhead = Math.max(0, (m.startMoment - nowMoment) / (30.44 * 86400000));
+            var recency = monthsAhead <= 6 ? 0.8 : monthsAhead <= 12 ? 0.4 : 0;
+            function add(domain, score, kind, vars, ownLabel) {
               var v = vars || {};
               v.base = base; v.when = m.label;
-              events.push({ domain: domain, score: score, kind: kind, vars: v,
-                when: m.label, sortKey: m.year * 100 + m.month,
-                text: fillForecastText(FORECAST_DESC[kind][0], v) });
+              var boost = 0, signals = ownLabel ? [ownLabel] : [];
+              context.forEach(function (cs) {
+                if (cs.domains.indexOf(domain) >= 0) {
+                  boost += cs.boost;
+                  if (!signals.some(function (x) { return x.indexOf(cs.label) >= 0; })) signals.push(cs.label);
+                }
+              });
+              events.push({
+                domain: domain, score: score + Math.min(boost, 3.6) + recency, kind: kind, vars: v,
+                when: m.label, period: m.period, signals: signals.slice(0, 5),
+                sortKey: m.startMoment,
+                text: fillForecastText(FORECAST_DESC[kind][0], v)
+              });
             }
-            // 재물
-            if (tgS === "편재" || tgS === "정재") add("money", 3, tgS);
-            if ((tgS === "식신" || tgS === "상관") && (tgB === "편재" || tgB === "정재")) add("money", 4, "식상생재");
-            if (tgS === "겁재") add("caution", 3, "겁재");
-            // 직업
-            if (tgS === "정관" || tgS === "편관") add("work", 3, tgS);
-            if (tgS === "정인" || tgS === "편인") add("work", 2, tgS);
-            if (BRANCH_CLASH[m.pillar.branch] === chart.monthPillar.branch) add("work", 3, "월지충");
-            // 연애
-            if (spouseTGs.indexOf(tgS) >= 0 && spouseTGs.indexOf(tgB) >= 0) add("love", 4, "배우자강");
-            else if (spouseTGs.indexOf(tgS) >= 0) add("love", 2, "배우자");
-            if (BRANCH_HARMONY[m.pillar.branch] === chart.dayPillar.branch) add("love", 3, "일지합");
-            if (BRANCH_CLASH[m.pillar.branch] === chart.dayPillar.branch) add("caution", 3, "일지충");
-            // 귀인
-            if (guiinBranches.indexOf(m.pillar.branch) >= 0) add("luck", 2, "천을귀인");
-            // 용신·기신 월
-            if (m.pillar.stemElement === chart.supportElement && tgS !== "겁재") {
-              add("luck", 2, "용신", { el: chart.supportElement });
+            // 재물 — 천간이 크게, 지지가 뒤에서 받친다
+            if (tgS === "편재" || tgS === "정재") add("money", 3, tgS, null, "월운 천간 " + tgS);
+            else if (tgB === "편재" || tgB === "정재") add("money", 2.2, tgB, null, "월운 지지 " + tgB);
+            if (((tgS === "식신" || tgS === "상관") && (tgB === "편재" || tgB === "정재")) ||
+                ((tgS === "편재" || tgS === "정재") && (tgB === "식신" || tgB === "상관"))) {
+              add("money", 4, "식상생재", null, "월운 식상생재");
             }
-            if (m.pillar.stemElement === deepOf(ctx).gisin && (tgS === "겁재" || tgS === "편관")) {
-              add("caution", 2, "기신", { el: deepOf(ctx).gisin, tg: tgS, tgJosa: josa(tgS, "이", "가") });
-            }
-            // 세운 재성 해의 대표 월 가중
             if ((yearPillar.tenGodStem === "편재" || yearPillar.tenGodStem === "정재") && (tgS === "편재" || tgS === "정재")) {
-              add("money", 2, "세운재성", { year: y, yearKo: yearPillar.ko });
+              add("money", 2.4, "세운재성", { year: y, yearKo: yearPillar.ko }, "세운 재성 정점월");
             }
+            // 주의 — 겁재·비견·공망·기신
+            if (tgS === "겁재") add("caution", 3, "겁재", null, "월운 천간 겁재");
+            else if (tgB === "겁재") add("caution", 2.2, "겁재", null, "월운 지지 겁재");
+            if (tgS === "비견") add("caution", 2.2, "비견", null, "월운 천간 비견");
+            if (deep.gongmang.branches.indexOf(m.pillar.branch) >= 0) add("caution", 2.2, "공망", null, "공망 월운");
+            // 직업 — 관성·인성·상관·월지 합충·역마
+            if (tgS === "정관" || tgS === "편관") add("work", 3, tgS, null, "월운 천간 " + tgS);
+            else if (tgB === "정관" || tgB === "편관") add("work", 2.2, tgB, null, "월운 지지 " + tgB);
+            if (tgS === "정인" || tgS === "편인") add("work", 2.4, tgS, null, "월운 천간 " + tgS);
+            else if (tgB === "정인" || tgB === "편인") add("work", 1.8, tgB, null, "월운 지지 " + tgB);
+            if (tgS === "상관") add("work", 2.6, "상관", null, "월운 천간 상관");
+            if (BRANCH_CLASH[m.pillar.branch] === chart.monthPillar.branch) add("work", 3.4, "월지충", null, "월지 충");
+            if (BRANCH_HARMONY[m.pillar.branch] === chart.monthPillar.branch) add("work", 2.8, "월지합", null, "월지 합");
+            if (yeokmaBranches.indexOf(m.pillar.branch) >= 0) add("work", 2.4, "역마", null, "역마 월운");
+            if (BRANCH_CLASH[m.pillar.branch] === chart.yearPillar.branch) add("caution", 2.8, "년지충", null, "년지 충");
+            // 연애 — 배우자성·일지 합충·도화
+            if (spouseTGs.indexOf(tgS) >= 0 && spouseTGs.indexOf(tgB) >= 0) add("love", 4, "배우자강", null, "배우자성 겹침");
+            else if (spouseTGs.indexOf(tgS) >= 0) add("love", 2.4, "배우자", null, "월운 천간 배우자성");
+            else if (spouseTGs.indexOf(tgB) >= 0) add("love", 2, "배우자", null, "월운 지지 배우자성");
+            if (BRANCH_HARMONY[m.pillar.branch] === chart.dayPillar.branch) add("love", 3, "일지합", null, "일지 합");
+            if (BRANCH_CLASH[m.pillar.branch] === chart.dayPillar.branch) add("caution", 3.4, "일지충", null, "일지 충");
+            if (dohwaBranches.indexOf(m.pillar.branch) >= 0) add("love", 2.6, "도화", null, "도화 월운");
+            // 건강·귀인·용신·기신·삼합
+            if (tgS === "식신") add("health", 2.4, "식신", null, "월운 천간 식신");
+            if (guiinBranches.indexOf(m.pillar.branch) >= 0) add("luck", 2.6, "천을귀인", null, "천을귀인 월운");
+            if ((m.pillar.stemElement === chart.supportElement || m.pillar.branchElement === chart.supportElement) && tgS !== "겁재") {
+              add("luck", 2.4, "용신", { el: chart.supportElement }, "용신 " + chart.supportElement + " 월운");
+            }
+            var gisinHit = m.pillar.stemElement === deep.gisin || m.pillar.branchElement === deep.gisin;
+            if (gisinHit && ["겁재", "편관", "상관", "비견"].indexOf(tgS) >= 0) {
+              add("caution", 2.6, "기신", { el: deep.gisin, tg: tgS, tgJosa: josa(tgS, "이", "가") }, "기신 " + deep.gisin + "·" + tgS);
+              if (tgS === "편관") add("health", 2.6, "기신", { el: deep.gisin, tg: tgS, tgJosa: josa(tgS, "이", "가") }, "기신 " + deep.gisin + "·편관");
+            }
+            SAMHAP.forEach(function (s) {
+              if (s.branches.indexOf(m.pillar.branch) < 0) return;
+              var present = s.branches.filter(function (b) { return natalBranches.indexOf(b) >= 0; });
+              if (present.length === 2 && present.indexOf(m.pillar.branch) < 0) {
+                add("luck", 3, "삼합", null, s.element + "국 삼합 완성");
+              }
+            });
           });
-        });
+        }
         if (ctx.nextDaeun && ctx.nextDaeun.startYear >= nowYear && ctx.nextDaeun.startYear <= nowYear + 2) {
           var daeunVars = { year: ctx.nextDaeun.startYear, age: ctx.nextDaeun.startAge,
             ko: ctx.nextDaeun.pillar.ko, tg: ctx.nextDaeun.pillar.tenGodStem };
-          events.push({ domain: "work", score: 5, kind: "대운전환", vars: daeunVars,
+          events.push({ domain: "work", score: 6, kind: "대운전환", vars: daeunVars,
             when: ctx.nextDaeun.startYear + "년",
-            sortKey: ctx.nextDaeun.startYear * 100 + 1,
+            period: ctx.nextDaeun.startYear + "년 생일 무렵부터",
+            signals: ["대운 전환", ctx.nextDaeun.pillar.ko + " 대운(" + ctx.nextDaeun.pillar.tenGodStem + ") 시작"],
+            sortKey: Date.UTC(ctx.nextDaeun.startYear, 0, 1),
             text: fillForecastText(FORECAST_DESC["대운전환"][0], daeunVars) });
         }
-        events.sort(function (a, b) { return a.sortKey - b.sortKey || b.score - a.score; });
-        // 도메인별 상위 + 시기순 정리, 중복 월 제거
-        var picked = [], seen = {};
-        ["money", "work", "love", "caution", "luck"].forEach(function (domain) {
-          events.filter(function (e) { return e.domain === domain; })
-            .sort(function (a, b) { return b.score - a.score || a.sortKey - b.sortKey; })
-            .slice(0, domain === "money" ? 3 : domain === "luck" ? 1 : 2)
-            .forEach(function (e) {
-              var key = e.when + e.domain;
-              if (!seen[key]) { seen[key] = true; picked.push(e); }
+        // 영역별 quota 안에서, 같은 달·같은 근거·가까운 달에 몰리지 않게 고른다.
+        var quotas = { money: 3, work: 3, love: 2, caution: 3, health: 1, luck: 1 };
+        var picked = [], pool = events.slice();
+        while (pool.length) {
+          var domainCount = {}, kindCount = {}, monthCount = {};
+          picked.forEach(function (e) {
+            domainCount[e.domain] = (domainCount[e.domain] || 0) + 1;
+            kindCount[e.kind] = (kindCount[e.kind] || 0) + 1;
+            monthCount[e.when] = (monthCount[e.when] || 0) + 1;
+          });
+          var best = null, bestScore = -Infinity, bestIdx = -1;
+          pool.forEach(function (e, i) {
+            if ((domainCount[e.domain] || 0) >= (quotas[e.domain] || 0)) return;
+            if ((kindCount[e.kind] || 0) >= 2) return;
+            if ((monthCount[e.when] || 0) >= 2) return;
+            var adjusted = e.score - (monthCount[e.when] || 0) * 2 - (kindCount[e.kind] || 0) * 1;
+            picked.forEach(function (sel) {
+              if (Math.abs(sel.sortKey - e.sortKey) <= 32 * 86400000 && sel.when !== e.when) adjusted -= 0.7;
             });
-        });
+            if (adjusted > bestScore) { bestScore = adjusted; best = e; bestIdx = i; }
+          });
+          if (!best) break;
+          picked.push(best);
+          pool.splice(bestIdx, 1);
+        }
         var cautionMonths = {};
         picked.forEach(function (e) { if (e.domain === "caution") cautionMonths[e.when] = true; });
         picked = picked.filter(function (e) { return !(e.domain === "luck" && cautionMonths[e.when]); });
@@ -3764,7 +4341,7 @@
         var monthly = monthlyPillars(nowYear, chart.dayStem)
           .concat(monthlyPillars(nowYear + 1, chart.dayStem).slice(0, 3))
           .map(function (m) {
-            return { label: m.label, pillar: m.pillar.ko,
+            return { label: m.label, period: m.period, termName: m.termName, pillar: m.pillar.ko,
               tenGodStem: m.pillar.tenGodStem, tenGodBranch: m.pillar.tenGodBranch };
           });
         if (!ctx._forecastAll) ctx._forecastAll = forecastEvents(ctx);
@@ -3815,9 +4392,11 @@
               tenGodStem: y.pillar.tenGodStem, tenGodBranch: y.pillar.tenGodBranch };
           }),
           monthly: monthly,
-          forecast: forecastDisplayList(ctx._forecastAll.slice(0, 7)).map(function (d, i) {
+          forecast: forecastDisplayList(ctx._forecastAll.slice(0, 10)).map(function (d, i) {
             var e = ctx._forecastAll[i];
-            return { domain: e.domain, when: e.when, score: e.score, text: d.text };
+            return { domain: e.domain, when: e.when, period: e.period || "", kind: e.kind,
+              signals: e.signals || [], score: Math.round(e.score * 10) / 10,
+              text: d.text, action: d.action, avoid: d.avoid };
           })
         };
       }
@@ -3830,9 +4409,9 @@
         var isFree = stage !== "full";
         var targetSections = isFree ? cat.sections.slice(0, 1) : cat.sections.slice(1);
         var chapterCount = targetSections.length;
-        var chapterGuide = "각 챕터 body는 공백 포함 700~1000자, 3~4문단으로 길게 써라. 짧게 압축하지 마라. 챕터마다 빠짐없이 담아라: ① 이 사람 원국에서만 나오는 구체 근거 최소 2개(일간·월지 십신·격국·오행 과부족·합충형·신살·12운성·공망 중 해당 챕터와 관련된 것, 글자 이름까지 짚어라) ② 그 근거가 실제 생활에서 드러나는 장면과 반복 패턴(승객님이 '맞아, 나 그래' 할 만큼 구체적으로) ③ 관련 시기(대운·세운·월운 중 해당 구간을 연도·월 단위로 구체적으로, 좋은 구간과 조심할 구간을 나눠라) ④ 바로 실행할 행동 조언과 피해야 할 선택. 일반론·뻔한 위로·같은 말 반복으로 분량을 채우지 마라. 근거 없는 단정도 하지 마라. evidence는 60자 이내 한 줄로 핵심 근거를 요약하라. 챕터 제목·도시·latin은 course.chapters에 주어진 값을 그대로 써라.";
+        var chapterGuide = "각 챕터 body는 공백 포함 700~1000자, 3~4문단으로 길게 써라. 짧게 압축하지 마라. 챕터마다 빠짐없이 담아라: ① 이 사람 원국에서만 나오는 구체 근거 최소 2개(일간·월지 십신·격국·오행 과부족·합충형·신살·12운성·공망 중 해당 챕터와 관련된 것, 글자 이름까지 짚어라) ② 그 근거가 실제 생활에서 드러나는 장면과 반복 패턴(승객님이 '맞아, 나 그래' 할 만큼 구체적으로) ③ 관련 시기(person.forecast에서 챕터 영역과 맞는 달을 골라 연도·월과 절기 기간(period)을 그대로 쓰고, 겹친 근거(signals)를 짚어라. forecast에 없는 달을 지어내지 마라. 좋은 달과 조심할 달을 나눠라) ④ 그 달에 할 것(action)과 피할 것(avoid)을 한 쌍으로, 날짜·금액·문서·연락처럼 바로 실행할 수 있게 구체적으로 제시하라. 일반론·뻔한 위로·같은 말 반복으로 분량을 채우지 마라. 근거 없는 단정도 하지 마라. evidence는 60자 이내 한 줄로 핵심 근거를 요약하라. 챕터 제목·도시·latin은 course.chapters에 주어진 값을 그대로 써라.";
         var hint = isFree
-          ? "이번 요청은 맛보기 단계(stage:free)다. headline(30자 이내), summary(350~500자, 전체 노선의 핵심을 짚어라), 그리고 course.chapters의 첫 챕터 1개만 써라. 나머지 챕터와 special·closing·lucky는 절대 쓰지 마라. " + chapterGuide +
+          ? "이번 요청은 맛보기 단계(stage:free)다. headline(30자 이내), summary(500~700자, 전체 노선의 핵심을 짚고 person.pastTurningPoints의 과거 검표 3개를 연도·나이·월·구체 사건·겹친 근거까지 그대로 넣어라. 연도·월·사건을 바꾸거나 빼거나 새로 지어내지 마라. 궁합이면 두 사람 각각의 과거 검표에서 가장 강한 1개씩 넣어라), 그리고 course.chapters의 첫 챕터 1개만 써라. 나머지 챕터와 special·closing·lucky는 절대 쓰지 마라. " + chapterGuide +
             " 전체 출력은 공백 포함 " + (chapterCount * 1100 + 800).toLocaleString("ko-KR") + "자 이내로 하되, 챕터 700자 하한을 지키는 것이 전체 상한보다 우선이다."
           : "이번 요청은 전체 풀이 단계(stage:full)다. 이미 보여준 headline·summary·첫 챕터는 다시 쓰지 마라. course.chapters에 실린 나머지 챕터 " + chapterCount + "개를 주어진 순서대로 전부 쓰고, closing(200~300자)과 lucky(city·color·item·number·food)도 함께 써라. alreadyShown의 headline·summary와 내용이 겹치거나 모순되지 않게 이어서 써라. " + chapterGuide +
             " 전체 출력은 공백 포함 " + (chapterCount * 1100 + 800).toLocaleString("ko-KR") + "자 이내로 하되, 챕터당 700자 하한을 지키는 것이 전체 상한보다 우선이다.";
@@ -3851,7 +4430,7 @@
           output: {
             chapterCount: chapterCount,
             bodyCharsPerChapter: "700~1000자",
-            summaryChars: isFree ? "350~500자" : "쓰지 않음",
+            summaryChars: isFree ? "500~700자" : "쓰지 않음",
             maxTotalChars: chapterCount * 1100 + 800,
             chaptersHint: hint,
             format: isFree
@@ -4682,7 +5261,7 @@
           "절기 기준 만세력 원국표 (년·월·일·시주)",
           "격국·합충·12운성·공망까지 읽는 심층 원국 분석",
           "도시별 정차 풀이 6~7개 챕터 (원국 근거 명시)",
-          "지난 전환점을 짚는 과거 검표 + 대운·세운·월운 시기표",
+          "연도·나이·월까지 짚는 과거 검표 + 달마다 할 것·피할 것 시기표",
           "오행 × MBTI × 혈액형 유럽 도시 매칭 + 캐릭터 서사",
           "인스타 스토리 비율 포토카드 발급",
           "행운의 도시·색·소품 럭키 티켓",
@@ -4700,7 +5279,7 @@
           ["맛보기나 월별을 먼저 사면 위 단계 살 때 또 내나요?", "아니요. 먼저 낸 돈은 시기표 전체 9,900원과 전체 풀이 19,900원에서 그대로 차감돼요. 예를 들어 맛보기 1,000원과 시기표 한 달 2,000원을 먼저 냈으면 시기표 전체는 6,900원, 전체 업그레이드는 16,900원만 결제하면 돼요."],
           ["풀이는 얼마나 길어요?", "코스마다 전체 9~10페이지예요(종합 7개 챕터, 나머지 6개 챕터). 챕터마다 한 정차역씩 넘기며 읽고, 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 마지막 정차역 시기표에서 월별로 공개돼요."],
           ["풀이는 어떻게 진행되나요?", "첫 안내부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어줄게요."],
-          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 핵심 한 줄은 1,000원 맛보기로 먼저 볼 수 있고, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달을, 전체 풀이 19,900원으로 챕터 전문까지 한 번에 열 수 있어요. 먼저 낸 돈은 위 단계에서 차감돼요. 대운 노선도랑 럭키 티켓은 전체 풀이에 포함돼요."],
+          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도·월·절기 기간까지 짚고, 달마다 그 달에 할 것과 피할 것을 구체적으로 알려줘요. 핵심 한 줄은 1,000원 맛보기로 먼저 볼 수 있고, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달을, 전체 풀이 19,900원으로 챕터 전문까지 한 번에 열 수 있어요. 먼저 낸 돈은 위 단계에서 차감돼요. 대운 노선도랑 럭키 티켓은 전체 풀이에 포함돼요."],
           ["풀이를 다시 볼 수 있나요?", "네. 결과 화면에서 '결과 링크 복사'를 눌러 링크를 간직하거나 카카오톡으로 보내면, 링크를 열 때 같은 코스로 풀이가 다시 열려요. 풀이 문장은 열 때마다 새로 쓰일 수 있으니, 마음에 든 풀이는 전체 복사하거나 포토카드로 저장해두세요."],
           ["오늘의 운세는 어떻게 보나요?", "홈 화면 '오늘의 운세'에서 생년월일만 넣으면 무료로 볼 수 있어요. 오늘 일진과 승객님 일주의 십신·지지 관계를 맞춰 총운과 재물·일·인연·건강을 읽어줘요. 매일 자정에 새 운세로 바뀌어요."]
         ].map(function (f) {
@@ -5398,12 +5977,12 @@
           '<div class="chapter-body"><p>' + esc(section.body) + "</p></div></article></div>";
       }
 
-      var DOMAIN_LABEL = { money: "재물", work: "직업", love: "연애", caution: "주의", luck: "귀인" };
+      var DOMAIN_LABEL = { money: "재물", work: "직업", love: "연애", caution: "주의", luck: "귀인", health: "건강" };
       // 시기표 이벤트를 달 단위로 묶는다. 월별 결제(2,000원)의 단위가 이 그룹이다.
       function monthGroups(forecast) {
         var groups = [], byWhen = {};
         (forecast || []).forEach(function (e, i) {
-          if (!byWhen[e.when]) { byWhen[e.when] = { when: e.when, items: [] }; groups.push(byWhen[e.when]); }
+          if (!byWhen[e.when]) { byWhen[e.when] = { when: e.when, period: e.period || "", items: [] }; groups.push(byWhen[e.when]); }
           byWhen[e.when].items.push({ event: e, index: i });
         });
         return groups;
@@ -5421,19 +6000,26 @@
             '<span class="daeun-dot' + (e.domain === "caution" ? " past" : " current") + '"></span>' +
             '<span style="font-size:.9375rem;line-height:1.7"><strong>' + e.when + "</strong> " +
             '<span style="color:var(--accent);font-weight:700">' + domainLabel[e.domain] + "</span> · " + esc(display[i].text.replace(e.when + " ", "")) +
+            ((display[i].period || display[i].signals.length)
+              ? '<br /><span class="forecast-meta">' + esc([display[i].period, display[i].signals.length ? "근거 " + display[i].signals.join(" · ") : ""].filter(Boolean).join(" · ")) + "</span>"
+              : "") +
             (display[i].action
               ? '<br /><span style="color:var(--dim)">' + esc(display[i].action) + "</span>"
+              : "") +
+            (display[i].avoid
+              ? '<br /><span class="forecast-avoid">' + esc(display[i].avoid) + "</span>"
               : "") +
             "</span></li>";
         }).join("");
         return '<section class="result-section"><h3 class="serif">' + icon("ticket") + "마지막 정차역 — 결정적 시기</h3>" +
           stationFigureHtml("종착역", "The Decisive Moment", "마지막 정차역") +
-          '<p class="sub">자, 여기서 핵심 시기 공개해요. 대운·세운·월운 십신이랑 합·충 근거로 짚은 전환점이랑 조심할 달이에요. 달력에 표시해두세요.</p>' +
+          '<p class="sub">자, 여기서 핵심 시기 공개해요. 대운·세운·월운 십신과 합·충·삼합·공망 신호가 겹치는 달만 골랐어요. 월운은 절기 기준이라 실제 기간까지 적어뒀으니 달력에 표시해두세요.</p>' +
           (top
             ? '<div class="climax-callout"><p class="latin">The Decisive Moment</p>' +
               '<p class="when serif">' + esc(top.when) + " · " + domainLabel[top.domain] + "의 정점</p>" +
               '<p class="why">' + esc(FORECAST_CLIMAX[top.kind] || "흐름이 정점에 닿는 달이에요.") +
-              " 달력에 표시해두고, 아래 시기표의 '그 달에 할 것'을 두 달 전부터 준비하세요. 기회는 준비된 사람한테만 정차해요.</p></div>"
+              (top.period ? " 실제 구간은 " + esc(top.period) + "예요." : "") +
+              " 달력에 표시해두고, 아래 시기표의 '그 달에 할 것'은 두 달 전부터 준비하고 '피할 것'은 그 달 내내 지키세요. 기회는 준비된 사람한테만 정차해요.</p></div>"
             : "") +
           '<ol class="daeun-list">' + items + "</ol></section>";
       }
@@ -5534,13 +6120,16 @@
               DOMAIN_LABEL[it.event.domain] + "</span>";
           }).join("");
           var head = '<div class="month-lock-head"><span class="month-when serif">' + esc(g.when) + "</span>" +
-            '<span class="month-domains">' + domains + "</span>";
+            '<span class="month-domains">' + domains + "</span>" +
+            (g.period ? '<span class="month-period">' + esc(g.period) + "</span>" : "");
           if (state.paidTimeline || state.unlockedMonths[g.when]) {
             var body = g.items.map(function (it) {
               var d = display[it.index];
               return "<p><strong>" + DOMAIN_LABEL[it.event.domain] + "</strong> · " +
                 esc(d.text.replace(g.when + " ", "")) + "</p>" +
-                (d.action ? "<p>" + esc(d.action) + "</p>" : "");
+                (d.signals.length ? '<p class="forecast-meta">근거 ' + esc(d.signals.join(" · ")) + "</p>" : "") +
+                (d.action ? '<p class="forecast-action">' + esc(d.action) + "</p>" : "") +
+                (d.avoid ? '<p class="forecast-avoid">' + esc(d.avoid) + "</p>" : "");
             }).join("");
             return '<li class="month-lock">' + head +
               '<span class="lock-badge">' + icon("lockOpen", "icon-sm") + "열림</span></div>" +
@@ -5915,8 +6504,11 @@
           var teaserParts = compat.reasons.map(function (r) { return r.text; });
           if (compat.mbtiNote) teaserParts.push(compat.mbtiNote);
           if (compat.bloodNote) teaserParts.push("혈액형으로 보면 " + compat.bloodNote);
+          var pastA = deepOf(a.ctx).past[0], pastB = deepOf(b.ctx).past[0];
           var teaser = esc(a.meta.name) + "님이랑 " + esc(b.meta.name) + "님, 자 두 사람 노선 나란히 검표했어요. " +
             (teaserParts.length ? teaserParts.join(". ") + ". " : "") +
+            (pastA ? "과거 검표도 해보면, " + esc(a.meta.name) + "님은 " + esc(pastA.text) + " " : "") +
+            (pastB ? esc(b.meta.name) + "님은 " + esc(pastB.text) + " " : "") +
             "그리고 " + climaxText("compat") + "이 두 사람 원국에 찍혀 있어요. 그 결정적 시기는 마지막 정차역에서 공개해요.";
           if (reading.llmSummary) teaser = esc(reading.llmSummary);
           page =
@@ -6111,7 +6703,11 @@
           })).concat([
             "■ 차장님의 시기표",
             forecastDisplayList(reading.forecast).map(function (d) {
-              return "- " + d.text + (d.action ? "\n  " + d.action : "");
+              return "- " + d.text +
+                (d.period ? "\n  기간: " + d.period : "") +
+                (d.signals.length ? "\n  근거: " + d.signals.join(" · ") : "") +
+                (d.action ? "\n  " + d.action : "") +
+                (d.avoid ? "\n  " + d.avoid : "");
             }).join("\n"), "",
             "행운의 도시: " + result.lucky.city + " / 색: " + result.lucky.color + " / 소품: " + result.lucky.item +
               " / 숫자: " + result.lucky.number + " / 음식: " + result.lucky.food, "",
