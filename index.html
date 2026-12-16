@@ -517,6 +517,26 @@
       .unlock-teaser .price-row { justify-content: center; margin-top: 1rem; }
       .unlock-teaser .price-row .strike { opacity: 0.65; }
       .unlock-teaser .price-row .zero { font-size: 1.25rem; font-weight: 700; color: var(--gold-light); }
+      .countdown { margin: 1rem auto 0; max-width: 24rem; }
+      .countdown-label {
+        display: flex; align-items: center; justify-content: center; gap: 0.375rem;
+        font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--gold-light);
+      }
+      .countdown-label .icon-sm { width: 0.9375rem; height: 0.9375rem; }
+      .countdown-clock { display: flex; align-items: stretch; justify-content: center; gap: 0.375rem; margin-top: 0.5rem; }
+      .countdown-unit {
+        flex: 1; max-width: 5.25rem; border-radius: 0.625rem; padding: 0.5rem 0 0.375rem;
+        background: rgba(13,26,54,0.55); border: 1px solid rgba(232,201,106,0.35); text-align: center;
+      }
+      .countdown-num {
+        display: block; font-size: 1.5rem; font-weight: 700; line-height: 1.1;
+        color: var(--cream); font-variant-numeric: tabular-nums;
+      }
+      .countdown.urgent .countdown-num { color: #ffb59d; }
+      .countdown-unit small { display: block; margin-top: 0.125rem; font-size: 0.6875rem; color: var(--mist); }
+      .countdown-sep { align-self: center; font-weight: 700; color: var(--gold-light); }
+      .free-end .countdown { margin-left: 0; }
+      .free-end .countdown-label, .free-end .countdown-clock { justify-content: flex-start; }
       .free-end {
         margin-top: 1.25rem; border-radius: 1rem; background: var(--navy); color: var(--cream);
         padding: 1.25rem; box-shadow: 0 14px 32px rgba(13,26,54,0.32);
@@ -3550,7 +3570,8 @@
         download: '<path d="M12 4v11"/><polyline points="6.5 10.5 12 16 17.5 10.5"/><path d="M5 21h14"/>',
         share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/>',
         link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>',
-        message: '<path d="M21 12a8 8 0 0 1-8 8c-1.2 0-2.4-.3-3.4-.7L4 20l.8-3.2A8 8 0 1 1 21 12z"/>'
+        message: '<path d="M21 12a8 8 0 0 1-8 8c-1.2 0-2.4-.3-3.4-.7L4 20l.8-3.2A8 8 0 1 1 21 12z"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
       };
       function icon(name, cls) {
         return '<svg class="' + (cls || "icon") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
@@ -4766,12 +4787,44 @@
           return '<span style="width:' + w + '%"></span>';
         }).join("") + "</div>";
       }
+      /* 오픈 기념 할인 카운트다운 — 오늘 자정(로컬 시간)까지 남은 시간 */
+      function countdownParts() {
+        var now = new Date();
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        var total = Math.max(0, Math.floor((end - now) / 1000));
+        return { h: Math.floor(total / 3600), m: Math.floor(total % 3600 / 60), s: total % 60 };
+      }
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function countdownHtml() {
+        var p = countdownParts();
+        function unit(key, label) {
+          return '<span class="countdown-unit"><span class="countdown-num" data-cd="' + key + '">' +
+            pad2(p[key]) + "</span><small>" + label + "</small></span>";
+        }
+        return '<div class="countdown' + (p.h < 1 ? " urgent" : "") + '" role="timer" aria-label="오픈 기념 할인, 오늘 자정까지 남은 시간">' +
+          '<p class="countdown-label" style="margin:0">' + icon("clock", "icon-sm") + "오픈 기념 할인 · 오늘 자정까지</p>" +
+          '<div class="countdown-clock" aria-hidden="true">' +
+          unit("h", "시간") + '<span class="countdown-sep">:</span>' +
+          unit("m", "분") + '<span class="countdown-sep">:</span>' +
+          unit("s", "초") + "</div></div>";
+      }
+      function tickCountdowns() {
+        var els = document.querySelectorAll("[data-cd]");
+        if (!els.length) return;
+        var p = countdownParts();
+        els.forEach(function (el) { el.textContent = pad2(p[el.getAttribute("data-cd")]); });
+        document.querySelectorAll(".countdown").forEach(function (el) {
+          el.classList.toggle("urgent", p.h < 1);
+        });
+      }
+      setInterval(tickCountdowns, 1000);
       function unlockTeaserHtml(cat, lead) {
         return '<section class="unlock unlock-teaser">' + icon("lock") +
           '<h3 class="serif">여기부터는 전체 풀이에서 열려요</h3>' +
           '<p class="lead">' + lead + "</p>" +
           '<div class="price-row"><span style="opacity:.8">정가</span><span class="strike">' + cat.price + "</span>" +
           '<span style="font-weight:600">오픈 기념 무료 체험</span><span class="zero">0원</span></div>' +
+          countdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
           "</section>";
       }
@@ -4818,6 +4871,7 @@
           '<h3 class="serif">다음 역부터는 미리보기예요</h3>' +
           '<p class="body">다음 페이지부터는 제목과 첫 문장만 미리보기로 보여줘요. 전체 풀이를 열면 남은 ' + remaining +
           "개 챕터 전문과 " + climaxText(cat.id) + " 시기표까지 한 번에 확인할 수 있어요. 지금은 오픈 기념 무료 체험으로 결제 없이 열려요.</p>" +
+          countdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">전체 풀이 열기</button>' +
           "</section>";
       }
@@ -4839,6 +4893,7 @@
           '<div class="price-box"><p><span style="opacity:.8">정가</span><span class="strike">' + cat.price + "</span></p>" +
           '<p><span style="font-weight:600">오픈 기념 무료 체험</span><span class="zero">0원</span></p>' +
           '<span class="small">지금은 오픈 기념 무료 체험 기간이라 결제 없이 바로 열려요. 정식 오픈 후에는 정가로 전체 풀이를 열 수 있고, 가격과 환불 기준은 결제 전에 먼저 안내할게요.</span></div>' +
+          countdownHtml() +
           '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="오픈 기념 무료 체험으로 전체 풀이 열기">오픈 기념 무료 체험으로 전체 열기</button>' +
           '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="미리보기로 돌아가기">미리보기로 돌아가기</button>' +
           "</section>";
