@@ -554,9 +554,9 @@
       .unlock-teaser .price-row .amount { font-size: 1.375rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
       .payment-notice { margin: 0.875rem auto 0; max-width: 24rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1); padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.65; color: #f2ead2; }
       .payment-notice[hidden] { display: none; }
-      /* 잠금 화면 상품 선택 — 1,000원 맛보기(시기표 핵심 한 줄) vs 전체 풀이 */
+      /* 잠금 화면 상품 선택 — 맛보기 1,000원 / 월별 2,000원 / 시기표 전체 9,900원 / 전체 풀이 19,900원 */
       .plan-options { margin: 1.25rem auto 0; max-width: 54rem; display: grid; gap: 0.875rem; text-align: left; }
-      @media (min-width: 900px) { .plan-options { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+      @media (min-width: 640px) { .plan-options { grid-template-columns: 1fr 1fr; align-items: stretch; } }
       .plan-option {
         display: flex; flex-direction: column; border-radius: 1rem; padding: 1.125rem;
         background: rgba(255,255,255,0.08); border: 1px solid rgba(232,201,106,0.4);
@@ -632,7 +632,25 @@
       }
       .plan-option.month { border-color: rgba(185,210,245,0.5); background: rgba(110,168,232,0.09); }
       .plan-option.month .plan-badge { background: var(--cream); color: var(--navy-deep); }
-      /* 시기표 월별 잠금 — 달마다 2,000원, 전체 풀이(19,900원)는 모든 달 포함 */
+      .plan-option.timeline { border-color: rgba(232,201,106,0.8); background: rgba(201,162,39,0.15); }
+      /* 시기표 페이지 상단 — 모든 달 한 번에 열기 배너 */
+      .timeline-all {
+        margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+        border: 1px solid rgba(232,201,106,0.65); border-radius: 1rem;
+        background: var(--navy); color: var(--cream); padding: 1.125rem 1.25rem;
+        box-shadow: 0 14px 32px rgba(13,26,54,0.32);
+      }
+      .timeline-all > div { flex: 1 1 16rem; min-width: 0; }
+      .timeline-all h4 { margin: 0; font-size: 1.25rem; font-weight: 700; word-break: keep-all; }
+      .timeline-all p { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #c9d2e8; word-break: keep-all; }
+      .timeline-all-btn {
+        flex: 0 1 auto; border-radius: 0.75rem; min-height: 3rem;
+        background: var(--gold-light); color: var(--navy-deep);
+        padding: 0.875rem 1.25rem; font-size: 1rem; font-weight: 700;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.3); transition: transform 0.1s;
+      }
+      .timeline-all-btn:active { transform: scale(0.99); }
+      /* 시기표 월별 잠금 — 달마다 2,000원, 시기표 전체 9,900원·전체 풀이 19,900원은 모든 달 포함 */
       .month-locks { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
       @media (min-width: 720px) { .month-locks { grid-template-columns: 1fr 1fr; } }
       .month-lock {
@@ -4047,6 +4065,8 @@
         unlocked: false,
         unlockedMonths: {},
         paidTaste: false,
+        paidTimeline: false,
+        timelinePaid: 0,
         paywall: false,
         step: 0,
         formError: "",
@@ -4057,19 +4077,38 @@
       };
       var app = document.getElementById("app");
 
-      /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 월별 2,000원 / 전체 풀이 19,900원.
-         맛보기·월별로 먼저 낸 돈은 전체 풀이로 업그레이드할 때 19,900원에서
-         그대로 차감한다. 업그레이드 결제액 = max(0, 19,900 - 낸 돈 합계).
-         예) 맛보기만 냈으면 18,900원, 맛보기+한 달이면 16,900원. */
+      /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 월별 2,000원 / 시기표 전체 9,900원 /
+         전체 풀이 19,900원. 아래 단계에서 먼저 낸 돈은 위 단계 가격에서 그대로
+         차감한다. 시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
+         전체 업그레이드 결제액 = max(0, 19,900 - 지금까지 낸 돈 합계).
+         예) 맛보기+한 달(3,000원)을 냈으면 시기표 전체는 6,900원,
+         전체 풀이는 16,900원. 시기표 전체까지 냈으면 전체는 10,000원. */
       var PRICE_TASTE = 1000;
       var PRICE_MONTH = 2000;
+      var PRICE_TIMELINE = 9900;
       var PRICE_FULL = 19900;
       function won(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
       function paidMonthCount() {
         return Object.keys(state.unlockedMonths || {}).filter(function (k) { return state.unlockedMonths[k]; }).length;
       }
+      function baseCredit() {
+        return (state.paidTaste ? PRICE_TASTE : 0) + paidMonthCount() * PRICE_MONTH;
+      }
       function paidCredit() {
-        return Math.min(PRICE_FULL, (state.paidTaste ? PRICE_TASTE : 0) + paidMonthCount() * PRICE_MONTH);
+        return Math.min(PRICE_FULL, baseCredit() + (state.paidTimeline ? state.timelinePaid : 0));
+      }
+      function timelinePrice() {
+        return state.paidTimeline ? 0 : Math.max(0, PRICE_TIMELINE - baseCredit());
+      }
+      function timelinePriceLabel() { return won(timelinePrice()); }
+      // 이미 낸 돈이 9,900원을 넘으면 시기표 전체는 추가 결제 없이 열린다.
+      function timelinePricePhrase() {
+        return timelinePrice() ? timelinePriceLabel() + "으로" : "추가 결제 없이";
+      }
+      function timelineButtonLabel() {
+        return timelinePrice()
+          ? timelinePriceLabel() + " 결제하고 시기표 전체 열기"
+          : "추가 결제 없이 시기표 전체 열기";
       }
       function upgradePrice() { return Math.max(0, PRICE_FULL - paidCredit()); }
       function upgradePriceLabel() { return won(upgradePrice()); }
@@ -4078,12 +4117,13 @@
         if (state.paidTaste) parts.push("맛보기 " + won(PRICE_TASTE));
         var m = paidMonthCount();
         if (m) parts.push("월별 " + m + "개 달 " + won(m * PRICE_MONTH));
+        if (state.paidTimeline && state.timelinePaid) parts.push("시기표 전체 " + won(state.timelinePaid));
         return parts.join(" + ");
       }
       function creditBreakdownHtml() {
         var credit = paidCredit();
         if (!credit) {
-          return '<div class="credit-breakdown"><p><span>맛보기·월별로 먼저 낸 돈은 <strong>전체 업그레이드 때 그대로 차감</strong>돼요.</span></p></div>';
+          return '<div class="credit-breakdown"><p><span>먼저 낸 돈은 <strong>위 단계로 업그레이드할 때 그대로 차감</strong>돼요.</span></p></div>';
         }
         return '<div class="credit-breakdown" aria-label="차감 내역">' +
           "<p><span>전체 풀이</span><span>" + won(PRICE_FULL) + "</span></p>" +
@@ -4565,7 +4605,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미와 자기 성찰을 위한 콘텐츠예요.<br />중요한 결정은 풀이가 아닌 본인의 판단으로 내려주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용해요. 같은 입력의 재생성을 줄이기 위해 생성 결과가 짧은 시간 캐시될 수 있어요. 결과 화면의 공유 링크에는 입력 정보가 주소에 담겨서, 링크를 받은 분이 같은 코스의 풀이를 열 수 있어요. 보여주고 싶은 분께만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>풀이 1~3페이지는 전문을 무료로 공개하고, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 결정적 시기 핵심 한 줄 맛보기는 1,000원, 시기표는 월 2,000원으로 한 달씩, 전체 풀이는 19,900원으로 남은 페이지 전문과 모든 달 시기표까지 열려요. 맛보기·월별로 먼저 낸 돈은 전체 풀이로 업그레이드할 때 19,900원에서 그대로 차감돼요. 가격은 결제 전에 표시해요. 중복 결제나 결제 오류가 생기면 문의 메일로 알려주세요. 확인 후 환불해요. 건강 풀이는 의료 진단이 아니에요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>풀이 1~3페이지는 전문을 무료로 공개하고, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 결정적 시기 핵심 한 줄 맛보기는 1,000원, 시기표는 월 2,000원으로 한 달씩이나 전체 9,900원으로 모든 달을, 전체 풀이는 19,900원으로 남은 페이지 전문까지 열려요. 먼저 낸 돈은 위 단계로 업그레이드할 때 그대로 차감돼요. 가격은 결제 전에 표시해요. 중복 결제나 결제 오류가 생기면 문의 메일로 알려주세요. 확인 후 환불해요. 건강 풀이는 의료 진단이 아니에요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 점이나 문제가 생기면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 보내주세요.</p></div>' +
           "</div></footer>";
       }
@@ -4606,11 +4646,11 @@
           ["태어난 시간을 모르는데 풀이가 되나요?", "네, 돼요. 시주 빼고 년·월·일주만으로 풀이해요. 성격이랑 큰 흐름, 대운은 충분히 읽을 수 있고 시간까지 알면 말년·자식궁까지 더 정밀해져요."],
           ["음력 생일도 되나요?", "네, 돼요. 한국 음력 기준으로 양력으로 변환해 계산해요. 윤달에 태어났으면 입력 화면에서 윤달 체크해 주세요."],
           ["MBTI와 혈액형은 왜 입력하나요?", "사주 오행에 MBTI·혈액형 성향 겹쳐서 겹치는 부분이랑 충돌하는 부분을 풀이에 녹여요. 닮은 유럽 도시랑 인물 캐릭터도 매칭해줘요. 안 넣어도 풀이는 돼요. 근데 넣을수록 더 입체적이 돼요."],
-          ["풀이는 어디까지 열려 있나요?", "1~3페이지(맛보기, 원국 검표와 닮은 도시, 첫 번째 정차역 챕터)까지 전문을 무료로 공개해요. 그 뒤 챕터는 제목과 첫 문장만 미리보기로 보여줘요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 궁금한 달만 골라 열 수 있어요. 전체 풀이 19,900원을 결제하면 남은 페이지 전문과 시기표 모든 달까지 한 번에 열려요. 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요."],
-          ["맛보기나 월별을 먼저 사면 전체 살 때 또 내나요?", "아니요. 먼저 낸 돈은 전체 풀이 19,900원에서 그대로 차감돼요. 예를 들어 맛보기 1,000원과 시기표 한 달 2,000원을 먼저 냈으면, 전체 업그레이드는 16,900원만 결제하면 돼요."],
+          ["풀이는 어디까지 열려 있나요?", "1~3페이지(맛보기, 원국 검표와 닮은 도시, 첫 번째 정차역 챕터)까지 전문을 무료로 공개해요. 그 뒤 챕터는 제목과 첫 문장만 미리보기로 보여줘요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 궁금한 달만, 시기표 전체 9,900원으로 모든 달을 열 수 있어요. 전체 풀이 19,900원을 결제하면 남은 페이지 전문까지 한 번에 열려요. 먼저 낸 돈은 위 단계 업그레이드 때 그대로 차감돼요."],
+          ["맛보기나 월별을 먼저 사면 위 단계 살 때 또 내나요?", "아니요. 먼저 낸 돈은 시기표 전체 9,900원과 전체 풀이 19,900원에서 그대로 차감돼요. 예를 들어 맛보기 1,000원과 시기표 한 달 2,000원을 먼저 냈으면 시기표 전체는 6,900원, 전체 업그레이드는 16,900원만 결제하면 돼요."],
           ["풀이는 얼마나 길어요?", "코스마다 전체 9~10페이지예요(종합 7개 챕터, 나머지 6개 챕터). 1~3페이지는 무료로 전문을 보여줘요. 챕터마다 한 정차역씩 넘기며 읽고, 각 챕터에는 원국 근거랑 구체적인 장면·행동 조언이 담겨요. 제일 중요한 결정적 시기는 마지막 정차역 시기표에서 월별로 공개돼요."],
           ["풀이는 어떻게 진행되나요?", "맛보기부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 페이지씩 넘기며 읽어요. 1~3페이지는 무료예요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어줄게요."],
-          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 핵심 한 줄은 1,000원 맛보기로 먼저 볼 수 있고, 시기표는 월 2,000원으로 한 달씩 열거나 전체 풀이 19,900원으로 모든 달을 한 번에 열 수 있어요. 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 차감돼요. 대운 노선도랑 럭키 티켓은 전체 풀이에 포함돼요."],
+          ["마지막 정차역에서는 뭘 보나요?", "돈·일·인연 흐름이 정점에 닿는 결정적 시기랑 조심할 달을 연도와 월까지 짚어줘요. 핵심 한 줄은 1,000원 맛보기로 먼저 볼 수 있고, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달을, 전체 풀이 19,900원으로 챕터 전문까지 한 번에 열 수 있어요. 먼저 낸 돈은 위 단계에서 차감돼요. 대운 노선도랑 럭키 티켓은 전체 풀이에 포함돼요."],
           ["풀이를 다시 볼 수 있나요?", "네. 결과 화면에서 '결과 링크 복사'를 눌러 링크를 간직하거나 카카오톡으로 보내면, 링크를 열 때 같은 코스로 풀이가 다시 열려요. 풀이 문장은 열 때마다 새로 쓰일 수 있으니, 마음에 든 풀이는 전체 복사하거나 포토카드로 저장해두세요."],
           ["오늘의 운세는 어떻게 보나요?", "홈 화면 '오늘의 운세'에서 생년월일만 넣으면 무료로 볼 수 있어요. 오늘 일진과 승객님 일주의 십신·지지 관계를 맞춰 총운과 재물·일·인연·건강을 읽어줘요. 매일 자정에 새 운세로 바뀌어요."]
         ].map(function (f) {
@@ -4650,7 +4690,7 @@
             [
               ["stamp", "여권 발급", "이름이랑 생년월일시, MBTI랑 혈액형 입력해요. 양력·음력 다 가능하고 태어난 시간 몰라도 출발할 수 있어요."],
               ["ticket", "차장님의 검표", "절기 기준으로 년주·월주·일주·시주 정확히 계산해서 사주팔자랑 오행, 대운·세운·월운 노선을 확정해요."],
-              ["train", "도시마다 정차하며 풀이", "차장님이 도시마다 멈춰 서서 원국 근거랑 구체적인 시기 짚어가며 승객님 이야기를 풀어줘요. 1~3페이지는 전문을 무료로, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 시기표는 월 2,000원으로 한 달씩 열거나 전체 풀이 19,900원으로 모든 달을 한 번에 열 수 있어요. 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요. 닮은 유럽 도시랑 인물 캐릭터, 포토카드도 발급돼요."]
+              ["train", "도시마다 정차하며 풀이", "차장님이 도시마다 멈춰 서서 원국 근거랑 구체적인 시기 짚어가며 승객님 이야기를 풀어줘요. 1~3페이지는 전문을 무료로, 뒷부분 챕터는 제목과 첫 문장 미리보기로 보여줘요. 시기표는 월 2,000원으로 한 달씩, 전체 9,900원으로 모든 달을 열 수 있어요. 먼저 낸 돈은 위 단계 업그레이드 때 그대로 차감돼요. 닮은 유럽 도시랑 인물 캐릭터, 포토카드도 발급돼요."]
             ].map(function (s, i) {
               return "<li>" + (i < 2 ? '<span class="rail"></span>' : "") +
                 '<span class="dot">' + icon(s[0]) + "</span><div>" +
@@ -4662,7 +4702,7 @@
             '<p class="latin">What\'s Included</p><h2 class="serif">티켓 한 장에 담긴 것들</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">1~3페이지 무료 · 시기표는 월별로도 열려요</span>' +
-            '<p class="small">맛보기부터 첫 정차역까지 1~3페이지는 전문을 무료로 보여줘요. 뒷부분 챕터는 제목과 첫 문장만 미리보기예요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 궁금한 달만 골라 열 수 있고, 전체 풀이 19,900원이면 남은 페이지 전문과 모든 달 시기표까지 한 번에 열려요. 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요.</p></div>' +
+            '<p class="small">맛보기부터 첫 정차역까지 1~3페이지는 전문을 무료로 보여줘요. 뒷부분 챕터는 제목과 첫 문장만 미리보기예요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 궁금한 달만, 시기표 전체 9,900원으로 모든 달을 열 수 있고, 전체 풀이 19,900원이면 남은 페이지 전문까지 한 번에 열려요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.</p></div>' +
           "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">후기 모으는 중</span></div>' +
@@ -4859,7 +4899,7 @@
           '<button type="button" class="submit-btn" id="submit-btn" aria-label="풀이 시작하기">' + icon("train") +
           "출발하기" + "</button>" +
           '<p class="form-note">년주·월주는 입춘이랑 절기 기준으로 계산해요. 입력하신 생년월일시는 풀이 생성에만 사용해요.<br />' +
-          '<strong style="color:var(--accent)">1~3페이지는 전문을 무료로</strong> 보여줄게요. 뒷부분 챕터는 제목과 첫 문장 미리보기예요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩 열 수 있고, 전체 풀이 19,900원이면 남은 페이지 전문과 모든 달 시기표까지 열려요. 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요.<br />' +
+          '<strong style="color:var(--accent)">1~3페이지는 전문을 무료로</strong> 보여줄게요. 뒷부분 챕터는 제목과 첫 문장 미리보기예요. 결정적 시기 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달을 열 수 있고, 전체 풀이 19,900원이면 남은 페이지 전문까지 열려요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.<br />' +
           '결과 화면에서 공유 링크를 만들 수 있어요. 링크 주소에 입력 정보가 담기니 보여주고 싶은 분께만 보내주세요.</p>' +
           siteFooter() +
           "</main>";
@@ -4971,6 +5011,8 @@
         state.unlocked = false;
         state.unlockedMonths = {};
         state.paidTaste = false;
+        state.paidTimeline = false;
+        state.timelinePaid = 0;
         state.paywall = false;
         state.step = initialStep || 0;
         reading.fullStageDone = false;
@@ -4994,17 +5036,21 @@
 
       /* 결제 연동 지점 — PG(카드·카카오페이 등) 결제창은 여기서 연다.
          가격 구조: 1~3페이지 무료 / 맛보기 1,000원(결정적 시기 핵심 한 줄) /
-         시기표 월별 2,000원(궁금한 달만) / 전체 풀이 19,900원(전체 페이지 전문 + 모든 달).
-         차감 규칙: 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 19,900원에서
-         그대로 차감한다. 업그레이드 결제액 = max(0, 19,900 - (맛보기 1,000원
-         + 월별 2,000원 x 열린 달 수)). 예) 맛보기+한 달을 냈으면 16,900원.
-         product: "taste" | "month"(detail = "2027년 3월" 같은 달 라벨) | "full".
+         시기표 월별 2,000원(궁금한 달만) / 시기표 전체 9,900원(모든 달 + 핵심 한 줄) /
+         전체 풀이 19,900원(전체 페이지 전문 + 모든 달).
+         차감 규칙: 먼저 낸 돈은 위 단계 가격에서 그대로 차감한다.
+         시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
+         전체 업그레이드 결제액 = max(0, 19,900 - 지금까지 낸 돈 합계).
+         예) 맛보기+한 달을 냈으면 시기표 전체 6,900원, 전체 풀이 16,900원.
+         product: "taste" | "month"(detail = "2027년 3월" 같은 달 라벨) |
+         "timeline"(시기표 전체) | "full".
          PG 연동 시 결제창 금액은 taste 1,000원 / month 2,000원 /
-         full upgradePrice() 로 열고, 결제 성공을 서버에서 검증한 뒤에만
-         recordPaymentSuccess(reading, product, detail)를 호출해 해당 상품을 연다.
+         timeline timelinePrice() / full upgradePrice() 로 열고, 결제 성공을
+         서버에서 검증한 뒤에만 recordPaymentSuccess(reading, product, detail)를
+         호출해 해당 상품을 연다.
          차감액은 서버가 자기 결제 기록으로 다시 계산해 금액을 검증해야 한다.
-         클라이언트 state.paidTaste·unlockedMonths는 화면 표시용이라 조작될 수
-         있어 서버 검증 근거로 쓰면 안 된다. 맛보기·월별 결제로 전체 풀이
+         클라이언트 state.paidTaste·unlockedMonths·paidTimeline은 화면 표시용이라
+         조작될 수 있어 서버 검증 근거로 쓰면 안 된다. 맛보기·월별·시기표 전체 결제로 전체 풀이
          (unlockFullReading)를 열면 안 되고, 서버 /api/reading의 stage:"full"도
          결제 검증 없이는 뒷부분 생성을 거부해야 한다.
          PG 연동 전 임시 동작(2026-12-16 사용자 요청): 결제 버튼을 누르면
@@ -5023,11 +5069,21 @@
           return;
         }
         if (product === "month" && detail) { state.unlockedMonths[detail] = true; renderResult(); return; }
+        if (product === "timeline") {
+          // 실제로 낸 금액을 기록해 전체 업그레이드 차감에 그대로 반영한다.
+          if (!state.paidTimeline) { state.timelinePaid = timelinePrice(); state.paidTimeline = true; }
+          var timelineSecs = reading.compat ? reading.sections : reading.result.sections;
+          state.paywall = false;
+          state.step = 2 + timelineSecs.length;
+          renderResult();
+          window.scrollTo({ top: 0 });
+          return;
+        }
         if (product === "full") unlockFullReading(reading);
       }
       function startPayment(reading, product, detail) {
-        // PG 연동 전이라 버튼 클릭 즉시 연다. 맛보기·월별로 연 기록은
-        // 그대로 남아 전체 업그레이드 가격에서 차감된다.
+        // PG 연동 전이라 버튼 클릭 즉시 연다. 맛보기·월별·시기표 전체로 연 기록은
+        // 그대로 남아 위 단계 업그레이드 가격에서 차감된다.
         recordPaymentSuccess(reading, product, detail);
       }
 
@@ -5352,18 +5408,27 @@
           '<p class="lead">' + lead +
           (state.paidTaste
             ? " 맛보기로 낸 1,000원은 전체 업그레이드 때 차감돼요."
-            : " 결정적 시기 핵심 한 줄만 먼저 보고 싶으면 1,000원 맛보기도 있어요.") +
-          (credit ? "" : " 맛보기·월별로 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요.") + "</p>" +
+            : state.paidTimeline
+              ? " 시기표 전체로 핵심 한 줄까지 열려 있어요."
+              : " 결정적 시기 핵심 한 줄만 먼저 보고 싶으면 1,000원 맛보기도 있어요.") +
+          (credit ? "" : " 먼저 낸 돈은 위 단계로 업그레이드할 때 그대로 차감돼요.") + "</p>" +
           '<div class="price-row"><span style="opacity:.8">맛보기 1,000원</span><span aria-hidden="true">·</span><span style="opacity:.8">시기표 월별 2,000원</span><span aria-hidden="true">·</span><span style="opacity:.8">' +
+          (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
+          '</span><span aria-hidden="true">·</span><span style="opacity:.8">' +
           (credit ? "전체 업그레이드" : "전체 풀이") + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
           creditBreakdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" data-open-paywall aria-label="전체 풀이 열기 화면으로 가기">' +
           (credit ? "전체로 업그레이드 · " : "전체 풀이 열기 · ") + upgradePriceLabel() + "</button>" +
-          (showMonthBtn === false ? "" :
+          (state.paidTimeline
+            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림 · 차감 적용 중</button>'
+            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (차감 적용)" : "") + "</button>") +
+          (showMonthBtn === false || state.paidTimeline ? "" :
             '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">시기표 월별로 열기 · 월 2,000원</button>') +
           (state.paidTaste
             ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="맛보기 핵심 한 줄 보러 가기">맛보기 열림 · 1,000원 차감 적용 중</button>'
-            : '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 핵심 한 줄만 먼저 보기</button>') +
+            : state.paidTimeline
+              ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="핵심 한 줄 보러 가기">핵심 한 줄 열림 · 시기표 전체에 포함</button>'
+              : '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 핵심 한 줄만 먼저 보기</button>') +
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat) {
@@ -5383,7 +5448,8 @@
           '<p class="locked-note">' + icon("lock", "icon-sm") + "제목과 첫 문장만 미리보기예요. 전문은 전체 풀이 " + upgradePriceLabel() +
           (paidCredit() ? " (이미 낸 돈 차감 적용)" : "") + "에서 열려요.</p>" +
           "</div></article></div>" +
-          unlockTeaserHtml(cat, "이 챕터 전문부터 남은 " + remaining + "개 챕터, 마지막 정차역 시기표 모든 달까지 전체 풀이 " + upgradePriceLabel() + "에 한 번에 담겨 있어요. 시기표는 월 2,000원으로 한 달씩 열 수도 있어요.");
+          unlockTeaserHtml(cat, "이 챕터 전문부터 남은 " + remaining + "개 챕터, 마지막 정차역 시기표 모든 달까지 전체 풀이 " + upgradePriceLabel() + "에 한 번에 담겨 있어요." +
+          (state.paidTimeline ? " 시기표 전체는 이미 열려 있어요." : " 시기표만 먼저 보고 싶으면 월 2,000원으로 한 달씩, 시기표 전체 " + timelinePricePhrase() + " 모든 달을 열 수도 있어요."));
       }
       function lockedTimelineHtml(cat, isCompat, forecast) {
         var groups = monthGroups(forecast);
@@ -5398,7 +5464,7 @@
           }).join("");
           var head = '<div class="month-lock-head"><span class="month-when serif">' + esc(g.when) + "</span>" +
             '<span class="month-domains">' + domains + "</span>";
-          if (state.unlockedMonths[g.when]) {
+          if (state.paidTimeline || state.unlockedMonths[g.when]) {
             var body = g.items.map(function (it) {
               var d = display[it.index];
               return "<p><strong>" + DOMAIN_LABEL[it.event.domain] + "</strong> · " +
@@ -5408,7 +5474,9 @@
             return '<li class="month-lock">' + head +
               '<span class="lock-badge">' + icon("lockOpen", "icon-sm") + "열림</span></div>" +
               '<div class="month-body">' + body + "</div>" +
-              '<p class="month-credit-note">낸 2,000원 차감 적용 중 · 전체 업그레이드는 ' + upgradePriceLabel() + "이에요.</p></li>";
+              '<p class="month-credit-note">' + (state.unlockedMonths[g.when]
+                ? "낸 2,000원 차감 적용 중"
+                : "시기표 전체로 열림") + " · 전체 업그레이드는 " + upgradePriceLabel() + "이에요.</p></li>";
           }
           return '<li class="month-lock">' + head +
             '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span></div>" +
@@ -5416,7 +5484,7 @@
             '<span style="width:92%"></span><span style="width:68%"></span></div>' +
             '<button type="button" class="month-open-btn" data-month-pay="' + esc(g.when) +
             '" aria-label="2,000원 결제하고 ' + esc(g.when) + ' 시기표 열기">2,000원 결제하고 이 달 열기</button>' +
-            '<p class="month-credit-note">낸 2,000원은 전체 풀이 19,900원으로 업그레이드할 때 그대로 차감돼요.</p></li>';
+            '<p class="month-credit-note">낸 2,000원은 시기표 전체나 전체 풀이로 업그레이드할 때 그대로 차감돼요.</p></li>';
         }).join("");
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml("종착역", "The Decisive Moment", "마지막 정차역") +
@@ -5424,22 +5492,45 @@
           '<span class="chapter-num serif">' + icon("ticket", "icon-sm") + "</span>" +
           '<div style="min-width:0"><h4 class="serif">마지막 정차역 — 결정적 시기</h4>' +
           '<p class="station">종착역 · <span class="latin">The Decisive Moment</span></p></div>' +
-          '<span class="lock-badge">' + icon("lock", "icon-sm") + "월별 잠금</span>" +
+          '<span class="lock-badge">' + (state.paidTimeline
+            ? icon("lockOpen", "icon-sm") + "전체 열림"
+            : icon("lock", "icon-sm") + "월별 잠금") + "</span>" +
           "</div>" +
           '<div class="locked-preview"><p class="first-sentence">' + esc(climaxText(cat.id)) +
-          ", 원국에 선명히 찍혀 있어요. 시기표는 달마다 잠가뒀어요. 궁금한 달만 2,000원으로 열고, 전체 풀이 " + upgradePriceLabel() +
-          (paidCredit() ? " (이미 낸 돈 차감 적용)" : "") +
-          "이면 남은 페이지 전문과 모든 달이 한 번에 열려요.</p>" +
-          (state.paidTaste && top
+          ", 원국에 선명히 찍혀 있어요. " +
+          (state.paidTimeline
+            ? "시기표 전체가 열렸어요. 모든 달을 한 번에 읽을 수 있고, 전체 풀이 " + upgradePriceLabel() +
+              " (이미 낸 돈 차감 적용)이면 남은 페이지 전문까지 열려요."
+            : "시기표는 달마다 잠가뒀어요. 궁금한 달만 2,000원으로, 모든 달은 시기표 전체 " + timelinePricePhrase() +
+              " 열고, 전체 풀이 " + upgradePriceLabel() +
+              (paidCredit() ? " (이미 낸 돈 차감 적용)" : "") +
+              "이면 남은 페이지 전문까지 한 번에 열려요.") + "</p>" +
+          ((state.paidTaste || state.paidTimeline) && top
             ? '<p class="taste-line">맛보기 핵심 한 줄 · <strong>' + esc(top.when) + " · " + DOMAIN_LABEL[top.domain] + "의 정점</strong> — " +
               esc(FORECAST_CLIMAX[top.kind] || "흐름이 정점에 닿는 달이에요.") + "</p>"
             : "") +
           '<p class="locked-note">' + icon("lock", "icon-sm") +
-          (state.paidTaste
-            ? "맛보기 핵심 한 줄은 열렸어요. 낸 1,000원은 전체 업그레이드 때 차감되고, 시기표는 월 2,000원으로 한 달씩 열 수 있어요."
-            : "핵심 한 줄은 1,000원 맛보기로, 시기표는 월 2,000원으로 한 달씩 열 수 있어요. 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요.") +
+          (state.paidTimeline
+            ? "시기표 전체가 열렸어요. 낸 돈은 전체 풀이로 업그레이드할 때 그대로 차감돼요."
+            : state.paidTaste
+              ? "맛보기 핵심 한 줄은 열렸어요. 낸 1,000원은 차감되고, 시기표는 월 2,000원으로 한 달씩이나 전체 " + timelinePricePhrase() + " 열 수 있어요."
+              : "핵심 한 줄은 1,000원 맛보기로, 시기표는 월 2,000원으로 한 달씩이나 전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.") +
           "</p>" +
           "</div></article></div>" +
+          (groups.length && !state.paidTimeline
+            ? '<section class="timeline-all"><div><h4 class="serif">시기표 전체 열기</h4><p>' +
+              groups.length + "개 달 전부, 핵심 한 줄까지 한 번에 열어요." +
+              (baseCredit()
+                ? timelinePrice()
+                  ? " 이미 낸 " + won(baseCredit()) + "이 차감돼서 " + timelinePriceLabel() + "만 내면 돼요."
+                  : " 이미 낸 " + won(baseCredit()) + "이 9,900원을 넘어서 추가 결제 없이 열 수 있어요."
+                : groups.length * PRICE_MONTH > PRICE_TIMELINE
+                  ? " 달마다 하나씩 여는 것보다 싸요."
+                  : "") +
+              " 낸 돈은 전체 풀이로 업그레이드할 때 그대로 차감돼요.</p></div>" +
+              '<button type="button" class="timeline-all-btn" data-timeline-pay aria-label="' + timelineButtonLabel() +
+              '">' + timelineButtonLabel() + "</button></section>"
+            : "") +
           (groups.length
             ? '<ul class="month-locks" id="month-locks">' + monthItems + "</ul>"
             : "") +
@@ -5458,13 +5549,19 @@
           '<p class="body">1~3페이지는 전문을 무료로 보여드렸어요. 다음 페이지부터는 제목과 첫 문장만 미리보기예요. 전체 풀이 ' + upgradePriceLabel() +
           (credit ? " (이미 낸 돈 차감 적용)" : "") +
           "이면 남은 " + remaining + "개 챕터 전문과 시기표 모든 달까지 전체 " + totalPages +
-          "페이지가 한 번에 열려요. 시기표는 월 2,000원으로 한 달씩, 핵심 한 줄은 1,000원 맛보기로도 열 수 있고, 먼저 낸 돈은 전체 업그레이드 때 그대로 차감돼요.</p>" +
-          '<p class="body" style="font-weight:700;color:#e8c96a">맛보기 1,000원 · 시기표 월별 2,000원 · 전체 풀이 ' +
+          "페이지가 한 번에 열려요. 시기표는 월 2,000원으로 한 달씩 열거나 시기표 전체로 모든 달을 한 번에 열 수 있고, 핵심 한 줄은 1,000원 맛보기로도 열려요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.</p>" +
+          '<p class="body" style="font-weight:700;color:#e8c96a">맛보기 1,000원 · 시기표 월별 2,000원 · ' +
+          (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
+          " · 전체 풀이 " +
           (credit ? upgradePriceLabel() + " (차감 적용)" : won(PRICE_FULL)) + "</p>" +
           creditBreakdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">' +
           (credit ? "전체로 업그레이드 · " : "전체 풀이 열기 · ") + upgradePriceLabel() + "</button>" +
-          '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">시기표 월별로 보기 · 월 2,000원</button>' +
+          (state.paidTimeline
+            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림 · 차감 적용 중</button>'
+            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (차감 적용)" : "") + "</button>") +
+          (state.paidTimeline ? "" :
+            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">시기표 월별로 보기 · 월 2,000원</button>') +
           "</section>";
       }
       function paywallHtml(cat, sections, isCompat, forecast) {
@@ -5483,31 +5580,56 @@
         var totalPages = sections.length + 3;
         return '<section class="unlock" style="margin-top:1rem">' + icon("lockOpen") +
           '<h3 class="serif">어디까지 열어볼까요?</h3>' +
-          '<p class="lead">1~3페이지는 무료로 잘 읽으셨나요? 결정적 시기 핵심 한 줄만 가볍게, 궁금한 달만 골라서, 아니면 전체 ' + totalPages + '페이지 전문까지 한 번에 열 수 있어요. 맛보기·월별로 먼저 낸 돈은 전체 풀이 19,900원에서 그대로 차감돼요.</p>' +
+          '<p class="lead">1~3페이지는 무료로 잘 읽으셨나요? 결정적 시기 핵심 한 줄만 가볍게, 궁금한 달만 골라서, 시기표 전체만, 아니면 전체 ' + totalPages + '페이지 전문까지 한 번에 열 수 있어요. 먼저 낸 돈은 위 단계 가격에서 그대로 차감돼요.</p>' +
           '<div class="plan-options">' +
-          '<article class="plan-option taste"><span class="plan-badge">' + (state.paidTaste ? "결제 완료" : "가볍게 먼저") + "</span>" +
+          '<article class="plan-option taste"><span class="plan-badge">' + (state.paidTaste ? "결제 완료" : state.paidTimeline ? "전부에 포함" : "가볍게 먼저") + "</span>" +
           '<h4 class="serif">맛보기 — 결정적 시기 한 줄</h4>' +
           '<p class="plan-desc">' + esc(climax) + " — 연도와 월까지 핵심 한 줄로 먼저 짚어줘요.</p>" +
           '<ul class="plan-points">' +
           "<li>" + icon("check", "icon-sm") + "<span>시기표 핵심 한 줄 공개</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 전체 업그레이드 때 그대로 차감돼요</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 시기표 전체·전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
           "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
-          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "차감 적용 중" : "핵심 한 줄만") + "</span></div>" +
+          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "차감 적용 중" : state.paidTimeline ? "시기표 전체에 포함" : "핵심 한 줄만") + "</span></div>" +
           (state.paidTaste
             ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="맛보기 결제 완료, 1,000원 차감 적용 중">맛보기 열림 · 1,000원 차감 적용 중</button></article>'
-            : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 결정적 시기 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
-          '<article class="plan-option month"><span class="plan-badge">궁금한 달만</span>' +
+            : state.paidTimeline
+              ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="핵심 한 줄 열림, 시기표 전체에 포함">핵심 한 줄 열림 · 전부에 포함</button></article>'
+              : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 결정적 시기 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
+          '<article class="plan-option month"><span class="plan-badge">' + (state.paidTimeline ? "전부에 포함" : "궁금한 달만") + "</span>" +
           '<h4 class="serif">월별 시기표 — 한 달씩 열기</h4>' +
           '<p class="plan-desc">마지막 정차역 시기표에서 궁금한 달만 골라 열어요.' +
           (monthCount ? " 지금 시기표에는 " + monthCount + "개 달이 있어요." : "") +
-          (openedMonths ? " 이미 " + openedMonths + "개 달을 열었고, 낸 " + won(openedMonths * PRICE_MONTH) + "은 차감 적용 중이에요." : "") + "</p>" +
+          (openedMonths ? " 이미 " + openedMonths + "개 달을 열었고, 낸 " + won(openedMonths * PRICE_MONTH) + "은 차감 적용 중이에요." : "") +
+          (state.paidTimeline ? " 시기표 전체를 열어서 모든 달이 이미 열려 있어요." : "") + "</p>" +
           '<ul class="plan-points">' +
           "<li>" + icon("check", "icon-sm") + "<span>달마다 2,000원, 원하는 달만</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>그 달의 근거와 '그 달에 할 것' 공개</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 전체 업그레이드 때 그대로 차감돼요</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 시기표 전체·전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
           "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
           '<div class="plan-price"><span class="amount">2,000원</span><span class="per">한 달</span></div>' +
           '<button type="button" class="taste-btn" data-goto-timeline aria-label="월별 시기표 잠금 화면으로 가기">월별 시기표 보러 가기</button></article>' +
+          '<article class="plan-option timeline"><span class="plan-badge">' + (state.paidTimeline ? "결제 완료" : "시기표만 전부") + "</span>" +
+          '<h4 class="serif">시기표 전체 — 모든 달 열기</h4>' +
+          '<p class="plan-desc">마지막 정차역 시기표 ' + (monthCount ? monthCount + "개 달" : "모든 달") + "과 핵심 한 줄을 한 번에 열어요." +
+          (state.paidTimeline
+            ? " 이미 열려 있고, 낸 돈은 전체 업그레이드 차감 적용 중이에요."
+            : baseCredit()
+              ? timelinePrice()
+                ? " 이미 낸 " + won(baseCredit()) + "이 차감돼서 " + timelinePriceLabel() + "만 내면 돼요."
+                : " 이미 낸 " + won(baseCredit()) + "이 9,900원을 넘어서 추가 결제 없이 열 수 있어요."
+              : "") + "</p>" +
+          '<ul class="plan-points">' +
+          "<li>" + icon("check", "icon-sm") + "<span>모든 달의 근거와 '그 달에 할 것' 공개</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>결정적 시기 핵심 한 줄 포함</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
+          '<div class="plan-price"><span class="amount">' +
+          (state.paidTimeline ? won(Math.max(PRICE_TIMELINE, baseCredit())) : timelinePriceLabel()) +
+          '</span><span class="per">' +
+          (state.paidTimeline ? "차감 적용 중" : baseCredit() ? "차감 적용 결제액" : "모든 달") + "</span></div>" +
+          (state.paidTimeline
+            ? '<button type="button" class="taste-btn" id="timeline-btn" disabled aria-label="시기표 전체 결제 완료, 차감 적용 중">시기표 전체 열림 · 차감 적용 중</button></article>'
+            : '<button type="button" class="taste-btn" id="timeline-btn" aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + "</button></article>") +
           '<article class="plan-option full"><span class="plan-badge">추천 · 전부 열기</span>' +
           '<h4 class="serif">' + esc(cat.label) + ' 전체 풀이</h4>' +
           '<p class="plan-desc">남은 챕터 전문과 결정적 시기 시기표 모든 달을 한 번에 열어요. ' + extras + "</p>" +
@@ -5516,19 +5638,19 @@
           "<li>" + icon("check", "icon-sm") + "<span>결정적 시기 시기표 모든 달 (월별 결제 없이)</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>" + (credit
             ? "이미 낸 " + won(credit) + " 차감 적용 (" + creditPartsText() + ")"
-            : "맛보기·월별로 낸 돈은 여기서 차감돼요") + "</span></li>" +
+            : "먼저 낸 돈은 여기서 차감돼요") + "</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>" + (isCompat ? "두 사람의 시기표와 풀이 전체 복사" : "대운 노선도 · 럭키 티켓 · 풀이 전체 복사") + "</span></li></ul>" +
           creditBreakdownHtml() +
           '<div class="plan-price"><span class="amount">' + upgradePriceLabel() + '</span><span class="per">' + (credit ? "업그레이드 결제액" : "전체 풀이") + "</span></div>" +
           '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="' + upgradePriceLabel() + ' 결제하고 전체 풀이 열기">' +
           upgradePriceLabel() + (credit ? " 결제하고 전체로 업그레이드" : " 결제하고 전체 열기") + "</button></article>" +
           "</div>" +
-          '<p class="plan-note">결제하면 선택한 상품이 바로 열려요. 맛보기·월별로 먼저 낸 돈은 전체 풀이 19,900원에서 그대로 차감돼서, 예를 들어 맛보기 1,000원과 한 달 2,000원을 먼저 냈으면 전체 업그레이드는 16,900원이에요. 결제 화면에서 최종 금액을 한 번 더 확인하세요. 중복·오류 결제는 문의 메일로 알려주시면 확인 후 환불해요.</p>' +
+          '<p class="plan-note">결제하면 선택한 상품이 바로 열려요. 먼저 낸 돈은 위 단계에서 그대로 차감돼서, 예를 들어 맛보기 1,000원과 한 달 2,000원을 먼저 냈으면 시기표 전체는 6,900원, 전체 풀이는 16,900원이에요. 시기표 전체 9,900원을 냈으면 전체 업그레이드는 10,000원이에요. 결제 화면에서 최종 금액을 한 번 더 확인하세요. 중복·오류 결제는 문의 메일로 알려주시면 확인 후 환불해요.</p>' +
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           '<p class="paywall-list-title">전체 풀이 ' + upgradePriceLabel() + (credit ? " (차감 적용)" : "") + '에 담긴 뒷부분</p>' +
           '<ul class="paywall-list">' + locked +
           "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 정차역 — 결정적 시기 시기표</div>' +
-          '<div class="d">' + esc(climax) + "까지 연도와 월로 짚어줘요. 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩, 전체 풀이 " + upgradePriceLabel() + "이면 모든 달이 포함돼요. 먼저 낸 돈은 차감돼요.</div></div></li></ul>" +
+          '<div class="d">' + esc(climax) + "까지 연도와 월로 짚어줘요. 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달만, 전체 풀이 " + upgradePriceLabel() + "이면 챕터 전문까지 포함돼요. 먼저 낸 돈은 차감돼요.</div></div></li></ul>" +
           '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="미리보기로 돌아가기">미리보기로 돌아가기</button>' +
           "</section>";
       }
@@ -5842,6 +5964,15 @@
         var taste = document.getElementById("taste-btn");
         if (taste) taste.addEventListener("click", function () {
           startPayment(reading, "taste");
+        });
+        var timeline = document.getElementById("timeline-btn");
+        if (timeline) timeline.addEventListener("click", function () {
+          startPayment(reading, "timeline");
+        });
+        app.querySelectorAll("[data-timeline-pay]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            startPayment(reading, "timeline");
+          });
         });
         app.querySelectorAll("[data-month-pay]").forEach(function (btn) {
           btn.addEventListener("click", function () {
