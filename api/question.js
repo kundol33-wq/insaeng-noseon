@@ -1,0 +1,99 @@
+
+// 추가 질문 3회용 엔드포인트. reading.js와 같은 비용 보호를 적용한다.
+// 1) 자기 사이트에서 온 요청만 2) 질문 길이·형태 검증 3) IP당 제한 + 전체 하루 상한
+// 횟수 3회 제한은 프론트(localStorage)가 맡고, 서버는 남용 상한만 건다.
+const ALLOWED_HOSTS = new Set(['insaeng-noseon.vercel.app', 'localhost', '127.0.0.1']);
+const MAX_BODY_BYTES = 40_000;
+const DAILY_LLM_CAP = Number(process.env.DAILY_QUESTION_CAP) || 200;
+
+const hits = new Map();
+let globalDay = { key: '', count: 0 };
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter(t => now - t < 24 * 3600_000);
+  const lastMinute = arr.filter(t => now - t < 60_000).length;
+  const lastHour = arr.filter(t => now - t < 3600_000).length;
+  if (lastMinute >= 3 || lastHour >= 12 || arr.length >= 30) {
+    hits.set(ip, arr);
+    return true;
+  }
+  arr.push(now);
+  hits.set(ip, arr);
+  while (hits.size > 5000) hits.delete(hits.keys().next().value);
+  return false;
+}
+
+function globalCapReached() {
+  const key = new Date().toISOString().slice(0, 10);
+  if (globalDay.key !== key) globalDay = { key, count: 0 };
+  if (globalDay.count >= DAILY_LLM_CAP) return true;
+  globalDay.count += 1;
+  return false;
+}
+
+const SYSTEM = `당신은 유럽 밤기차를 운행하는 사주 역술인 '차장님'입니다. 손님이 전체 풀이를 읽고 추가로 묻는 질문에 답합니다.
+
+말투: 진짜 사주풀이 해주는 사람처럼 단정적이고 직설적으로, 구어체로. 문어체 종결(~입니다·~합니다) 금지. 같은 말버릇 반복 금지.
+답변은 300~600자. 반드시 원국 근거(일간·십신·격국·합충·대운/세운 중 1개 이상)를 문장에 녹이고, 구체적 시기(연도·월)와 실행 가능한 행동 조언 한 가지를 넣으세요. 근거 없이 날짜를 지어내지 말고, 단정적 예언 대신 흐름과 가능성으로 말하세요.
+뻔한 말 금지: '노력하면 좋은 결과', '긍정적인 마음가짐', '건강 관리에 유의하세요' 같은 문장은 근거·시기·행동으로 바꿔 쓰세요.
+의료·법률·투자 확정 조언은 하지 말고, 사주 흐름 기준의 참고로만 답하세요.
+반드시 {"answer":"..."} JSON 하나로만 응답하세요. 다른 텍스트 금지.`;
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+  const originHost = (() => {
+    try { return new URL(req.headers.origin || req.headers.referer || '').hostname; } catch { return ''; }
+  })();
+  if (!ALLOWED_HOSTS.has(originHost)) return res.status(403).json({ error: 'origin' });
+  const ua = String(req.headers['user-agent'] || '');
+  if (!ua || /bot|crawler|spider|headless|curl|wget|python/i.test(ua)) return res.status(403).json({ error: 'bot' });
+
+  const raw = JSON.stringify(req.body || {});
+  if (raw.length > MAX_BODY_BYTES) return res.status(413).json({ error: 'too large' });
+  const body = req.body || {};
+  const question = String(body.question || '').trim().slice(0, 500);
+  if (question.length < 2) return res.status(400).json({ error: 'shape' });
+  const payload = body.payload && typeof body.payload === 'object' ? body.payload : null;
+  if (!payload || !payload.person || !payload.person.pillars) return res.status(400).json({ error: 'shape' });
+  const course = String(body.course || '').slice(0, 60);
+
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return res.status(500).json({ error: 'no key' });
+  const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0]).trim() || 'unknown';
+  if (rateLimited(ip) || globalCapReached()) return res.status(429).json({ error: 'rate' });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90_000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-5-5',
+        max_tokens: 1200,
+        temperature: 1,
+        system: SYSTEM,
+        messages: [{
+          role: 'user',
+          content: '코스: ' + course + '\n만세력 데이터: ' + JSON.stringify(payload) + '\n손님 질문: ' + question,
+        }],
+      }),
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data) {
+      console.error('anthropic error', r.status, data && data.error && data.error.type);
+      return res.status(502).json({ error: 'llm' });
+    }
+    const text = (data.content || []).map(c => c.text || '').join('');
+    const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    if (!json || typeof json.answer !== 'string' || !json.answer.trim()) return res.status(502).json({ error: 'llm' });
+    return res.status(200).json({ answer: json.answer.trim() });
+  } catch (e) {
+    console.error('question failed', e && e.message);
+    return res.status(502).json({ error: 'llm' });
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -7,7 +7,7 @@ import crypto from 'crypto';
 // 제한 카운터는 인스턴스 메모리 기준(best-effort)이라 콜드스타트·다중 인스턴스에서는
 // 초기화될 수 있다. 하드 상한은 Anthropic Console의 월 spend limit + auto-reload 끄기로 따로 건다.
 const ALLOWED_HOSTS = new Set(['insaeng-noseon.vercel.app', 'localhost', '127.0.0.1']);
-const COURSE_IDS = new Set(['total', 'love', 'money', 'work', 'health', 'newyear', 'compat']);
+const COURSE_IDS = new Set(['total', 'love', 'money', 'work', 'health', 'newyear', 'compat', 'reunion']);
 const MAX_BODY_BYTES = 40_000; // 실제 페이로드 최대 약 24KB(궁합)
 const CACHE_TTL_MS = 6 * 3600_000;
 const DAILY_LLM_CAP = Number(process.env.DAILY_LLM_CAP) || 200; // 인스턴스당 하루 LLM 호출 상한
@@ -54,7 +54,7 @@ function sanitize(payload) {
   if (!course || typeof course !== 'object' || !COURSE_IDS.has(course.id)) return null;
   if (!Array.isArray(course.chapters)) return null;
   if (stage === 'free' && course.chapters.length !== 1) return null;
-  if (stage === 'full' && (course.chapters.length < 1 || course.chapters.length > 6)) return null;
+  if (stage === 'full' && (course.chapters.length < 1 || course.chapters.length > 11)) return null;
   if (!payload.person || typeof payload.person !== 'object' || !payload.person.pillars) return null;
   const isCompat = course.id === 'compat';
   if (isCompat && (!payload.partner || typeof payload.partner !== 'object' || !payload.compat)) return null;
@@ -109,14 +109,14 @@ const SYSTEM = `당신은 유럽 밤기차를 운행하는 사주 역술인 '차
 
 퀄리티 기준: 손님이 '내 얘기다'라고 느낄 만큼 개인화하세요. 다른 사람 사주에 그대로 붙여도 되는 문장은 지우세요. 장단점을 함께 짚고, 좋은 말만 하지 마세요. 약점은 약점대로 말하되 대처법을 붙이세요. 챕터 제목과 본문이 어긋나지 않게 하고, 앞 챕터에서 한 말을 뒤에서 반복하지 마세요. 마지막 문장은 다음 챕터가 궁금해지게 여운을 남기세요.
 
-챕터 본문은 각 700~1000자로, 근거·장면·시기·행동 조언을 구체적으로 길고 유익하게 쓰세요.
+챕터 본문은 각 600~900자로, 근거·장면·시기·행동 조언을 구체적으로 길고 유익하게 쓰세요.
 데이터의 stage와 output.format이 지정한 필드만 쓰세요. 지정되지 않은 필드(headline·summary·special·closing·lucky 등)는 만들지 마세요. 그만큼 출력이 짧아집니다.
 반드시 JSON 하나로만 응답하세요. 다른 텍스트 금지. JSON이 끝까지 완성되어야 합니다.`;
 
 async function generate(clean, key) {
   const chapterCount = clean.course.chapters.length;
   // 분량 규격(챕터 700~1000자)에 맞춘 상한. 과하게 잡으면 모델이 그만큼 채워 쓴다.
-  const maxTokens = clean.stage === 'free' ? 3000 : Math.min(10000, chapterCount * 1500 + 700);
+  const maxTokens = clean.stage === 'free' ? 3000 : Math.min(14000, chapterCount * 1300 + 700);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 150_000);
   try {
