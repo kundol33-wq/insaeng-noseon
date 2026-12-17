@@ -6,12 +6,12 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0d1a36" />
     <link rel="canonical" href="https://insaeng-noseon.vercel.app/" />
-    <meta name="description" content="인생노선 — 생년월일시를 입력하면 밤기차 차장님이 만세력을 검표하고 유럽 도시마다 정차하며 사주를 딱 짚어드려요." />
+    <meta name="description" content="인생노선 — 생년월일시로 과거 세 장면부터 맞춰보는 유럽 밤기차 사주예요." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="인생노선" />
     <meta property="og:url" content="https://insaeng-noseon.vercel.app/" />
     <meta property="og:title" content="인생노선 — 유럽 밤기차 사주" />
-    <meta property="og:description" content="생년월일시·MBTI·혈액형으로 읽는 당신의 인생 노선도. 닮은 유럽 도시와 대운·세운·월운 시기까지 알려드려요." />
+    <meta property="og:description" content="과거가 맞는지 먼저 확인하고, 가장 중요한 달이 언제인지까지 알려줘요." />
     <meta property="og:image" content="https://insaeng-noseon.vercel.app/assets/og.jpg" />
     <meta property="og:image:secure_url" content="https://insaeng-noseon.vercel.app/assets/og.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -20,7 +20,7 @@
     <meta property="og:image:alt" content="알프스를 배경으로 고가교를 건너는 유럽 밤기차 — 인생노선" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="인생노선 — 유럽 밤기차 사주" />
-    <meta name="twitter:description" content="생년월일시·MBTI·혈액형으로 읽는 당신의 인생 노선도. 닮은 유럽 도시와 대운·세운·월운 시기까지 알려드려요." />
+    <meta name="twitter:description" content="과거가 맞는지 먼저 확인하고, 가장 중요한 달이 언제인지까지 알려줘요." />
     <meta name="twitter:image" content="https://insaeng-noseon.vercel.app/assets/og.jpg" />
     <meta name="twitter:image:alt" content="알프스를 배경으로 고가교를 건너는 유럽 밤기차 — 인생노선" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/img-fdb5842f31328939.png" />
@@ -187,6 +187,7 @@
       .hero-text h1 { margin: 0.25rem 0 0; font-size: 2.125rem; font-weight: 700; line-height: 1.25; word-break: keep-all; }
       .hero-text .sub { margin: 0.5rem 0 0; max-width: 28rem; font-size: 0.875rem; line-height: 1.6; color: #fdf6e3; }
       .hero-cta { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+      .hero-cta .btn-accent { padding: 0.875rem 1.5rem; font-size: 1.0625rem; }
       .btn-accent {
         display: inline-flex; align-items: center; gap: 0.5rem;
         border-radius: 999px; background: #c4502e; color: #fff;
@@ -418,21 +419,60 @@
 
 
       /* ---------- 상황별 큐레이션 · 도구 카드 ---------- */
-      .curation-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+      /* 고민 카드: 밤 도시 사진을 전면에 깔고 질문을 크게 얹어 한눈에 들어오게 한다.
+         아래 코스 카드와 사진 톤은 같되, 질문 문구가 주인공이라 산세리프 굵은 글자로 구분한다 */
+      .curation-grid { margin-top: 1.125rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
       @media (min-width: 640px) { .curation-grid { grid-template-columns: repeat(3, 1fr); } }
-      /* 모바일 2열에서 마지막 종합 사주만 한 줄을 다 써서 외톨이 칸이 안 생기게 한다 */
+      /* 모바일 2열에서 마지막 종합 사주만 한 줄 배너로 펴서 외톨이 칸이 안 생기게 한다 */
       @media (max-width: 639px) {
-        .curation-chip:last-child { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; }
+        .curation-chip:last-child { grid-column: span 2; }
+        .curation-chip:last-child .inner { min-height: 7.75rem; }
       }
       .curation-chip {
-        display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem;
-        border: 1px solid var(--border); border-radius: 0.875rem; background: var(--surface);
-        padding: 0.75rem 0.875rem; text-align: left; color: var(--text); min-height: 4.25rem;
-        transition: border-color 0.15s, background 0.15s;
+        position: relative; display: block; width: 100%; overflow: hidden; isolation: isolate;
+        border: 1px solid rgba(232,201,106,0.28); border-radius: 1rem; padding: 0;
+        background: linear-gradient(115deg, #14264c, #1b3260 55%, #0d1a36);
+        text-align: left; color: var(--cream);
+        box-shadow: 0 10px 24px rgba(3,7,20,0.38);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
       }
-      .curation-chip:hover { border-color: rgba(232,201,106,0.55); background: var(--surface2); }
-      .curation-chip .when { font-size: 0.9375rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
-      .curation-chip .go { font-size: 0.8125rem; font-weight: 700; color: var(--gold-light); }
+      .curation-chip > img {
+        position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 50% 42%;
+        filter: saturate(1.08) contrast(1.04);
+        transition: transform 0.6s ease;
+      }
+      /* 글자가 얹히는 아래쪽만 진하게 눌러 사진은 살리고 질문은 또렷하게 읽힌다 */
+      .curation-chip .shade {
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(to top, rgba(5,10,26,0.94) 0%, rgba(5,10,26,0.62) 40%, rgba(5,10,26,0.08) 72%, transparent),
+          linear-gradient(to bottom, rgba(5,10,26,0.22), transparent 30%);
+      }
+      .curation-chip .inner {
+        position: relative; display: flex; min-height: 8.75rem; flex-direction: column; justify-content: flex-end;
+        padding: 1rem; text-shadow: 0 2px 14px rgba(3,7,20,0.85), 0 1px 3px rgba(3,7,20,0.95);
+      }
+      @media (min-width: 640px) { .curation-chip .inner { min-height: 9.5rem; padding: 1.125rem; } }
+      .curation-chip .when { font-size: 1.0625rem; font-weight: 700; line-height: 1.38; letter-spacing: -0.01em; word-break: keep-all; text-wrap: balance; }
+      @media (min-width: 640px) { .curation-chip .when { font-size: 1.1875rem; } }
+      .curation-chip .go {
+        margin-top: 0.4375rem; font-size: 0.8125rem; font-weight: 700; color: var(--gold-light);
+        transition: transform 0.25s ease;
+      }
+      @media (hover: hover) {
+        .curation-chip:hover {
+          transform: translateY(-4px); border-color: rgba(232,201,106,0.6);
+          box-shadow: 0 18px 36px rgba(3,7,20,0.5);
+        }
+        .curation-chip:hover > img { transform: scale(1.06); }
+        .curation-chip:hover .go { transform: translateX(3px); }
+      }
+      .curation-chip:active { transform: translateY(-1px) scale(0.99); }
+      @media (prefers-reduced-motion: reduce) {
+        .curation-chip, .curation-chip > img, .curation-chip .go { transition: none; }
+        .curation-chip:hover, .curation-chip:active,
+        .curation-chip:hover > img, .curation-chip:hover .go { transform: none; }
+      }
       .tool-grid { margin-top: 1rem; display: grid; gap: 0.75rem; }
       @media (min-width: 640px) { .tool-grid { grid-template-columns: repeat(3, 1fr); } }
       .tool-card {
@@ -743,7 +783,7 @@
       .taste-btn:hover { background: rgba(232,201,106,0.22); }
       .taste-btn:active { transform: scale(0.99); }
       .plan-note { margin: 0.875rem auto 0; max-width: 54rem; font-size: 0.75rem; line-height: 1.65; color: var(--mist); }
-      /* 차감 내역 — 취소선 없이 전체 가격·차감액·업그레이드 결제액을 줄로 보여준다 */
+      /* 차감 내역 — 취소선 없이 전체 가격·차감액·낼 금액을 줄로 보여준다 */
       .credit-breakdown {
         margin: 0.875rem auto 0; max-width: 24rem; border-radius: 0.75rem;
         background: rgba(255,255,255,0.1); padding: 0.75rem 1rem;
@@ -891,7 +931,7 @@
       .rerun-chips { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .rerun-chip { border-radius: 999px; background: var(--surface); padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 600; box-shadow: 0 2px 8px rgba(13,26,54,0.08); min-height: 2.75rem; color: var(--text); }
 
-      /* ---------- 도시 매칭 · 포토카드 ---------- */
+      /* ---------- 도시 닮은 정도 · 포토카드 ---------- */
       .city-match { margin-top: 2rem; overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 16px 36px rgba(13,26,54,0.35); }
       .city-match .inner { padding: 1.5rem 1.25rem; text-align: center; }
       .city-match .latin { color: var(--gold-light); font-size: 0.875rem; margin: 0; }
@@ -2820,7 +2860,7 @@
           if (ctx.has("상관")) leaks.push("상관이 있어서 충동적인 소비랑 '내 방식대로' 하려는 투자에서 손실이 나요. 남 말 안 듣는 게 여기서 독이 돼요");
           if (ctx.groupLevel("재성") === "strong") leaks.push("재성이 강해서 돈 오가는 판에 자주 서게 돼요. 그만큼 관리 비용이랑 세금, 관계 비용도 같이 새어나가요");
           if (!leaks.length) leaks.push("특별히 큰 새는 구멍은 없어요. 근데 재성이 약한 사주라 작은 지출 쌓이는 걸 놓쳐요. 고정비 점검만 해도 새는 돈 절반은 막아요");
-          var p1 = "자, 검표하다 발견한 새는 구멍부터 막읍시다. " + leaks.slice(0, 2).map(function (x) { return /[.?]$/.test(x) ? x : x + "."; }).join(" ");
+          var p1 = "돈 새는 구멍부터 막아봐요. " + leaks.slice(0, 2).map(function (x) { return /[.?]$/.test(x) ? x : x + "."; }).join(" ");
           var p2 = ctx.pick([
             "막는 법은 의지가 아니에요. 구조예요. 월급날 자동이체로 저축 먼저 떼고, 큰 지출은 48시간만 미루세요. 그 이틀이 새는 돈 절반을 줄여요.",
             "밀라노 쇼핑거리처럼 화려한 유혹이 많은 노선이에요. 지출 한도 미리 정해두고, 한도 넘는 결정은 다음 날 아침에 다시 하세요. 밤에 한 결정은 믿지 마세요.",
@@ -3096,7 +3136,7 @@
           if (ctx.has("비견")) patterns.push("비견이 있어서 연인과의 자존심 싸움이 반복돼요. 이기는 것보다 함께하는 게 중요하다는 거 머리로는 알죠. 마음이 늦게 따라올 뿐이에요");
           if (ctx.groupLevel("인성") === "strong") patterns.push("인성이 강해서 상대한테 기대고 이해받으려는 마음이 커요. 그 기대 안 채워질 때 서운함이 쌓이는 패턴이에요");
           if (!patterns.length) patterns.push("특별히 반복되는 나쁜 패턴은 적어요. 근데 속마음 말 안 하고 쌓아두는 습관이 관계를 무겁게 만들 수 있어요");
-          var p1 = "검표하다 보니 반복되는 패턴이 보여요. 이거예요. " + patterns.slice(0, 2).map(function (x) { return /[.?]$/.test(x) ? x : x + "."; }).join(" ");
+          var p1 = "보다 보니 반복되는 패턴이 보여요. " + patterns.slice(0, 2).map(function (x) { return /[.?]$/.test(x) ? x : x + "."; }).join(" ");
           var p2 = "그림자는 이거예요. " + ctx.dm.shadow + " 그게 연애에서 제일 먼저 드러나요. " +
             ctx.pick([
               "브뤼셀 골목처럼 같은 길에서 계속 헤매면 지도를 바꿔야 돼요. 패턴 알아차리는 순간 이미 절반은 바뀐 거예요.",
@@ -3272,15 +3312,15 @@
           var list = ctx.chart.daeun.slice(0, 5).map(function (x) {
             return x.startAge + "~" + x.endAge + "세 " + x.pillar.ko + "(" + x.pillar.tenGodStem + ")";
           }).join(", ");
-          var p1 = "대운은 " + ctx.chart.daeunStartAge + "세부터 " + ctx.chart.daeunDirection + "으로 흘러요. " + list + " 순으로 노선이 이어져요. " +
-            daeunPhrase(ctx) + ". " + (d ? TEN_GOD[d.pillar.tenGodStem].kw + " 시기예요. " + TEN_GOD[d.pillar.tenGodStem].drive + "이 이 구간 주제예요." : "");
+          var p1 = "대운은 " + ctx.chart.daeunStartAge + "세부터 " + ctx.chart.daeunDirection + "으로 흘러요. " + list + " 순으로 이어져요. " +
+            daeunPhrase(ctx) + ". " + (d ? TEN_GOD[d.pillar.tenGodStem].kw + " 시기예요. " + TEN_GOD[d.pillar.tenGodStem].drive + " — 이게 이 구간 주제예요." : "");
           var p2 = nd
-            ? "다음 구간은 " + nd.startAge + "세부터 " + nd.pillar.ko + " 대운(" + nd.pillar.tenGodStem + ")이에요. " + TEN_GOD[nd.pillar.tenGodStem].kw + " 시기가 와요. 그 전환 앞두고 지금 구간에서 준비해둘 것 생각하세요. " +
+            ? "다음 구간은 " + nd.startAge + "세부터 " + nd.pillar.ko + " 대운(" + nd.pillar.tenGodStem + ")이에요. " + TEN_GOD[nd.pillar.tenGodStem].kw + " 시기가 와요. 전환 전에 지금 뭘 준비할지 생각하세요. " +
               ctx.pick([
                 "빈 왈츠처럼 인생도 박자 바뀔 때 춤이 새로워져요. 전환 두려워하지 마세요.",
                 "대운 바뀐다는 건 날씨 바뀐다는 뜻이에요. 우산 준비하는 사람이 비를 피해요."
               ])
-            : "지금 구간 과제 충실히 끝내는 게 다음 풍경 여는 열쇠예요.";
+            : "지금 할 일을 제대로 끝내는 게 다음을 여는 열쇠예요.";
           return p1 + "\n\n" + p2;
         },
 
@@ -3398,7 +3438,7 @@
             "가장 높은 구간은 " + best.daeun.startAge + "~" + best.daeun.endAge + "세(" + best.score + "점), 가장 낮은 구간은 " + low.daeun.startAge + "~" + low.daeun.endAge + "세(" + low.score + "점)예요.";
           var p2 = "높은 구간에는 벌이고, 낮은 구간에는 지키세요. 그 순서만 지켜도 운이 새지 않아요. " +
             (ctx.nextDaeun ? "다음 구간은 " + ctx.nextDaeun.startAge + "세부터 " + ctx.nextDaeun.pillar.ko + " 대운이에요. 전환 전후 1~2년은 속도를 줄이고 방향을 점검하세요. " : "") +
-            "그래프는 원국 검표 페이지에서도 볼 수 있어요. 지금 구간이 어디인지 먼저 확인하세요.";
+            "지금 구간이 어디인지 먼저 확인하세요.";
           return p1 + "\n\n" + p2;
         },
 
@@ -3578,7 +3618,7 @@
         var hitSentences = [];
         hitSentences.push(dm.scene + ", 자주 있는 일 맞죠?");
         if (deep.patterns.length) {
-          hitSentences.push("원국에 '" + deep.patterns[0].name + "' 구조가 선명해요. " +
+          hitSentences.push("사주에 '" + deep.patterns[0].name + "' 구조가 뚜렷해요. " +
             deep.patterns[0].text.split(". ")[0].replace(/\.$/, "") + ". 이 패턴, 삶에서 반복됐죠?");
         } else if (ctx.sinsal.yeokma) {
           hitSentences.push("한곳에 오래 머물면 답답해지고, 자리를 옮긴 뒤에야 기회가 열렸죠?");
@@ -3589,25 +3629,25 @@
         } else if (ctx.missingGroups.length) {
           hitSentences.push(ctx.missingGroups.join("·") + " 기운이 비어 있어, 그 영역만큼은 남들보다 의식적으로 채워야 했죠?");
         } else {
-          hitSentences.push(TEN_GOD[ctx.dominantTG].shadow + ", 이 그림자도 낯설지 않죠?");
+          hitSentences.push(TEN_GOD[ctx.dominantTG].shadow + ", 이런 모습, 낯설지 않죠?");
         }
         var blTeaser = badLuckOf(ctx).worst;
         var badLuckTeaser = (blTeaser.year === ctx.thisYear.year
-            ? "올해 " + blTeaser.year + "년은 속도를 줄여야 하는 해예요. "
-            : "앞으로 속도를 가장 줄여야 하는 해는 " + blTeaser.year + "년(만 " + blTeaser.age + "세)이에요. ") +
-          "그 해 뭘 피하고 어떻게 지나가야 하는지는 잠금 뒤 개운법 챕터에 있어요. ";
+            ? "올해 " + blTeaser.year + "년은 조심해야 하는 해예요. "
+            : "앞으로 가장 조심할 해는 " + blTeaser.year + "년(만 " + blTeaser.age + "세)이에요. ") +
+          "어떻게 지나가면 좋을지는 뒤에서 알려줘요. ";
         var summary =
-          (meta.name ? meta.name + " 승객님, " : "승객님, ") + "자, 앉아봐요. " +
+          (meta.name ? meta.name + " 승객님, " : "승객님, ") + "앉아보세요. " +
           "일간은 " + chart.dayMaster + "(" + chart.dayMasterHanja + "), " + dm.city + "의 " + josa(dm.nickname, "이에요", "예요") + ". " + dm.core + " " +
           hitSentences.join(" ") + " " +
-          "근거는 분명해요. 가장 강한 십신은 " + ctx.dominantTG + ", 오행은 " + chart.strongest + " " + ctx.pct(chart.strongest) +
+          "가장 강한 기운은 " + ctx.dominantTG + ", 오행은 " + chart.strongest + " " + ctx.pct(chart.strongest) +
           "%가 제일 세고 " + chart.weakest + " " + ctx.pct(chart.weakest) + "%가 제일 약해요. 격국은 " + deep.gyeok.name +
           "이라 삶의 큰 과제는 " + deep.gyeok.task.replace(/것$/, "거") + "예요. " +
           (meta.mbti || meta.blood
             ? [meta.mbti ? "MBTI " + meta.mbti : null, meta.blood ? meta.blood + "형" : null].filter(Boolean).join("와 ") +
-              " 성향까지 겹쳐봤어요. 사주와 겹치는 곳, 충돌하는 곳이 승객님 얼굴이에요. "
+              " 성향까지 겹쳐봤어요. 겹치는 부분과 부딪히는 부분을 같이 봤어요. "
             : "") +
-          "말로만 믿지 마세요. 아래 과거 세 장면부터 맞춰봐요. 맞으면, 결정적 달도 반만 열어드릴게요. " +
+          "과거 세 장면부터 맞춰봐요. " +
           badLuckTeaser;
 
         var sections = category.sections.map(function (s) {
@@ -3627,7 +3667,7 @@
           food: supportInfo.food
         };
         var closings = [
-          "기차는 곧 다음 역으로 출발해요. 오늘 검표한 노선도 잘 챙기세요. Bon voyage, 승객님.",
+          "기차는 곧 다음 역으로 출발해요. 오늘 본 노선도 잘 챙기세요. Bon voyage, 승객님.",
           "창밖으로 새벽이 밝아오네요. 어떤 역에서 내릴지는 승객님이 정하는 거예요. 차장님은 언제나 이 열차에 있을게요.",
           "티켓 잘 간직하세요. 인생 노선은 정해진 것 같아도 환승 선택은 늘 승객님 몫이에요. 좋은 여행 되세요."
         ];
@@ -3638,7 +3678,7 @@
         };
       }
 
-      /* ================= MBTI · 혈액형 · 유럽 도시 매칭 ================= */
+      /* ================= MBTI · 혈액형 · 유럽 도시 닮은 정도 ================= */
       var MBTI_TYPES = ["ISTJ","ISFJ","INFJ","INTJ","ISTP","ISFP","INFP","INTP","ESTP","ESFP","ENFP","ENTP","ESTJ","ESFJ","ENFJ","ENTJ"];
       var MBTI_AXIS = {
         E: { label: "외향", trait: "사람 속에서 에너지를 얻고 말하면서 생각이 정리돼요." },
@@ -5015,7 +5055,7 @@
            결제하지 않은 방문자의 뒷부분은 아예 생성하지 않으므로 LLM 비용이 나가지 않는다.
          요청: { version, stage:"free"|"full",
                  course:{id,label,latin,desc,chapters:[{title,city,latin,key}]},
-                 person:{원국·오행·십신·격국·대운·세운·월운·MBTI·혈액형·도시 매칭 근거},
+                 person:{원국·오행·십신·격국·대운·세운·월운·MBTI·혈액형·도시 닮은 정도 근거},
                  partner:{...}|null, compat:{...}|null,
                  cityMatch:[{city,latin,percent,tagline}],
                  alreadyShown:{headline,summary}|null }
@@ -5662,7 +5702,7 @@
       /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 월별 2,000원 / 시기표 전체 9,900원 /
          전체 풀이 19,900원. 아래 단계에서 먼저 낸 돈은 위 단계 가격에서 그대로
          차감한다. 시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
-         전체 업그레이드 결제액 = max(0, 19,900 - 지금까지 낸 돈 합계).
+         전체 낼 금액 = max(0, 19,900 - 지금까지 낸 돈 합계).
          예) 맛보기+한 달(3,000원)을 냈으면 시기표 전체는 6,900원,
          전체 풀이는 16,900원. 시기표 전체까지 냈으면 전체는 10,000원. */
       var PRICE_TASTE = 1000;
@@ -5702,7 +5742,7 @@
       }
       function upgradeButtonLabel(credit) {
         if (!upgradePrice()) return "추가 결제 없이 전체 열기";
-        return (credit ? "전체로 업그레이드 · " : "전체 풀이 열기 · ") + upgradePriceLabel();
+        return (credit ? "전부 열기 · " : "전체 풀이 열기 · ") + upgradePriceLabel();
       }
       function creditPartsText() {
         var parts = [];
@@ -5715,12 +5755,12 @@
       function creditBreakdownHtml() {
         var credit = paidCredit();
         if (!credit) {
-          return '<div class="credit-breakdown"><p><span>먼저 낸 돈은 <strong>위 단계로 업그레이드할 때 그대로 차감</strong>돼요.</span></p></div>';
+          return '<div class="credit-breakdown"><p><span>먼저 낸 돈은 <strong>그대로 차감</strong>돼요.</span></p></div>';
         }
         return '<div class="credit-breakdown" aria-label="차감 내역">' +
           "<p><span>전체 풀이</span><span>" + won(PRICE_FULL) + "</span></p>" +
           "<p><span>이미 낸 돈 차감 (" + creditPartsText() + ")</span><span>-" + won(credit) + "</span></p>" +
-          '<p class="total"><span>업그레이드 결제액</span><strong>' + upgradePriceLabel() + "</strong></p></div>";
+          '<p class="total"><span>낼 금액</span><strong>' + upgradePriceLabel() + "</strong></p></div>";
       }
 
       function render() {
@@ -5887,12 +5927,12 @@
           }, function (err) {
             if (err && err.name === "AbortError") return;
             copyText(text + "\n" + url).then(function (ok) {
-              flashButtonLabel(btn, ok ? "복사됐어요 · 카톡에 붙여넣으세요" : "복사에 실패했어요");
+              flashButtonLabel(btn, ok ? "복사했어요 · 카톡에 붙여넣으세요" : "복사하지 못했어요");
             });
           });
         } else {
           copyText(text + "\n" + url).then(function (ok) {
-            flashButtonLabel(btn, ok ? "복사됐어요 · 카톡에 붙여넣으세요" : "복사에 실패했어요");
+            flashButtonLabel(btn, ok ? "복사했어요 · 카톡에 붙여넣으세요" : "복사하지 못했어요");
           });
         }
       }
@@ -5906,7 +5946,7 @@
         backdrop.innerHTML =
           '<div class="share-confirm" role="dialog" aria-modal="true" aria-labelledby="share-confirm-title" aria-describedby="share-confirm-body">' +
           '<h3 class="serif" id="share-confirm-title">링크를 복사할까요?</h3>' +
-          '<p id="share-confirm-body">링크 주소에 이름과 생년월일시가 담겨요. 링크를 받은 분은 같은 풀이를 열 수 있으니, 보여주고 싶은 분께만 보내세요.</p>' +
+          '<p id="share-confirm-body">링크에는 이름과 생년월일시가 담겨요. 보여주고 싶은 사람에게만 보내세요.</p>' +
           '<div class="share-confirm-actions">' +
           '<button type="button" class="share-confirm-cancel" id="share-confirm-cancel">취소</button>' +
           '<button type="button" class="share-confirm-ok" id="share-confirm-ok">복사하기</button>' +
@@ -5935,7 +5975,7 @@
       function copyShareLink(btn, url) {
         confirmShareCopy(btn, function () {
           copyText(url).then(function (ok) {
-            flashButtonLabel(btn, ok ? "링크 복사됐어요" : "복사에 실패했어요");
+            flashButtonLabel(btn, ok ? "링크 복사했어요" : "복사하지 못했어요");
           });
         });
       }
@@ -5945,12 +5985,12 @@
           return "[인생노선] " + reading.a.meta.name + " × " + reading.b.meta.name + " 궁합 " +
             reading.compatData.score + "점 — " + reading.compatData.headline +
             "\n함께 가면 좋은 유럽 도시: " + reading.cityMatch[0].city.city +
-            " (매칭 " + reading.cityMatch[0].percent + "%)\n밤기차 차장님의 풀이를 같이 보세요.";
+            " (닮은 정도 " + reading.cityMatch[0].percent + "%)\n밤기차 차장님의 풀이를 같이 보세요.";
         }
         return "[인생노선] " + reading.result.headline +
           "\n닮은 유럽 도시: " + reading.cityMatch[0].city.city +
-          " (매칭 " + reading.cityMatch[0].percent + "%)" +
-          "\n생년월일시로 읽는 내 인생 노선도, 밤기차 차장님이 검표해드려요.";
+          " (닮은 정도 " + reading.cityMatch[0].percent + "%)" +
+          "\n생년월일시로 과거부터 맞춰보는 사주예요.";
       }
 
       function shareBarHtml() {
@@ -5959,7 +5999,7 @@
           icon("message", "icon-sm") + '<span data-share-label>카카오톡 공유</span></button>' +
           '<button type="button" class="share-btn link" data-share="link" aria-label="결과 링크 복사하기">' +
           icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button>' +
-          '<p class="share-note">링크를 열면 같은 코스로 풀이가 다시 열려요. 링크 주소에 이름과 생년월일시가 담기니, 보여주고 싶은 분께만 보내주세요.</p>' +
+          '<p class="share-note">링크에는 이름과 생년월일시가 담겨요. 보여주고 싶은 사람에게만 보내세요.</p>' +
           "</div>";
       }
 
@@ -5967,11 +6007,11 @@
          오늘 일진(日辰)과 승객님 일주의 십신·지지 관계로 읽는다.
          같은 생년월일이면 그날 하루는 같은 운세가 나온다. */
       var DAILY_TENGOD = {
-        비견: { score: 74, line: "내 페이스로 밀어붙이기 좋은 날이에요. 남 눈치 보지 말고 내 노선대로 가요.", advice: "혼자 결정해야 할 일이 있으면 오늘 정해요. 다만 고집이 세지는 날이라, 반박은 한 번만 들어보세요.", boosts: { money: 0, work: 8, love: 2, health: 4 } },
+        비견: { score: 74, line: "내 방식대로 밀어붙이기 좋은 날이에요. 남 눈치 보지 마세요.", advice: "혼자 결정해야 할 일이 있으면 오늘 정해요. 다만 고집이 세지는 날이라, 반박은 한 번만 들어보세요.", boosts: { money: 0, work: 8, love: 2, health: 4 } },
         겁재: { score: 66, line: "경쟁심이 붙는 날이에요. 이기려는 마음은 좋지만 지갑은 조심해요.", advice: "충동구매랑 남한테 베푸는 큰돈은 오늘만 참아요. 승부는 실력으로만 보세요.", boosts: { money: -10, work: 6, love: -2, health: 0 } },
         식신: { score: 86, line: "먹는 복이랑 표현하는 복이 같이 오는 날이에요. 즐겁게 풀어내면 일이 돼요.", advice: "맛있는 거 챙겨 먹고, 미뤄둔 아이디어는 오늘 꺼내보세요. 말과 글에 힘이 실려요.", boosts: { money: 6, work: 8, love: 8, health: 10 } },
         상관: { score: 70, line: "입이 근질거리는 날이에요. 재치는 빛나는데 윗사람한테는 조심해요.", advice: "하고 싶은 말은 한 번 걸러서 해요. 대신 창작·발표·협상처럼 튀어야 하는 자리에선 강해요.", boosts: { money: 2, work: 4, love: 6, health: -2 } },
-        편재: { score: 82, line: "돈의 움직임이 보이는 날이에요. 기회 포착이 빨라지는 하루예요.", advice: "투자·거래·부업 제안이 오면 오늘 안에 검토해요. 단, 한 방 욕심은 금물이에요.", boosts: { money: 14, work: 6, love: 4, health: 0 } },
+        편재: { score: 82, line: "돈의 움직임이 보이는 날이에요. 기회를 잡기 좋아요.", advice: "투자·거래·부업 제안이 오면 오늘 안에 검토해요. 단, 한 방 욕심은 금물이에요.", boosts: { money: 14, work: 6, love: 4, health: 0 } },
         정재: { score: 80, line: "차곡차곡 쌓이는 날이에요. 성실함이 그대로 돈으로 돌아와요.", advice: "가계부 정리, 정기 지출 점검하기 딱 좋아요. 약속은 꼭 지키는 쪽으로 가요.", boosts: { money: 12, work: 6, love: 6, health: 4 } },
         편관: { score: 62, line: "압박이 들어오는 날이에요. 피하지 말고 정면으로 받아치면 오히려 커져요.", advice: "급한 일부터 쳐내고, 몸은 무리하지 마요. 운전·운동 중 부상 조심해요.", boosts: { money: -4, work: 2, love: -4, health: -8 } },
         정관: { score: 78, line: "인정받는 날이에요. 규칙대로 가면 윗사람 눈에 띄어요.", advice: "보고·면접·계약처럼 격식이 필요한 일을 오늘 처리해요. 단정한 차림이 복을 불러요.", boosts: { money: 4, work: 12, love: 6, health: 2 } },
@@ -6007,18 +6047,18 @@
         var year = input.year, month = input.month, day = input.day;
         if (input.calendarType === "lunar") {
           var solar = lunarToSolar(year, month, day, input.isLeapMonth);
-          if (!solar) return { error: "입력하신 음력 날짜를 찾을 수 없어요. 윤달 여부와 날짜를 다시 확인해 주세요." };
+          if (!solar) return { error: "음력 날짜를 찾을 수 없어요. 윤달인지와 날짜를 다시 확인해주세요." };
           year = solar.year; month = solar.month; day = solar.day;
         } else {
           var check = new Date(Date.UTC(year, month - 1, day));
           if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
-            return { error: "존재하지 않는 날짜예요. 생년월일을 다시 확인해 주세요." };
+            return { error: "없는 날짜예요. 생년월일을 다시 확인해주세요." };
           }
         }
         var today = kstToday();
         if (year > today.year || (year === today.year &&
             (month > today.month || (month === today.month && day > today.day)))) {
-          return { error: "아직 오지 않은 날짜예요. 생년월일을 다시 확인해 주세요." };
+          return { error: "아직 오지 않은 날짜예요. 생년월일을 다시 확인해주세요." };
         }
         var myIdx = dayPillarIndex(year, month, day);
         var todayIdx = dayPillarIndex(today.year, today.month, today.day);
@@ -6135,22 +6175,22 @@
             "<span>좋은 시간 · " + esc(f.luckyTime) + "</span><span>챙길 것 · " + esc(f.luckyItem) + "</span></div>" +
             '<p class="daily-advice"><strong>차장님의 한마디.</strong> ' + esc(f.advice) + "</p>" +
             '<div class="daily-share"><button type="button" class="share-btn kakao" id="daily-share-btn" aria-label="오늘의 운세 카카오톡으로 공유하기">' +
-            icon("message", "icon-sm") + '<span data-share-label>오늘 운세 카카오톡 공유</span></button>' +
-            '<a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기" style="margin-left:.5rem">' + icon("train", "icon-sm") + '내 인생노선 보러 가기</a></div>' +
+            icon("message", "icon-sm") + '<span data-share-label>카카오톡으로 공유</span></button>' +
+            '<a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기" style="margin-left:.5rem">' + icon("train", "icon-sm") + '내 사주 보러 가기</a></div>' +
             "</div>";
         } else {
           resultHtml = '<div class="daily-result daily-result-empty"><p style="margin:0;font-size:.9375rem;line-height:1.7;color:#6b6a5e">' +
-            "생년월일만 넣으면 오늘 일진 <strong>" + todayKo + "(" + todayHanja + ")</strong>이 승객님 일주와 어떻게 맞물리는지 바로 검표해드려요. 매일 자정에 새 운세로 바뀌어요.</p></div>";
+            "생년월일만 넣으면 바로 볼 수 있어요. 매일 자정에 새 운세로 바뀌어요.</p></div>";
         }
 
         return '<section class="section" id="daily">' +
-          '<div class="section-head"><h2 class="serif">오늘의 운세</h2><span class="note">매일 무료 · 생년월일만으로</span></div>' +
+          '<div class="section-head"><h2 class="serif">오늘의 운세</h2><span class="note">생년월일만 넣으면 무료</span></div>' +
           '<div class="daily">' +
           '<div class="daily-top"><span class="left">' + icon("sun", "icon-sm") + "DAILY FORTUNE</span>" +
           '<span class="latin">' + today.year + "." + today.month + "." + today.day + " (" + weekdayKo + ") · " + todayKo + "일</span></div>" +
           '<div class="daily-body"><div>' +
-          '<div class="daily-intro"><div><h3 class="serif">오늘 노선, 미리 검표해요</h3>' +
-          "<p>오늘 일진 " + todayKo + "(" + todayHanja + ")과 승객님 일주를 맞춰서 총운·재물·일·인연·건강을 읽어드려요.</p></div>" +
+          '<div class="daily-intro"><div><h3 class="serif">오늘은 어떤 날일까요?</h3>' +
+          "<p>오늘 일진 " + todayKo + "(" + todayHanja + ")의 기운으로 총운·재물·일·인연·건강을 봐드려요.</p></div>" +
           '<span class="stamp">무료</span></div>' +
           '<div class="daily-form" style="margin-top:1rem">' +
           '<div class="daily-cal" role="group" aria-label="달력 종류">' +
@@ -6209,7 +6249,7 @@
           var month = document.getElementById("daily-month").value;
           var day = document.getElementById("daily-day").value;
           if (!year || !month || !day) {
-            state.dailyError = "생년월일을 모두 선택해 주세요. 날짜가 있어야 오늘 노선을 검표할 수 있어요.";
+            state.dailyError = "생년월일을 모두 골라주세요.";
             state.dailyInput = {
               calendarType: calType,
               isLeapMonth: calType === "lunar" && document.getElementById("daily-leap").checked,
@@ -6248,18 +6288,18 @@
           shareViaKakao(shareBtn, "인생노선 오늘의 운세",
             "[인생노선] 오늘의 운세 " + f.score + "점 — " + f.headline +
             "\n행운의 색 " + f.luckyColor + " · 숫자 " + f.luckyNumber + " · 좋은 시간 " + f.luckyTime +
-            "\n내 생년월일로 오늘 운세도 무료로 보세요.",
+            "\n생년월일만 넣으면 오늘 운세 무료로 볼 수 있어요.",
             SITE_URL);
         });
       }
 
       function siteFooter() {
         return '<footer class="footer">' + icon("moon", "icon-sm") +
-          "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미와 자기 성찰을 위한 콘텐츠예요.<br />중요한 결정은 풀이가 아닌 본인의 판단으로 내려주세요." +
+          "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
-            "<div><h3>개인정보 안내</h3><p>입력하신 이름·생년월일시·MBTI·혈액형은 풀이 생성에만 사용해요. 같은 입력으로 다시 열 때를 위해 풀이 결과가 짧은 시간 보관될 수 있어요. 결과 화면의 공유 링크에는 입력 정보가 주소에 담겨서, 링크를 받은 분이 같은 코스의 풀이를 열 수 있어요. 보여주고 싶은 분께만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>풀이 뒷부분 챕터는 질문과 근거만 미리보기로 보여줘요. 결정적 달은 달과 주제만 반쪽 공개하고, 왜 그 달인지 핵심 한 줄 맛보기는 1,000원, 시기표는 월 2,000원으로 한 달씩, 또는 전체 9,900원으로 모든 달을, 전체 풀이는 19,900원으로 남은 챕터 전문과 추가 질문 3회까지 열려요. 먼저 낸 돈은 위 단계로 업그레이드할 때 그대로 차감돼요. 가격은 결제 전에 표시해요. 중복 결제나 결제 오류가 생기면 문의 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 의료 진단이 아니에요.</p></div>" +
-            '<div><h3>문의</h3><p>궁금한 점이나 문제가 생기면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일을 보내주세요.</p></div>' +
+            "<div><h3>개인정보 안내</h3><p>입력한 정보는 풀이를 만드는 데만 써요. 풀이는 잠깐 보관될 수 있어요. 공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
+            '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div></footer>";
       }
 
@@ -6339,9 +6379,9 @@
         }
         app.innerHTML =
           '<main class="wrap-narrow">' +
-          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
+          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           '<div class="form-head"><p class="latin">Seoul → Calendar</p>' +
-          '<h2 class="serif">택일</h2><p class="desc">목적과 희망 기간을 넣으면 길일 3일을 골라드려요. 3,900원.</p></div>' +
+          '<h2 class="serif">택일</h2><p class="desc">목적과 기간을 넣으면 길일 3일을 골라줘요. 3,900원.</p></div>' +
           personFormHtml("p1", "", state.input, { minimal: true }) +
           '<section class="boarding"><div class="bp-head"><span class="left">' + icon("calendar", "icon-sm") + "TAEKIL</span>" +
           '<span class="latin">인생노선 · Euro Night Express</span></div><div class="bp-body">' +
@@ -6377,20 +6417,20 @@
           person.ctx = analyze(person.chart, person.meta);
           var sp = startValue.split("-").map(Number), ep = endValue.split("-").map(Number);
           if (sp.length !== 3 || ep.length !== 3 || !sp[0] || !ep[0]) {
-            keepDraft("희망 기간을 모두 골라 주세요."); return;
+            keepDraft("기간을 모두 골라주세요."); return;
           }
           var start = { year: sp[0], month: sp[1], day: sp[2] };
           var end = { year: ep[0], month: ep[1], day: ep[2] };
           var startMs = Date.UTC(start.year, start.month - 1, start.day);
           var endMs = Date.UTC(end.year, end.month - 1, end.day);
           if (endMs < startMs) {
-            keepDraft("종료일이 시작일보다 빨라요. 기간을 다시 골라 주세요."); return;
+            keepDraft("종료일이 시작일보다 빨라요. 다시 골라주세요."); return;
           }
           if (startValue < dateValue(0)) {
-            keepDraft("시작일은 오늘 이후로 골라 주세요. 지난 날짜는 길일로 잡을 수 없어요."); return;
+            keepDraft("지난 날짜는 고를 수 없어요."); return;
           }
           if ((endMs - startMs) / 86400000 > 365) {
-            keepDraft("희망 기간은 최대 1년까지 볼 수 있어요. 기간을 줄여 주세요."); return;
+            keepDraft("기간은 최대 1년까지 볼 수 있어요."); return;
           }
           state.formError = "";
           state.taekil = { purpose: purposeValue,
@@ -6405,12 +6445,12 @@
       /* ---------- 이름풀이 (한글 획수 기준) ---------- */
       function analyzeName(name) {
         var raw = String(name || "").trim();
-        if (!raw) return { error: "이름을 넣어 주세요. 성을 포함해 한글 2~5자로 입력해 주세요." };
+        if (!raw) return { error: "이름을 넣어주세요. 성까지 포함해 한글 2~5자예요." };
         if (/[^가-힣]/.test(raw)) {
-          return { error: "한글 이름만 풀이할 수 있어요. 영문·숫자·기호·공백을 빼고, 성을 포함해 한글 2~5자로 다시 넣어 주세요." };
+          return { error: "한글 이름만 볼 수 있어요. 성까지 포함해 2~5자로 넣어주세요." };
         }
         var clean = raw;
-        if (clean.length < 2 || clean.length > 5) return { error: "이름은 성을 포함해 한글 2~5자로 넣어 주세요." };
+        if (clean.length < 2 || clean.length > 5) return { error: "이름은 성까지 포함해 한글 2~5자로 넣어주세요." };
         var initialStrokes = [2,4,2,3,6,5,4,4,8,2,4,1,3,6,4,3,4,4,3];
         var medialStrokes = [2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];
         var finalStrokes = [0,2,4,4,2,5,5,3,5,7,9,9,7,9,9,8,4,4,6,2,4,1,3,4,3,4,4,3];
@@ -6469,20 +6509,20 @@
             "<p>오행 배합: <strong>" + esc(r.pairs.join(" · ")) + "</strong></p>" +
             (r.surnameLength === 2 ? "<p>복성 " + esc(r.name.slice(0, 2)) + "을 성으로 보고 계산했어요.</p>" : "") +
             (r.name.length === 2 ? "<p>두 글자 이름은 수리 격이 서로 겹쳐서 나와요.</p>" : "") +
-            "<p>한글 획수 기준 풀이예요. 한자 이름은 한자 획수로 다시 봐야 정확해요.</p>" +
+            "<p>한글 획수 기준이에요. 한자 이름은 한자 획수로 봐야 정확해요.</p>" +
             "</article></div>";
         }
         app.innerHTML =
           '<main class="wrap-narrow">' +
-          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
+          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           '<div class="form-head"><p class="latin">Seoul → Name</p>' +
-          '<h2 class="serif">이름풀이</h2><p class="desc">이름을 넣으면 획수와 수리 4격을 봐드려요. 3,900원.</p></div>' +
+          '<h2 class="serif">이름풀이</h2><p class="desc">이름 획수로 운세를 봐줘요. 3,900원.</p></div>' +
           '<section class="boarding"><div class="bp-head"><span class="left">' + icon("pen", "icon-sm") + "NAME</span>" +
           '<span class="latin">인생노선 · Euro Night Express</span></div><div class="bp-body">' +
           '<div><label class="field-label" for="name-input">NAME · 이름 (성 포함)</label>' +
           '<input class="input" id="name-input" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="예: 김민준" value="' +
           esc(state.nameInput || (r && !r.error ? r.name : "")) + '" aria-label="이름" />' +
-          '<p class="field-hint">성을 포함해 한글 2~5자만 입력해 주세요.</p></div>' +
+          '<p class="field-hint">성까지 포함해 한글 2~5자만 넣어주세요.</p></div>' +
           "</div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
           '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기">' + icon("pen") + "이름 풀이하기</button>" +
@@ -6525,26 +6565,26 @@
         }).join("");
         app.innerHTML =
           '<main class="wrap-narrow">' +
-          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
+          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           '<div class="form-head"><p class="latin">Seoul → Bundle</p>' +
-          '<h2 class="serif">골라담기</h2><p class="desc">2개 20%, 3개 이상 30% 할인으로 묶어 열어요.</p></div>' +
+          '<h2 class="serif">골라담기</h2><p class="desc">2개 20%, 3개 이상 30% 할인돼요.</p></div>' +
           '<div class="bundle-options">' + options + "</div>" +
           '<section class="bundle-summary" aria-label="번들 가격">' +
           "<p><span>선택한 코스</span><span>" + selected.length + "개</span></p>" +
-          "<p><span>전체 풀이 합계</span><span>" + won(price.base) + "</span></p>" +
-          (price.rate ? "<p><span>번들 할인 " + Math.round(price.rate * 100) + "%</span><span>-" + won(price.saved) + "</span></p>" : "") +
+          "<p><span>합계</span><span>" + won(price.base) + "</span></p>" +
+          (price.rate ? "<p><span>할인 " + Math.round(price.rate * 100) + "%</span><span>-" + won(price.saved) + "</span></p>" : "") +
           '<p class="total"><span>결제 금액</span><strong>' + won(price.total) + "</strong></p>" +
           (selected.length >= 2 ? "<p style=\"margin-top:.625rem;color:var(--cream-dim)\">코스당 " + won(Math.round(price.total / selected.length)) + " · 추가 질문 3회씩 포함</p>" : "") +
           (selected.length === 1 ? "<p style=\"margin-top:.625rem;color:var(--cream-dim)\">하나 더 고르면 20% 할인돼요.</p>" : "") +
           "</section>" +
           (state.bundleOpened && selected.length
-            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">선택한 코스가 열렸어요. 첫 코스부터 출발하세요. 나머지 코스는 결과 마지막에서 같은 여권으로 열 수 있어요.</p>'
+            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">코스가 열렸어요. 첫 코스부터 시작하세요. 나머지는 결과 화면 끝에서 열 수 있어요.</p>'
             : "") +
           '<button type="button" class="submit-btn" id="bundle-btn" ' + (selected.length >= 2 ? "" : "disabled ") +
-          'aria-label="' + (state.bundleOpened && selected.length >= 2 ? "열린 코스 출발하기" : "골라담기 열고 첫 코스 출발하기") + '">' + icon("ticket") +
-          (selected.length === 0 ? "코스를 2개 이상 골라 주세요"
-            : selected.length === 1 ? "하나 더 골라 주세요 · 2개부터 할인"
-            : state.bundleOpened ? "열린 코스 출발하기"
+          'aria-label="' + (state.bundleOpened && selected.length >= 2 ? "첫 코스 시작하기" : "결제하고 열기") + '">' + icon("ticket") +
+          (selected.length === 0 ? "코스를 2개 이상 골라주세요"
+            : selected.length === 1 ? "하나만 더 고르면 20% 할인"
+            : state.bundleOpened ? "첫 코스 시작하기"
             : won(price.total) + " 결제하고 열기") + "</button>" +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
@@ -6599,33 +6639,33 @@
         }).join("");
 
         var included = [
-          "과거 세 장면 검표 — 연도·달·감정까지 맞는지 먼저 확인",
-          "결정적 달 반쪽 공개 — 달과 주제만 열고 내용은 잠금 뒤",
-          "지금 먼저 봐야 하는 이유 — 올해 세운과 이번 달 월운 근거",
-          "챕터마다 질문 하나의 답 — 돈·일·연애·액운까지",
-          "시기표 모든 달 — 달마다 할 것과 피할 것",
-          "닮은 유럽 도시와 캐릭터 — 오행 수치와 십신 근거까지",
-          "전체 풀이를 열면 차장님께 추가 질문 3회",
-          "포토카드 · 대운 노선도 · 럭키 티켓 · 풀이 전체 복사"
+          "내 과거 세 장면이 맞는지 먼저 확인해요",
+          "가장 중요한 달이 언제인지 알려줘요",
+          "왜 지금 봐야 하는지 올해 흐름으로 설명해요",
+          "돈·일·연애·건강, 궁금한 것마다 답해요",
+          "달마다 뭘 하고 뭘 피할지 알려줘요",
+          "나와 닮은 유럽 도시도 알려줘요",
+          "다 읽고 궁금한 건 3번 더 물어볼 수 있어요",
+          "포토카드로 저장하거나 전체를 복사할 수 있어요"
         ].map(function (item) {
           return "<li>" + icon("check", "icon-sm") + "<span>" + item + "</span></li>";
         }).join("");
 
         var faqs = [
-          ["태어난 시간을 모르는데 풀이가 되나요?", "네, 돼요. 시주 빼고 년·월·일주만으로 풀이해요. 성격이랑 큰 흐름, 대운은 충분히 읽을 수 있고 시간까지 알면 말년·자식궁까지 더 정밀해져요."],
-          ["음력 생일도 되나요?", "네, 돼요. 한국 음력 기준으로 양력으로 변환해 계산해요. 윤달에 태어났으면 입력 화면에서 윤달 체크해 주세요."],
-          ["MBTI와 혈액형은 왜 입력하나요?", "사주 오행에 MBTI·혈액형 성향을 겹쳐서, 겹치는 부분과 충돌하는 부분을 풀이에 녹여요. 닮은 유럽 도시와 인물 캐릭터도 매칭해드려요. 안 넣어도 풀이는 돼요. 넣을수록 더 입체적으로 읽혀요."],
-          ["풀이는 어디까지 열려 있나요?", "첫 안내, 과거 세 장면 검표, 원국 검표, 닮은 도시, 첫 번째 정차역 챕터까지 전문을 공개해요. 결정적 달은 달과 주제만 반쪽 공개하고, 무슨 일이 왜 겹치는지와 그 달에 할 것/피할 것은 잠금 뒤에 있어요. 뒷 챕터는 질문과 근거만 미리보기예요. 핵심 한 줄은 맛보기 1,000원, 시기표는 월 2,000원(궁금한 달만), 시기표 전체 9,900원(모든 달), 전체 풀이 19,900원(남은 챕터 전문 + 추가 질문 3회)이에요. 먼저 낸 돈은 위 단계에서 차감돼요."],
-          ["맛보기나 월별을 먼저 사면, 위 단계로 올릴 때 또 내나요?", "아니요. 먼저 낸 돈은 시기표 전체 9,900원과 전체 풀이 19,900원에서 그대로 차감돼요. 예를 들어 맛보기 1,000원과 시기표 한 달 2,000원을 먼저 냈으면 시기표 전체는 6,900원, 전체 업그레이드는 16,900원만 결제하면 돼요."],
-          ["풀이는 얼마나 길어요?", "종합 사주는 14챕터, 다른 코스는 11~12챕터예요. 챕터마다 한 정차역씩 넘기며 읽고, 원국 근거와 구체적인 장면·행동 조언이 담겨요. 결정적 시기는 마지막 정차역 시기표에서 월별로 공개돼요."],
-          ["풀이는 어떻게 진행되나요?", "첫 안내부터 원국 검표, 닮은 도시, 정차역 챕터까지 한 챕터씩 넘기며 읽어요. 한 번에 몰아서 보여주지 않아요. 역마다 멈춰 서서 하나씩 풀어드릴게요."],
-          ["마지막 정차역에서는 뭘 보나요?", "무료 구간에서는 결정적 달과 주제만 반쪽 공개해요. 마지막 정차역에서는 그 달에 무슨 일이 왜 겹치는지, 절기 기간과 근거, 달마다 할 것과 피할 것을 구체적으로 알려드려요. 왜 그 달인지 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달, 전체 풀이 19,900원으로 챕터 전문까지 한 번에 열 수 있어요. 먼저 낸 돈은 위 단계에서 차감돼요."],
-          ["액운 해와 개운법도 알려주나요?", "네. 앞으로 10년 세운을 원국과 대조해서 충·겁재·기신·공망·삼재 신호가 겹치는 해를 액운 신호가 강한 해로 짚고, 그 해 뭘 조심해야 하는지(돈·일·관계·건강)와 용신 기운으로 안개 구간을 지나는 개운법까지 마지막 정차역 앞 챕터에서 알려드려요. 첫 안내에서 액운 해 연도부터 먼저 공개해요."],
-          ["풀이를 다시 볼 수 있나요?", "네. 결과 화면에서 '결과 링크 복사'를 눌러 링크를 저장해두거나 카카오톡으로 보내면, 링크를 열 때 같은 코스로 풀이가 다시 열려요. 풀이 문장은 열 때마다 새로 쓰일 수 있으니, 마음에 든 풀이는 전체를 복사하거나 포토카드로 저장해두세요."],
-          ["추가 질문은 어떻게 하나요?", "전체 풀이를 열면 마지막에 차장님께 추가 질문 3회를 할 수 있어요. 남은 횟수가 표시되고, 같은 결과에서는 새로고침해도 횟수가 유지돼요."],
-          ["골라담기는 뭔가요?", "코스 2개를 고르면 전체 풀이 합계에서 20%, 3개 이상은 30% 할인된 가격으로 열 수 있어요. 홈의 골라담기에서 코스를 골라보세요."],
-          ["택일과 이름풀이도 있나요?", "네. 택일(3,900원)은 목적과 희망 기간을 넣으면 원국과 일진의 합충을 기준으로 길일 3일과 추천 시간대를 알려드려요. 이름풀이(3,900원)는 한글 획수 기준으로 수리 4격과 오행 배합을 봐드려요."],
-          ["오늘의 운세는 어떻게 보나요?", "홈 화면 '오늘의 운세'에서 생년월일만 넣으면 무료로 볼 수 있어요. 오늘 일진과 승객님 일주의 십신·지지 관계를 맞춰 보고 총운과 재물·일·인연·건강을 읽어드려요. 매일 자정에 새 운세로 바뀌어요."]
+          ["태어난 시간을 모르는데 풀이가 되나요?", "네. 시간 없이도 성격과 큰 흐름은 볼 수 있어요. 시간까지 알면 더 정확해져요."],
+          ["음력 생일도 되나요?", "네. 음력으로 넣으면 알아서 바꿔서 계산해요. 윤달이면 체크만 해주세요."],
+          ["MBTI와 혈액형은 왜 입력하나요?", "넣으면 사주와 겹치는 부분까지 봐줘서 풀이가 더 입체적이 돼요. 안 넣어도 괜찮아요."],
+          ["어디까지 무료예요?", "과거 확인, 닮은 도시, 첫 챕터까지 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이에요. 먼저 낸 돈은 차감돼요."],
+          ["먼저 낸 돈은 어떻게 돼요?", "그대로 차감돼요. 예를 들어 3,000원을 먼저 냈으면 전체 풀이는 16,900원만 내면 돼요."],
+          ["풀이는 얼마나 길어요?", "종합 사주는 14챕터, 다른 코스는 11~12챕터예요. 한 챕터씩 넘기면서 읽어요."],
+          ["풀이는 어떻게 진행되나요?", "과거 확인부터 시작해서 한 챕터씩 읽어요. 한 번에 다 보여주지 않아요."],
+          ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 맛보기 1,000원, 달별 시기표는 월 2,000원, 전체는 9,900원이에요."],
+          ["액운 해와 개운법도 알려주나요?", "네. 앞으로 10년 중 조심할 해와, 그때 어떻게 지나가면 좋을지 알려줘요."],
+          ["풀이를 다시 볼 수 있나요?", "네. 결과 링크를 저장해두면 다시 열 수 있어요. 다만 풀이 문장은 열 때마다 조금 달라질 수 있어요."],
+          ["추가 질문은 어떻게 하나요?", "전체 풀이를 열면 3번까지 물어볼 수 있어요."],
+          ["골라담기는 뭔가요?", "코스 2개는 20%, 3개 이상은 30% 할인돼요."],
+          ["택일과 이름풀이도 있나요?", "네. 둘 다 3,900원이에요. 택일은 좋은 날짜 3일을, 이름풀이는 이름 획수로 운세를 봐줘요."],
+          ["오늘의 운세는 어떻게 보나요?", "생년월일만 넣으면 무료로 볼 수 있어요. 매일 자정에 바뀌어요."]
         ].map(function (f) {
           return "<details><summary>" + f[0] + icon("chevron", "icon-sm") + "</summary><p>" + f[1] + "</p></details>";
         }).join("");
@@ -6655,9 +6695,8 @@
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">올해, 당신 노선은<br />어디서 꺾일까</h1>' +
-              '<p class="sub">생년월일시만 넣으면 과거 세 장면부터 맞춰봐요. 맞으면, 결정적 달까지 반만 열어드려요.</p>' +
-              '<div class="hero-cta"><a class="btn-accent" href="#courses" aria-label="고민 고르러 가기">' + icon("train", "icon-sm") + "내 고민부터 고르기</a>" +
-              '<span class="stamp">첫 안내 무료</span></div>' +
+              '<p class="sub">생년월일시로 과거 세 장면부터 맞춰봐요.</p>' +
+              '<div class="hero-cta"><a class="btn-accent" href="#courses">' + icon("train", "icon-sm") + "무료로 맞춰보기</a></div>" +
             "</div>" +
           "</section>" +
 
@@ -6665,20 +6704,22 @@
             '<div class="section-head"><h2 class="serif">지금 이 질문이 머릿속에 있나요?</h2></div>' +
             '<div class="curation-grid">' +
             [
-              ["헤어지고 잠 안 올 때", "재회운", "reunion", ""],
-              ["그 사람 마음 궁금할 때", "연애운", "love", ""],
-              ["회사 그만둘까 싶을 때", "직업운", "work", ""],
-              ["돈이 안 모일 때", "재물운", "money", ""],
-              ["결혼해도 될까 싶을 때", "궁합", "compat", ""],
-              ["2027년, 뭐가 달라질까", "2027 신년운세", "newyear", ""],
-              ["건강이 자꾸 걱정될 때", "건강운", "health", ""],
-              ["이사·결혼 날짜 잡을 때", "택일", "", "taekil"],
-              ["인생 방향 막막할 때", "종합 사주", "total", ""]
+              ["헤어지고 잠 안 올 때", "재회운", "reunion", "", "assets/img-1c219a9e7869a961.webp"],
+              ["그 사람 마음 궁금할 때", "연애운", "love", "", "assets/img-fba98584167b19c1.webp"],
+              ["회사 그만둘까 싶을 때", "직업운", "work", "", "assets/img-6b0e4f1f10990dea.webp"],
+              ["돈이 안 모일 때", "재물운", "money", "", "assets/img-872d4212eafd035b.webp"],
+              ["결혼해도 될까 싶을 때", "궁합", "compat", "", "assets/img-1d0014b395458df9.webp"],
+              ["2027년, 뭐가 달라질까", "2027 신년운세", "newyear", "", "assets/img-dea2b7fd3e3a94d1.webp"],
+              ["건강이 자꾸 걱정될 때", "건강운", "health", "", "assets/img-aae534b9c00a7f63.webp"],
+              ["이사·결혼 날짜 잡을 때", "택일", "", "taekil", "assets/img-38e6f928b519190b.webp"],
+              ["인생 방향 막막할 때", "종합 사주", "total", "", "assets/img-8101c144a2e7d14c.webp"]
             ].map(function (c) {
               return '<button type="button" class="curation-chip" ' +
                 (c[3] ? 'data-tool="' + c[3] + '"' : 'data-course="' + c[2] + '"') +
                 ' aria-label="' + c[0] + ", " + c[1] + ' 보러 가기">' +
-                '<span class="when">' + c[0] + '</span><span class="go">' + c[1] + " →</span></button>";
+                '<img src="' + c[4] + '" alt="" aria-hidden="true" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" />' +
+                '<span class="shade"></span>' +
+                '<span class="inner"><span class="when">' + c[0] + '</span><span class="go">' + c[1] + " →</span></span></button>";
             }).join("") +
             "</div></section>" +
 
@@ -6689,7 +6730,7 @@
               '<span class="inner"><span class="label serif">' + featured.label + "</span>" +
               '<span class="route">' + featured.route + ' · <span class="latin">' + featured.latin + "</span></span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="chapter-count">' + (featured.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(featured.price) + '</span><span >시기표 모든 달 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span class="chapter-count">' + (featured.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(featured.price) + '</span><span >시기표까지 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
@@ -6697,26 +6738,26 @@
           '<section class="section"><div class="section-head"><h2 class="serif">날짜와 이름도 봐드려요</h2></div>' +
             '<div class="tool-grid">' +
             '<button type="button" class="tool-card" data-tool="taekil" aria-label="택일 보러 가기">' + icon("calendar") +
-              '<span class="t serif">택일</span><span class="d">이사·개업·결혼·계약 길일 3일 · 3,900원</span></button>' +
+              '<span class="t serif">택일</span><span class="d">좋은 날짜 3일 골라줘요 · 3,900원</span></button>' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
-              '<span class="t serif">이름풀이</span><span class="d">획수 · 수리 4격 · 오행 배합 · 3,900원</span></button>' +
+              '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요 · 3,900원</span></button>' +
             '<button type="button" class="tool-card" data-tool="bundle" aria-label="골라담기 보러 가기">' + icon("ticket") +
-              '<span class="t serif">골라담기</span><span class="d">2개 20%, 3개 이상 30% 할인으로 코스 묶기</span></button>' +
+              '<span class="t serif">골라담기</span><span class="d">2개 20% · 3개 이상 30% 할인</span></button>' +
             "</div></section>" +
 
           '<section class="section"><div class="included">' +
             '<p class="latin">What You Get</p><h2 class="serif">먼저 맞혀보고, 그다음 결정하세요</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
-            '<p class="small">무료 구간은 과거와 패턴, 결정적 달의 반쪽까지예요. 핵심 답은 잠금 뒤에 있어요. 맛보기 1,000원, 시기표 월 2,000원, 시기표 전체 9,900원, 전체 풀이 19,900원이고 먼저 낸 돈은 차감돼요.</p>' +
-            '<a class="btn-accent" href="#courses" aria-label="고민 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '내 과거부터 맞춰보기</a></div>' +
+            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
+            '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
           "</div></section>" +
 
           '<section class="section"><h2 class="serif">이렇게 확인해요</h2><ol class="steps">' +
             [
-              ["stamp", "생년월일시 입력", "양력/음력 가능, 시간 몰라도 돼요"],
-              ["ticket", "과거 세 장면 검표", "연도·달·장면·감정이 맞는지 직접 눌러 확인해요"],
-              ["train", "결정적 달 반쪽 공개", "달과 주제만 열고, 할 것과 피할 것은 잠금 뒤에 둬요"]
+              ["stamp", "생년월일시 입력", "음력도 돼요. 시간은 몰라도 돼요"],
+              ["ticket", "과거 세 장면 확인", "맞는지 직접 눌러보세요"],
+              ["train", "가장 중요한 달", "언제인지 먼저 알려줘요"]
             ].map(function (s, i) {
               return "<li>" + (i < 2 ? '<span class="rail"></span>' : "") +
                 '<span class="dot">' + icon(s[0]) + "</span><div>" +
@@ -6728,21 +6769,21 @@
             '<img src="assets/img-8071ed4ce0a05216.webp" alt="은빛 수염과 검은 턱시도, 보타이 차림의 고급스러운 중년 신사 차장님 실사진" width="1280" height="800" loading="lazy" fetchpriority="low" decoding="async" />' +
             '<div class="inner"><p class="latin">Your Conductor</p>' +
             '<h3 class="serif">좋은 말만 하지 않아요</h3>' +
-            '<p class="body">과거 장면부터 맞혀보고, 반복되는 패턴과 그림자까지 짚어요. 결정적 달은 반만 열고, 답은 근거와 함께 잠금 뒤에서 공개해요.</p></div>' +
+            '<p class="body">과거부터 맞춰보고, 반복되는 패턴과 약점까지 솔직하게 짚어줘요.</p></div>' +
           "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">예시 후기</span></div>' +
             '<div class="reviews">' + reviews + "</div>" +
-            '<p class="reviews-note">아직 실제 후기를 모으는 중이라, 위 후기는 풀이가 어떤 느낌인지 보여주는 예시예요. 실제 후기가 쌓이면 동의받은 후기로 바꿔요.</p></section>' +
+            '<p class="reviews-note">아직 실제 후기가 없어 예시로 보여드려요.</p></section>' +
 
-          '<section class="section"><h2 class="serif">출발 전 자주 묻는 질문</h2><div class="faq">' + faqs + "</div></section>" +
+          '<section class="section"><h2 class="serif">자주 묻는 질문</h2><div class="faq">' + faqs + "</div></section>" +
 
           dailySectionHtml() +
 
           siteFooter() +
           '<div class="home-cta-bar" id="home-cta-bar">' +
-            '<span class="txt"><strong>과거 3장면부터 무료로</strong>맞는지 먼저 확인해요</span>' +
-            '<a class="btn-accent" href="#courses" aria-label="고민 고르러 가기">' + icon("train", "icon-sm") + "내 노선 확인하기</a>" +
+            '<span class="txt"><strong>과거 세 장면부터 맞춰봐요</strong>무료로 확인할 수 있어요</span>' +
+            '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "무료로 맞춰보기</a>" +
           "</div>" +
           "</main>";
 
@@ -6791,14 +6832,14 @@
           '<div class="bp-body">' +
             (minimal ? "" :
             '<div><label class="field-label" for="' + prefix + '-name">PASSENGER · 이름 (선택)</label>' +
-            '<input class="input" id="' + prefix + '-name" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="여권에 적을 이름" value="' + esc(v.name || "") + '" aria-label="' + lp + '이름" /></div>') +
+            '<input class="input" id="' + prefix + '-name" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="예: 김민준" value="' + esc(v.name || "") + '" aria-label="' + lp + '이름" /></div>') +
 
-            '<div><span class="field-label">GENDER · 성별 (필수 · 대운 방향 계산)</span><div class="toggle-row" role="group" aria-label="' + lp + '성별 선택">' +
+            '<div><span class="field-label">GENDER · 성별 (필수)</span><div class="toggle-row" role="group" aria-label="' + lp + '성별 선택">' +
             '<button type="button" class="toggle-btn' + (v.gender === "female" ? " active" : "") + '" data-gender="' + prefix + ':female" aria-pressed="' + (v.gender === "female") + '" aria-label="' + lp + '여성 선택">여성</button>' +
             '<button type="button" class="toggle-btn' + (v.gender === "male" ? " active" : "") + '" data-gender="' + prefix + ':male" aria-pressed="' + (v.gender === "male") + '" aria-label="' + lp + '남성 선택">남성</button>' +
             "</div>" +
             (v.gender === "female" || v.gender === "male" ? "" :
-              '<p class="field-hint" id="' + prefix + '-gender-hint">성별을 골라야 대운 방향을 계산할 수 있어요.</p>') +
+              '<p class="field-hint" id="' + prefix + '-gender-hint">대운 계산에 필요해요.</p>') +
             "</div>" +
 
             '<div><span class="field-label">CALENDAR · 달력 종류</span><div class="toggle-row">' +
@@ -6818,15 +6859,15 @@
             '<select class="select" id="' + prefix + '-hour" aria-required="true" aria-label="' + lp + '태어난 시"><option value="">시 선택</option>' +
             '<option value="unknown"' + (v.hour === null && initial ? " selected" : "") + ">시간 모름</option>" + hours + "</select>" +
             '<select class="select" id="' + prefix + '-minute" aria-label="' + lp + '태어난 분">' + minutes + "</select>" +
-            '</div><p class="field-hint">시간을 모르면 시주는 빼고 풀이해요. 큰 노선은 그래도 충분히 읽을 수 있어요. 시주가 바뀌는 홀수 시 정각에 가까우면 분까지 정확히 넣어 주세요.</p></div>' +
+            '</div><p class="field-hint">시간을 모르면 ‘시간 모름’을 고르세요. 그래도 큰 흐름은 볼 수 있어요.</p></div>' +
 
             (minimal ? "" :
-            '<div><span class="field-label">BLOOD TYPE · 혈액형 (선택 · 도시 매칭에 반영)</span>' +
+            '<div><span class="field-label">BLOOD TYPE · 혈액형 (선택)</span>' +
             '<div class="blood-row">' + bloodBtns + "</div></div>" +
 
-            '<div><span class="field-label">MBTI · 성격 유형 (풀이와 도시 매칭에 반영)</span>' +
+            '<div><span class="field-label">MBTI (선택)</span>' +
             '<select class="select" id="' + prefix + '-mbti" aria-label="' + lp + 'MBTI">' + mbtiOptions + "</select>" +
-            '<p class="field-hint">MBTI와 혈액형을 넣으면 사주와 겹치는 부분, 충돌하는 부분까지 풀이에 녹여드려요.</p></div>') +
+            '<p class="field-hint">넣으면 풀이가 더 입체적이 돼요.</p></div>') +
           "</div>" +
           '<div class="perforation"></div>' +
           '<div class="bp-foot"><div class="barcode" aria-hidden="true"></div>' +
@@ -6919,10 +6960,10 @@
           mbti: mbtiEl ? mbtiEl.value || "" : (sel.preservedMbti || "")
         };
         if (partial.gender !== "male" && partial.gender !== "female") {
-          return { error: "성별을 선택해 주세요. 대운 방향 계산에 필요해요.", partial: partial };
+          return { error: "성별을 골라주세요. 대운 계산에 필요해요.", partial: partial };
         }
-        if (!year || !month || !day) return { error: "생년월일을 모두 선택해 주세요. 여권에 날짜가 있어야 출발할 수 있어요.", partial: partial };
-        if (hour === "") return { error: "태어난 시간을 선택해 주세요. 모르면 '시간 모름'을 골라주세요.", partial: partial };
+        if (!year || !month || !day) return { error: "생년월일을 모두 골라주세요.", partial: partial };
+        if (hour === "") return { error: "태어난 시간을 골라주세요. 모르면 '시간 모름'을 고르세요.", partial: partial };
         return { input: partial };
       }
 
@@ -6937,18 +6978,18 @@
           '<h2 class="serif">' + esc(cat.label) + "</h2>" +
           '<p class="desc">' + esc(cat.route) + " · " + esc(cat.desc) + " · " + (cat.sections.length + 3) + "챕터</p></div>" +
           personFormHtml("p1", isCompat ? "PASSENGER 1 · 본인" : "", state.input) +
-          (isCompat ? personFormHtml("p2", "PASSENGER 2 · 여행 메이트", state.partnerInput) : "") +
+          (isCompat ? personFormHtml("p2", "PASSENGER 2 · 상대", state.partnerInput) : "") +
           (isReunion
             ? '<button type="button" class="taste-teaser-btn" id="reunion-toggle" aria-pressed="' + state.reunionPartner + '" aria-label="상대 정보 입력 ' + (state.reunionPartner ? "끄기" : "켜기") + '">' +
-              (state.reunionPartner ? "상대 정보 빼고 보기" : "상대 생년월일도 넣기 (넣으면 더 정확해요)") + "</button>" +
+              (state.reunionPartner ? "상대 정보 빼고 보기" : "상대 생년월일도 넣기") + "</button>" +
               (state.reunionPartner ? personFormHtml("p2", "PASSENGER 2 · 상대", state.partnerInput) : "")
             : "") +
           (state.formError ? '<p class="form-error" id="form-error" role="alert" tabindex="-1" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
           '<button type="button" class="submit-btn" id="submit-btn" aria-label="풀이 시작하기">' + icon("train") +
           "과거부터 맞춰보기" + "</button>" +
-          '<p class="form-note">년주·월주는 입춘과 절기를 기준으로 계산해요. 입력하신 생년월일시는 풀이 생성에만 사용해요.<br />' +
-          '<strong style="color:var(--accent)">과거 검표와 첫 챕터는 전문</strong>을 보여드려요. 결정적 달은 달과 주제만 반쪽 공개하고, 핵심 답은 잠금 뒤에 있어요. 맛보기 1,000원, 시기표 월 2,000원, 시기표 전체 9,900원, 전체 풀이 19,900원이고 먼저 낸 돈은 차감돼요.<br />' +
-          '결과 화면에서 공유 링크를 만들 수 있어요. 링크 주소에 입력 정보가 담기니 보여주고 싶은 분께만 보내주세요.</p>' +
+          '<p class="form-note">입춘과 절기 기준으로 계산해요. 입력 정보는 풀이에만 써요.<br />' +
+          '<strong style="color:var(--accent)">과거 확인과 첫 챕터는 무료</strong>예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.<br />' +
+          '공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p>' +
           siteFooter() +
           "</main>";
         bindPersonForm("p1", state.input);
@@ -6976,18 +7017,18 @@
         var year = input.year, month = input.month, day = input.day;
         if (input.calendarType === "lunar") {
           var solar = lunarToSolar(year, month, day, input.isLeapMonth);
-          if (!solar) return { error: "입력하신 음력 날짜를 찾을 수 없어요. 윤달 여부와 날짜를 다시 확인해 주세요." };
+          if (!solar) return { error: "음력 날짜를 찾을 수 없어요. 윤달인지와 날짜를 다시 확인해주세요." };
           year = solar.year; month = solar.month; day = solar.day;
         } else {
           var check = new Date(Date.UTC(year, month - 1, day));
           if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
-            return { error: "존재하지 않는 날짜예요. 생년월일을 다시 확인해 주세요." };
+            return { error: "없는 날짜예요. 생년월일을 다시 확인해주세요." };
           }
         }
         var todayKst = kstToday();
         if (year > todayKst.year || (year === todayKst.year &&
             (month > todayKst.month || (month === todayKst.month && day > todayKst.day)))) {
-          return { error: "아직 오지 않은 날짜예요. 생년월일을 다시 확인해 주세요." };
+          return { error: "아직 오지 않은 날짜예요. 생년월일을 다시 확인해주세요." };
         }
         var chart = computeChart({ year: year, month: month, day: day, hour: input.hour, minute: input.minute, gender: input.gender });
         var now = new Date(Date.now() + 9 * 3600000);
@@ -7033,10 +7074,10 @@
             if (!partner.meta.name) partner.meta.name = "상대";
             partner.ctx = analyze(partner.chart, partner.meta);
             var compatR = compatAnalysis(personA, partner);
-            var partnerNote = "\n\n상대 정보까지 검표했어요. " + partner.meta.name + "님은 " + partner.chart.dayMaster +
+            var partnerNote = "\n\n상대 정보까지 같이 봤어요. " + partner.meta.name + "님은 " + partner.chart.dayMaster +
               " 일간, 두 사람 궁합은 " + compatR.score + "점이에요. " +
               (compatR.reasons.length ? compatR.reasons.slice(0, 2).map(function (r) { return r.text; }).join(". ") + ". " : "") +
-              "상대 마음과 재회 시기는 이 검표 기준으로 읽으세요.";
+              "상대 마음과 재회 시기는 이 기준으로 읽으세요.";
             result.sections.forEach(function (sec) {
               if (sec.key === "reunionHeart" || sec.key === "reunionTiming" || sec.key === "reunionContact") {
                 sec.body += partnerNote;
@@ -7069,13 +7110,13 @@
         }
         if (cat.id === "compat") {
           var r2 = readPersonForm("p2");
-          if (r2.error) { state.partnerInput = r2.partial; state.formError = "여행 메이트 정보: " + r2.error; renderForm(); return; }
+          if (r2.error) { state.partnerInput = r2.partial; state.formError = "상대 정보: " + r2.error; renderForm(); return; }
           partnerInput = r2.input;
           state.partnerInput = r2.input;
         }
         var res = beginReading(cat, r1.input, partnerInput, 0);
         if (res.error) {
-          state.formError = res.field === "b" ? "여행 메이트 정보: " + res.error : res.error;
+          state.formError = res.field === "b" ? "상대 정보: " + res.error : res.error;
           renderForm();
           return;
         }
@@ -7131,7 +7172,7 @@
          전체 풀이 19,900원(전체 페이지 전문 + 모든 달).
          차감 규칙: 먼저 낸 돈은 위 단계 가격에서 그대로 차감한다.
          시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
-         전체 업그레이드 결제액 = max(0, 19,900 - 지금까지 낸 돈 합계).
+         전체 낼 금액 = max(0, 19,900 - 지금까지 낸 돈 합계).
          예) 맛보기+한 달을 냈으면 시기표 전체 6,900원, 전체 풀이 16,900원.
          product: "taste" | "month"(detail = "2027년 3월" 같은 달 라벨) |
          "timeline"(시기표 전체) | "full".
@@ -7238,15 +7279,15 @@
       }
 
       var LOADING_MESSAGES = [
-        "자, 여권부터 확인해요…",
-        "만세력 검표하는 중이에요…",
-        "오행 균형 저울에 올리는 중…",
+        "생년월일 확인하는 중…",
+        "사주 계산하는 중…",
+        "오행 균형 보는 중…",
         "MBTI와 혈액형을 사주에 겹쳐보는 중…",
-        "대운·세운·월운 노선도 펼치고 있어요…",
+        "앞으로의 흐름 보는 중…",
         "닮은 유럽 도시 찾고 있어요…",
-        "밤기차 운행 중 — 차장님이 도시마다 이야기 쓰는 중…",
+        "차장님이 풀이 쓰는 중…",
         "창밖으로 알프스가 지나가네요…",
-        "마지막 정차역 시기까지 검표하는 중…"
+        "가장 중요한 시기 찾는 중…"
       ];
       // 밤기차 운행 중 로딩 화면. LLM 생성이 끝날 때까지 메시지를 순환한다.
       // free 단계는 앞부분만 쓰므로 짧고, full 단계는 남은 정차역을
@@ -7254,8 +7295,8 @@
       function startLoading(cat, stage) {
         var idx = 0;
         var subText = stage === "full"
-          ? "전체 풀이 여는 중이에요. 차장님이 남은 정차역마다 근거까지 짚어 길게 쓰고 있어서 1~2분 걸릴 수 있어요. 잠깐만 앉아 계세요."
-          : "밤기차 운행 중이에요. 차장님이 첫 정차역부터 먼저 쓰고 있어요. 잠깐만 앉아 계세요.";
+          ? "전체 풀이를 여는 중이에요. 길게 쓰는 중이라 1~2분 걸릴 수 있어요. 잠깐만 기다려주세요."
+          : "풀이를 쓰는 중이에요. 잠깐만 기다려주세요.";
         app.innerHTML =
           '<div class="loading"><p class="latin">Seoul → ' + esc(cat.latin) + " · Night Express</p>" +
           '<div class="train-window"><img src="assets/img-39cbdd09bfd18b86.webp" alt="황혼의 푸른 유리 아치 천장과 금빛 조명 아래 승강장에 기차가 서 있는 안트베르펜 중앙역 실사진" width="3840" height="2160" decoding="async" /></div>' +
@@ -7270,7 +7311,7 @@
           var secs = Math.round((Date.now() - loadStarted) / 1000);
           var sub = document.getElementById("loading-sub");
           if (sub && secs >= 15) {
-            sub.textContent = "차장님이 승객님 이야기 길게 쓰고 있어요. " + secs + "초째 운행 중 — 창을 닫지 말고 잠깐만 더 앉아 계세요.";
+            sub.textContent = "차장님이 길게 쓰고 있어요. " + secs + "초째예요. 창을 닫지 말고 조금만 기다려주세요.";
           }
         }, 2400);
         return function () { clearInterval(timer); };
@@ -7317,11 +7358,11 @@
             '<div class="element-track"><div class="element-fill" style="width:' + Math.max(entry.percent, 2) + "%;background-color:" + info.color + '"></div></div>' +
             "</div></div>";
         }).join("");
-        return '<section class="card"><h3 class="serif">오행, 다섯 나라의 지분</h3>' +
+        return '<section class="card"><h3 class="serif">오행 비율</h3>' +
           '<div class="element-bars">' + bars + "</div>" +
           '<p class="element-note"><strong>' + chart.strongest + "</strong> 기운이 가장 강하고 <strong>" + chart.weakest +
           "</strong> 기운이 가장 약해요. 사주는 <strong>" + chart.strength + "</strong>한 편이라 <strong>" + chart.supportElement +
-          "</strong> 기운(" + ELEMENT_INFO[chart.supportElement].cities[0] + ")을 채우면 노선이 한결 부드러워져요.</p></section>";
+          "</strong> 기운(" + ELEMENT_INFO[chart.supportElement].cities[0] + ")을 채우면 균형이 잡혀요.</p></section>";
       }
 
       function cityMatchHtml(match, basisText, title) {
@@ -7335,7 +7376,7 @@
           "<h3>" + title + "</h3>" +
           '<p class="city-name serif">' + top.city.city + '</p>' +
           '<p class="city-latin latin">' + top.city.latin + "</p>" +
-          '<span class="match-pct">매칭 ' + top.percent + "%</span>" +
+          '<span class="match-pct">닮은 정도 ' + top.percent + "%</span>" +
           '<p class="tagline">' + top.city.tagline + "</p>" +
           (character
             ? '<p class="tagline" style="margin-top:1rem"><strong style="color:#e8c96a">' + character.era + " · " + character.role + "</strong><br />" + character.story + "</p>" +
@@ -7353,9 +7394,9 @@
       }
 
       function photocardHtml() {
-        return '<section class="photocard-wrap"><h3 class="serif">공유용 포토카드</h3>' +
-          '<p class="sub">인스타 스토리 비율(9:16)로 발급해드려요. 저장해서 스토리에 올려보세요.</p>' +
-          '<canvas class="photocard-canvas" id="photocard" width="1080" height="1920" role="img" aria-label="유럽 도시 매칭 포토카드 미리보기"></canvas>' +
+        return '<section class="photocard-wrap"><h3 class="serif">포토카드</h3>' +
+          '<p class="sub">스토리에 올리기 좋은 비율이에요. 저장해서 올려보세요.</p>' +
+          '<canvas class="photocard-canvas" id="photocard" width="1080" height="1920" role="img" aria-label="유럽 도시 닮은 정도 포토카드 미리보기"></canvas>' +
           '<p class="sub" id="photocard-status" role="status" aria-live="polite"></p>' +
           '<div class="photocard-actions">' +
           '<button type="button" class="download-btn" id="download-card" aria-label="포토카드 이미지 저장하기">' +
@@ -7378,7 +7419,7 @@
           compat: "두 사람의 끌림이 깊어지는 달과 부딪히기 쉬운 달",
           reunion: "다시 닿기 좋은 달과 연락하면 멀어지는 달"
         };
-        return map[catId] || "흐름이 정점에 닿는 결정적 시기";
+        return map[catId] || "흐름이 정점에 닿는 시기";
       }
 
 
@@ -7477,36 +7518,36 @@
         var topic = desireTopic(top, cat.id);
         var halfLine = top
           ? top.when + ", " + subject + " " + topic + "이 옵니다."
-          : "결정적 시기가 원국에 찍혀 있어요.";
+          : "가장 중요한 시기가 다가오고 있어요.";
         var nowText;
         if (reading.compat) {
           nowText = persons.map(function (person, i) {
             return person.meta.name + "님은 " + currents[i].label + " " + currents[i].pillar + "월에 " +
               josa(currents[i].signals.slice(0, 3).join("·"), "이", "가") + " 겹쳐요";
-          }).join(". ") + ". 두 흐름이 같은 구간에서 움직이니, " +
-            (top ? top.when + "의 " + topic + "을 그냥 넘기지 마세요." : "결정적 시기를 먼저 확인하세요.");
+          }).join(". ") + ". 두 사람 흐름이 같이 움직이는 시기예요. " +
+            (top ? top.when + "의 " + topic + "을 그냥 넘기지 마세요." : "가장 중요한 시기를 먼저 확인하세요.");
         } else {
           var cur = currents[0];
           nowText = cur.label + " " + cur.pillar + "월은 " + josa(cur.signals.slice(0, 3).join("·"), "이", "가") + " 겹쳐요. " +
             cur.year + "년 " + cur.yearPillar + "년 세운은 " + josa(cur.yearTenGod, "이라", "라") + " " +
-            TEN_GOD[cur.yearTenGod].kw + " 주제가 앞에 서요. " +
+            TEN_GOD[cur.yearTenGod].kw + " 주제가 강해요. " +
             (top
-              ? (monthsAhead <= 1 ? "결정적 달이 바로 앞이라 준비할 시간이 길지 않아요."
-                : monthsAhead <= 6 ? "결정적 달까지 " + monthsAhead + "개월쯤 남아, 지금 준비하면 닿을 수 있어요."
-                : "결정적 달까지 " + monthsAhead + "개월쯤 남아, 지금부터 방향을 잡아야 해요.")
-              : "그래서 지금 흐름을 먼저 확인해야 해요.");
+              ? (monthsAhead <= 1 ? "그 달이 코앞이라 준비할 시간이 많지 않아요."
+                : monthsAhead <= 6 ? "아직 " + monthsAhead + "개월쯤 남았어요. 지금 준비하면 돼요."
+                : monthsAhead + "개월쯤 남았어요. 지금부터 방향을 잡으세요.")
+              : "그래서 지금 확인하는 게 좋아요.");
         }
         return {
           top: top, caution: caution, topic: topic, halfLine: halfLine,
           nowTitle: strong ? "지금이 전환점인 이유" : "지금 먼저 봐야 하는 이유",
           nowText: nowText, monthsAhead: monthsAhead, currents: currents,
-          lockedItems: ["무슨 일이 왜 겹치는지", "그 달에 할 것", "피할 것"]
+          lockedItems: ["무슨 일이 있는지", "그 달에 할 일", "피할 일"]
         };
       }
       function desireCardHtml(desire) {
         if (!desire || !desire.top) return "";
-        return '<section class="desire-card" aria-label="반만 열린 결정적 시기">' +
-          '<p class="latin">Half Open · 결정적 시기</p>' +
+        return '<section class="desire-card" aria-label="가장 중요한 시기">' +
+          '<p class="latin">가장 중요한 시기</p>' +
           '<p class="desire-half"><strong>' + esc(desire.top.when) + "</strong>, " +
           esc(desire.halfLine.replace(desire.top.when + ", ", "")) + "</p>" +
           '<div class="desire-blur" aria-hidden="true"><span style="width:100%"></span><span style="width:88%"></span><span style="width:64%"></span></div>' +
@@ -7527,12 +7568,12 @@
           energyGraph: "내 힘이 가장 세지는 구간은 언제일까?",
           moneyStyle: "돈은 어떤 방식으로 들어와야 오래 남을까?",
           moneyLeak: "돈이 새는 가장 큰 구멍은 어디일까?",
-          incomeBalance: "월급과 내 이름으로 버는 돈, 균형은 어디일까?",
+          incomeBalance: "월급과 사업 수입, 균형은 어디일까?",
           invest: "어떤 투자에서 벌고, 어떤 투자에서 잃을까?",
           moneyPeople: "가까운 사람과 돈이 얽히면 왜 흔들릴까?",
           moneyTiming: "돈이 가장 크게 움직이는 달은 언제일까?",
           moneyAdvice: "오늘부터 바꿔야 할 돈 습관 하나는 뭘까?",
-          aptitude: "이름이 되는 일은 어떤 자리에서 열릴까?",
+          aptitude: "내 이름으로 일하려면 어떤 자리가 맞을까?",
           workStyle: "조직과 독립 중, 어디서 덜 지치고 더 벌까?",
           workRoute: "지금 커리어는 환승 전일까, 정점 전일까?",
           people: "누가 귀인이 되고, 누구와 거리 둬야 할까?",
@@ -7545,7 +7586,7 @@
           constitution: "내 몸은 어떤 리듬에서 회복될까?",
           stress: "스트레스는 몸의 어디로 먼저 드러날까?",
           weakPart: "가장 먼저 챙겨야 할 약한 부분은 어디일까?",
-          bodyUse: "내 몸을 오래 쓰는 사용법은 뭘까?",
+          bodyUse: "내 몸은 어떻게 써야 오래 갈까?",
           recovery: "무너진 리듬을 되돌리는 가장 빠른 루틴은 뭘까?",
           healthTiming: "몸이 흔들리는 달과 회복되는 달은 언제일까?",
           healthAdvice: "오늘 밤부터 바꿔야 할 생활 하나는 뭘까?",
@@ -7576,15 +7617,15 @@
           gaewunWork: "일이 흔들리는 해에 어떤 결정을 미뤄야 할까?",
           gaewunHealth: "몸이 흔들리는 해를 어떻게 지나가야 할까?",
           gaewunYear: "조심할 해와 개운법은 무엇일까?",
-          conductorDirect: "차장님이 마지막으로 직설한다면 핵심은 뭘까?",
+          conductorDirect: "차장님이 딱 하나만 말한다면 뭘까?",
           compatNature: "두 사람은 어디서 닮고 어디서 다를까?",
           compatPull: "서로에게 끌리는 진짜 이유는 뭘까?",
           compatClash: "가장 자주 부딪히는 지점은 어디일까?",
           compatMoney: "함께 쓰는 돈과 생활은 어떻게 나눠야 할까?",
-          compatLast: "환승 없이 오래 가려면 어떤 규칙이 필요할까?",
+          compatLast: "오래 가려면 어떤 규칙이 필요할까?",
           compatFlow: "두 사람의 대운이 만나는 시기는 언제일까?",
           compatEnergy: "두 사람 속도가 맞는 구간은 언제일까?",
-          compatDirect: "차장님이 두 사람에게 직설한다면 핵심은 뭘까?",
+          compatDirect: "차장님이 두 사람에게 딱 하나만 말한다면 뭘까?",
           compatGaewun: "두 사람이 조심할 해를 어떻게 같이 지나가야 할까?"
         };
         return map[section.key] || (section.title.replace(/\s*[—-].*$/, "") + ", 답은 무엇일까?");
@@ -7596,20 +7637,20 @@
         var hit = items.filter(function (_, i) { return checks[i] === "yes" || checks[i] === "similar"; }).length;
         var summary = answered === items.length
           ? (hit >= 2
-              ? items.length + "장면 중 " + hit + "개가 닿았어요. 과거가 맞으면, 결정적 달을 그냥 넘기기 어렵죠."
-              : "안 맞았다면 억지로 믿지 마세요. 그래도 앞으로의 시기는 근거와 함께 확인해 보세요.")
+              ? items.length + "장면 중 " + hit + "개가 맞았어요."
+              : "안 맞았다면 억지로 믿지 마세요.")
           : "";
-        return '<section class="past-check" data-past-group="' + esc(groupKey) + '" aria-label="과거 검표 확인">' +
-          '<div class="past-check-head"><p class="latin">Past Check · 과거 검표</p>' +
+        return '<section class="past-check" data-past-group="' + esc(groupKey) + '" aria-label="과거 확인">' +
+          '<div class="past-check-head"><p class="latin">Past Check · 과거 확인</p>' +
           '<h3 class="serif">' + esc(title) + "</h3><p>" + esc(intro) + "</p></div>" +
           '<ol class="past-list">' + items.map(function (item, i) {
             var answer = checks[i] || "";
             var response = answer === "yes"
-              ? "맞았죠. 그 장면이 맞았다면 앞으로의 달도 같은 신호 겹침으로 읽어요."
+              ? "맞았네요. 앞으로의 시기도 같은 방식으로 읽어요."
               : answer === "similar"
-                ? "비슷하게 느껴졌다면 사건보다 마음의 방향이 먼저 바뀐 해예요. 그 감각이 단서예요."
+                ? "비슷하게 느껴졌다면, 사건보다 마음이 먼저 움직인 해예요."
                 : answer === "no"
-                  ? "괜찮아요. 신호는 겹쳤지만 사건으로 드러나지 않았을 수 있어요. 나머지 장면과 같이 보세요."
+                  ? "괜찮아요. 나머지 장면도 같이 보세요."
                   : "";
             return '<li class="past-item" data-past-item="' + i + '">' +
               '<div class="past-when"><strong class="serif">' + item.year + "년</strong><span>" + item.age + "세가 되는 해 · " + esc(item.monthLabel || item.month || "그해") + "</span></div>" +
@@ -7617,7 +7658,7 @@
               '<p class="past-scene">장면으로 떠올리면 ' + esc(item.scene || "") + "에 가까웠을 거예요. 그때 마음은 " + esc(josa(item.emotion || "", "이었죠", "였죠")) + "?" +
               (item.secondEvent ? " 같은 해에 " + esc(item.secondEvent) + "도 같이 움직였을 거예요." : "") + "</p>" +
               '<div class="past-signals">' + (item.signals || []).map(function (sig) { return "<span>" + esc(sig) + "</span>"; }).join("") + "</div>" +
-              '<div class="past-actions" role="group" aria-label="' + item.year + '년 과거 검표 확인">' +
+              '<div class="past-actions" role="group" aria-label="' + item.year + '년 과거 확인">' +
               [["yes", "맞아요"], ["similar", "비슷해요"], ["no", "아니에요"]].map(function (opt) {
                 return '<button type="button" data-past-answer="' + opt[0] + '" data-past-group="' + esc(groupKey) +
                   '" data-past-index="' + i + '" aria-pressed="' + (answer === opt[0]) + '">' + opt[1] + "</button>";
@@ -7643,10 +7684,10 @@
               if (response) {
                 response.hidden = false;
                 response.textContent = answer === "yes"
-                  ? "맞았죠. 그 장면이 맞았다면 앞으로의 달도 같은 신호 겹침으로 읽어요."
+                  ? "맞았네요. 앞으로의 시기도 같은 방식으로 읽어요."
                   : answer === "similar"
-                    ? "비슷하게 느껴졌다면 사건보다 마음의 방향이 먼저 바뀐 해예요. 그 감각이 단서예요."
-                    : "괜찮아요. 신호는 겹쳤지만 사건으로 드러나지 않았을 수 있어요. 나머지 장면과 같이 보세요.";
+                    ? "비슷하게 느껴졌다면, 사건보다 마음이 먼저 움직인 해예요."
+                    : "괜찮아요. 나머지 장면도 같이 보세요.";
               }
             }
             var group = app.querySelector('[data-past-group="' + groupKey + '"]');
@@ -7659,8 +7700,8 @@
               if (answered >= total) {
                 summary.hidden = false;
                 summary.textContent = hit >= 2
-                  ? items.length + "장면 중 " + hit + "개가 닿았어요. 과거가 맞으면, 결정적 달을 그냥 넘기기 어렵죠."
-                  : "안 맞았다면 억지로 믿지 마세요. 그래도 앞으로의 시기는 근거와 함께 확인해 보세요.";
+                  ? items.length + "장면 중 " + hit + "개가 맞았어요."
+                  : "안 맞았다면 억지로 믿지 마세요.";
               }
             }
           });
@@ -7685,12 +7726,12 @@
 
       function stepNavHtml(step, total, canNext) {
         if (step <= 0 && !canNext) return "";
-        var nextLabel = "다음 정차역으로", nextIcon = "arrowRight";
+        var nextLabel = "다음으로", nextIcon = "arrowRight";
         if (!state.unlocked && step === FREE_PAGES - 1) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
         else if (isLockedStep(step)) { nextLabel = "다음 미리보기"; nextIcon = "lock"; }
         return '<nav class="step-nav" aria-label="정차역 이동">' +
           (step > 0
-            ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="이전 정차역으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "이전 역으로</button>"
+            ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="이전으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "이전으로</button>"
             : "") +
           (canNext
             ? '<button type="button" class="next-btn" id="next-btn" aria-label="' + nextLabel + '">' + nextLabel + icon(nextIcon, "icon-sm") + "</button>"
@@ -7701,7 +7742,7 @@
         if (state.paywall && !state.unlocked) return "전체 풀이 열기";
         if (step < FREE_PAGES) return labels[step];
         if (step === labels.length - 1 && state.paidTimeline && !state.unlocked) return labels[step] + " · 시기표 전체 열림";
-        if (isLockedStep(step)) return labels[step] + " · 잠금 미리보기";
+        if (isLockedStep(step)) return labels[step] + " · 미리보기";
         return labels[step];
       }
 
@@ -7715,7 +7756,7 @@
             '<span class="score">' + x.daeun.pillar.ko + " · " + x.score + "점" + (x.current ? " · 지금" : "") + "</span></div>";
         }).join("");
         return '<section class="card"><h3 class="serif">인생 에너지 그래프</h3>' +
-          '<p class="element-note">대운마다 용신 ' + person.chart.supportElement + " 기운이 얼마나 들어오는지 점수로 나타내요. 높은 구간에는 벌이고, 낮은 구간에는 지키세요.</p>" +
+          '<p class="element-note">대운마다 용신 ' + person.chart.supportElement + " 높은 구간에는 벌리고, 낮은 구간에는 지키세요.</p>" +
           '<div class="energy-graph">' + rows + "</div></section>";
       }
       function tenGodCardsHtml(person) {
@@ -7724,7 +7765,7 @@
         return '<section class="card"><h3 class="serif">나를 움직이는 십신</h3>' +
           '<div class="tengod-cards">' + top.map(function (tg) {
             return '<article class="tengod-card"><div class="name serif">' + tg + " " + ctx.tgScore[tg] + "점</div>" +
-              '<div class="kw">' + TEN_GOD[tg].kw + '</div><div class="drive">' + TEN_GOD[tg].drive + "이 삶의 동력이에요.</div></article>";
+              '<div class="kw">' + TEN_GOD[tg].kw + '</div><div class="drive">' + TEN_GOD[tg].drive + "이 나를 움직여요.</div></article>";
           }).join("") + "</div></section>";
       }
 
@@ -7756,12 +7797,12 @@
         var log = data.qa.map(function (item) {
           return '<div class="ask-q">' + esc(item.q) + '</div><div class="ask-a">' + esc(item.a) + "</div>";
         }).join("");
-        return '<section class="ask-box" id="ask-box"><h3 class="serif">차장님께 추가 질문</h3>' +
+        return '<section class="ask-box" id="ask-box"><h3 class="serif">궁금한 거 더 물어보기</h3>' +
           '<p class="remain">남은 질문 ' + remain + "회</p>" +
           (log ? '<div class="ask-log">' + log + "</div>" : "") +
           (state.askNote ? '<p class="ask-note" role="status">' + esc(state.askNote) + "</p>" : "") +
           '<form class="ask-form" id="ask-form">' +
-          '<input class="ask-input" id="ask-input" type="text" maxlength="300" placeholder="궁금한 걸 한 가지 물어보세요" aria-label="추가 질문 입력" value="' + esc(state.askDraft || "") + '" ' +
+          '<input class="ask-input" id="ask-input" type="text" maxlength="300" placeholder="궁금한 걸 하나만 물어보세요" aria-label="추가 질문 입력" value="' + esc(state.askDraft || "") + '" ' +
           (remain && !state.askBusy ? "" : "disabled ") + "/>" +
           '<button type="submit" class="ask-submit" id="ask-submit" ' + (remain && !state.askBusy ? "" : "disabled ") +
           'aria-label="추가 질문 보내기">' + (state.askBusy ? "답하는 중" : "묻기") + "</button></form>" +
@@ -7773,7 +7814,7 @@
         if (!input || state.askBusy) return;
         var question = input.value.trim();
         if (!question) {
-          state.askNote = "질문을 입력해 주세요. 한 가지만 물어보면 차장님이 답해드려요.";
+          state.askNote = "질문을 넣어주세요. 하나만 물어보면 답해드려요.";
           renderResult();
           var nextInput = document.getElementById("ask-input");
           if (nextInput) nextInput.focus();
@@ -7821,7 +7862,7 @@
             state.askNote = "";
           } else {
             state.askDraft = question;
-            state.askNote = "지금은 답을 못 드려요. 잠시 뒤 다시 물어봐 주세요.";
+            state.askNote = "지금은 답하기 어려워요. 잠시 뒤 다시 물어봐주세요.";
           }
           renderResult();
           var box = document.getElementById("ask-box");
@@ -7830,7 +7871,7 @@
           clearTimeout(timer);
           state.askBusy = false;
           state.askDraft = question;
-          state.askNote = "지금은 답을 못 드려요. 잠시 뒤 다시 물어봐 주세요.";
+          state.askNote = "지금은 답하기 어려워요. 잠시 뒤 다시 물어봐주세요.";
           renderResult();
           var box = document.getElementById("ask-box");
           if (box) box.scrollIntoView({ block: "center" });
@@ -7846,7 +7887,7 @@
           '<span class="chapter-num serif">' + (i + 1) + "</span>" +
           '<div style="min-width:0"><h4 class="serif">' + esc(section.title) + "</h4>" +
           '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p>" +
-          (section.evidence ? '<p class="station" style="margin-top:.125rem">검표 근거 · ' + esc(section.evidence) + "</p>" : "") +
+          (section.evidence ? '<p class="station" style="margin-top:.125rem">근거 · ' + esc(section.evidence) + "</p>" : "") +
           "</div></div>" +
           '<div class="chapter-body"><p>' + esc(section.body) + "</p>" + (visualHtml || "") + "</div></article></div>";
       }
@@ -7886,15 +7927,15 @@
               : "") +
             "</span></li>";
         }).join("");
-        return '<section class="result-section"><h3 class="serif">' + icon("ticket") + "마지막 정차역 — 결정적 시기</h3>" +
+        return '<section class="result-section"><h3 class="serif">' + icon("ticket") + "가장 중요한 시기</h3>" +
           stationFigureHtml("종착역", "The Decisive Moment", "마지막 정차역") +
-          '<p class="sub">자, 여기서 핵심 시기를 공개해요. 대운·세운·월운 십신과 합·충·삼합·공망 신호가 겹치는 달만 골랐어요. 월운은 절기 기준이라 실제 기간까지 적어뒀으니 달력에 표시해두세요.</p>' +
+          '<p class="sub">신호가 겹치는 달만 골랐어요. 기간까지 적어뒀으니 달력에 표시해두세요.</p>' +
           (top
             ? '<div class="climax-callout"><p class="latin">The Decisive Moment</p>' +
               '<p class="when serif">' + esc(top.when) + " · " + domainLabel[top.domain] + "의 정점</p>" +
               '<p class="why">' + esc(FORECAST_CLIMAX[top.kind] || "흐름이 정점에 닿는 달이에요.") +
-              (top.period ? " 실제 구간은 " + esc(top.period) + "예요." : "") +
-              " 달력에 표시해두고, 아래 시기표의 '그 달에 할 것'은 두 달 전부터 준비하고 '피할 것'은 그 달 내내 지키세요. 기회는 준비된 사람한테만 정차해요.</p></div>"
+              (top.period ? " 기간은 " + esc(top.period) + "예요." : "") +
+              " 달력에 표시해두세요. 할 일은 두 달 전부터 준비하면 돼요.</p></div>"
             : "") +
           '<ol class="daeun-list">' + items + "</ol></section>";
       }
@@ -7936,35 +7977,35 @@
       function unlockTeaserHtml(cat, lead, showMonthBtn, desire) {
         var credit = paidCredit();
         return '<section class="unlock unlock-teaser">' + icon("lock") +
-          '<h3 class="serif">' + (desire && desire.top ? esc(desire.halfLine) : "여기부터는 답이 잠겨 있어요") + "</h3>" +
+          '<h3 class="serif">' + (desire && desire.top ? esc(desire.halfLine) : "다음 답은 잠겨 있어요") + "</h3>" +
           desireLineHtml(desire) +
           '<p class="lead">' + lead +
           (state.paidTaste
-            ? " 맛보기로 낸 1,000원은 전체 업그레이드 때 차감돼요."
+            ? " 맛보기로 낸 돈은 차감돼요."
             : state.paidTimeline
-              ? " 시기표 전체로 핵심 한 줄까지 열려 있어요."
-              : " 결정적 시기의 핵심 한 줄만 먼저 보고 싶으면 1,000원 맛보기도 있어요.") +
-          (credit ? "" : " 먼저 낸 돈은 위 단계로 업그레이드할 때 그대로 차감돼요.") + "</p>" +
+              ? " 핵심 한 줄까지 열려 있어요."
+              : " 핵심 한 줄만 먼저 보려면 맛보기 1,000원도 있어요.") +
+          (credit ? "" : " 먼저 낸 돈은 차감돼요.") + "</p>" +
           '<div class="price-row"><span >맛보기 1,000원</span><span aria-hidden="true">·</span><span >시기표 월별 2,000원</span><span aria-hidden="true">·</span><span >' +
           (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
           '</span><span aria-hidden="true">·</span><span >' +
-          (credit ? "전체 업그레이드" : "전체 풀이") + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
-          '<p class="plan-note">열면 받는 것 · 남은 챕터 전문 · 시기표 모든 달의 할 것/피할 것 · 추가 질문 3회 · 대운 노선도와 럭키 티켓</p>' +
+          "전체 풀이" + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
+          '<p class="plan-note">남은 챕터 · 시기표 모든 달 · 추가 질문 3회 · 대운 노선도와 럭키 티켓</p>' +
           creditBreakdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" data-open-paywall aria-label="전체 풀이 열기 화면으로 가기">' +
           upgradeButtonLabel(credit) + "</button>" +
           (state.paidTimeline
-            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림 · 차감 적용 중</button>'
-            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (차감 적용)" : "") + "</button>") +
+            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림</button>'
+            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (showMonthBtn === false || state.paidTimeline || !timelinePrice() ? "" :
-            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">시기표 월별로 열기 · 월 2,000원</button>') +
+            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
           (state.paidTaste
-            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="맛보기 핵심 한 줄 보러 가기">맛보기 열림 · 1,000원 차감 적용 중</button>'
+            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="맛보기 핵심 한 줄 보러 가기">맛보기 열림</button>'
             : state.paidTimeline
               ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="핵심 한 줄 보러 가기">핵심 한 줄 열림 · 시기표 전체에 포함</button>'
               : !timelinePrice()
                 ? '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">핵심 한 줄은 시기표 전체에 포함돼요</button>'
-                : '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 핵심 한 줄만 먼저 보기</button>') +
+                : '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 한 줄만 보기</button>') +
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat, desire) {
@@ -7980,15 +8021,15 @@
           '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span>" +
           "</div>" +
           '<div class="locked-preview"><p class="chapter-question serif">' + esc(chapterQuestion(section)) + "</p>" +
-          '<p class="chapter-clue"><strong>단서는 열려 있어요.</strong> ' +
+          '<p class="chapter-clue"><strong>단서:</strong> ' +
           esc(String(section.evidence || "").split(" · ").slice(0, 3).join(" · ")) +
-          ". 답과 시기는 전문에 있어요.</p>" +
+          ". 답은 전체 풀이에서 볼 수 있어요.</p>" +
           blurLinesHtml() + '<div class="locked-fade" aria-hidden="true"></div>' +
-          '<p class="locked-note">' + icon("lock", "icon-sm") + "질문과 근거만 미리보기예요. " + fullPriceIf() +
-          (paidCredit() && upgradePrice() ? " (이미 낸 돈 차감 적용)" : "") + " 답 전문까지 열려요.</p>" +
+          '<p class="locked-note">' + icon("lock", "icon-sm") + fullPriceIf() +
+          (paidCredit() && upgradePrice() ? " (이미 낸 돈 차감)" : "") + " 남은 챕터 답이 전부 열려요.</p>" +
           "</div></article></div>" +
-          unlockTeaserHtml(cat, "'" + chapterQuestion(section) + "' 이 답부터 남은 " + remaining + "개 챕터, 시기표 모든 달의 할 것/피할 것까지 " + fullPriceIn() + " 한 번에 담겨 있어요." +
-          (state.paidTimeline ? " 시기표 전체는 이미 열려 있어요." : " 시기만 먼저 보고 싶으면 월 2,000원으로 한 달씩, 시기표 전체 " + timelinePricePhrase() + " 모든 달을 열 수도 있어요."),
+          unlockTeaserHtml(cat, "'" + chapterQuestion(section) + "'부터 남은 " + remaining + "개 챕터와 시기표까지 " + fullPriceIn() + " 한 번에 열려요." +
+          (state.paidTimeline ? " 시기표 전체는 이미 열려 있어요." : " 시기만 보려면 월 2,000원으로 한 달씩 열 수도 있어요."),
             true, desire);
       }
       function lockedTimelineHtml(cat, isCompat, forecast, desire) {
@@ -8018,67 +8059,67 @@
               '<span class="lock-badge">' + icon("lockOpen", "icon-sm") + "열림</span></div>" +
               '<div class="month-body">' + body + "</div>" +
               '<p class="month-credit-note">' + (state.unlockedMonths[g.when]
-                ? "낸 2,000원 차감 적용 중"
-                : "시기표 전체로 열림") + (upgradePrice() ? " · 전체 업그레이드는 " + upgradePriceLabel() + "이에요." : " · 전체 풀이는 추가 결제 없이 열 수 있어요.") + "</p></li>";
+                ? "낸 2,000원은 차감돼요"
+                : "시기표 전체로 열림") + (upgradePrice() ? " · 전체 풀이는 " + upgradePriceLabel() + "이에요." : " · 전체 풀이는 추가 결제 없이 열 수 있어요.") + "</p></li>";
           }
           var timelineFree = !state.paidTimeline && !timelinePrice();
           return '<li class="month-lock">' + head +
             '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span></div>" +
-            '<p class="chapter-clue">이 달에 무슨 일이 왜 겹치고, 뭘 해야 하며, 뭘 피해야 할까?</p>' +
+            '<p class="chapter-clue">이 달엔 무슨 일이 있을까?</p>' +
             '<div class="month-blur" aria-hidden="true"><span style="width:100%"></span>' +
             '<span style="width:92%"></span><span style="width:68%"></span></div>' +
             (timelineFree
               ? '<button type="button" class="month-open-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">추가 결제 없이 시기표 전체 열기</button>' +
-                '<p class="month-credit-note">이미 낸 돈이 9,900원을 넘어서, 이 달만이 아니라 모든 달이 추가 결제 없이 열려요.</p></li>'
+                '<p class="month-credit-note">이미 낸 돈이 많아서 모든 달이 추가 결제 없이 열려요.</p></li>'
               : '<button type="button" class="month-open-btn" data-month-pay="' + esc(g.when) +
                 '" aria-label="2,000원 결제하고 ' + esc(g.when) + ' 시기표 열기">2,000원 결제하고 이 달 열기</button>' +
-                '<p class="month-credit-note">낸 2,000원은 시기표 전체나 전체 풀이로 업그레이드할 때 그대로 차감돼요.</p></li>');
+                '<p class="month-credit-note">낸 2,000원은 나중에 차감돼요.</p></li>');
         }).join("");
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml("종착역", "The Decisive Moment", "마지막 정차역") +
           '<div class="chapter-head">' +
           '<span class="chapter-num serif">' + icon("ticket", "icon-sm") + "</span>" +
-          '<div style="min-width:0"><h4 class="serif">마지막 정차역 — 결정적 시기</h4>' +
+          '<div style="min-width:0"><h4 class="serif">가장 중요한 시기</h4>' +
           '<p class="station">종착역 · <span class="latin">The Decisive Moment</span></p></div>' +
           '<span class="lock-badge">' + (state.paidTimeline
             ? icon("lockOpen", "icon-sm") + "전체 열림"
             : icon("lock", "icon-sm") + "월별 잠금") + "</span>" +
           "</div>" +
           '<div class="locked-preview"><p class="chapter-question serif">' +
-          esc(desire && desire.top ? desire.halfLine : climaxText(cat.id) + "이 원국에 찍혀 있어요.") + "</p>" +
+          esc(desire && desire.top ? desire.halfLine : climaxText(cat.id) + "가 다가오고 있어요.") + "</p>" +
           desireLineHtml(desire) +
           '<p class="first-sentence" style="margin-top:1rem">' +
           (state.paidTimeline
-            ? "시기표 전체가 열렸어요. 모든 달을 한 번에 읽을 수 있고, " + fullPriceIf() +
-              (upgradePrice() ? " (이미 낸 돈 차감 적용)" : "") + " 남은 챕터 전문까지 열려요."
-            : "시기표는 달마다 잠가뒀어요. 궁금한 달만 2,000원으로, 모든 달은 시기표 전체 " + timelinePricePhrase() +
-              " 열고, " + fullPriceIf() +
-              (paidCredit() && upgradePrice() ? " (이미 낸 돈 차감 적용)" : "") +
-              " 남은 챕터 전문까지 한 번에 열려요.") + "</p>" +
+            ? "시기표 전체가 열렸어요. " + fullPriceIf() +
+              (upgradePrice() ? " (이미 낸 돈 차감)" : "") + " 남은 챕터까지 열려요."
+            : "궁금한 달만 2,000원으로, 모든 달은 시기표 전체 " + timelinePricePhrase() +
+              " 열 수 있어요. " + fullPriceIf() +
+              (paidCredit() && upgradePrice() ? " (이미 낸 돈 차감)" : "") +
+              " 남은 챕터까지 한 번에 열려요.") + "</p>" +
           ((state.paidTaste || state.paidTimeline) && top
-            ? '<p class="taste-line">맛보기 핵심 한 줄 · <strong>' + esc(top.when) + " · " + DOMAIN_LABEL[top.domain] + "의 정점</strong> — " +
+            ? '<p class="taste-line">핵심 한 줄 · <strong>' + esc(top.when) + " · " + DOMAIN_LABEL[top.domain] + "의 정점</strong> — " +
               esc(FORECAST_CLIMAX[top.kind] || "흐름이 정점에 닿는 달이에요.") +
-              (top.signals && top.signals.length ? " 근거는 " + esc(josa(top.signals.slice(0, 3).join(" · "), "이", "가")) + " 겹쳤기 때문이에요." : "") + "</p>"
+              (top.signals && top.signals.length ? " 근거는 " + esc(top.signals.slice(0, 3).join(" · ")) + "예요." : "") + "</p>"
             : "") +
           '<p class="locked-note">' + icon("lock", "icon-sm") +
           (state.paidTimeline
-            ? "시기표 전체가 열렸어요. 낸 돈은 전체 풀이로 업그레이드할 때 그대로 차감돼요."
+            ? "시기표 전체가 열렸어요. 낸 돈은 전체 풀이를 열 때 차감돼요."
             : state.paidTaste
-              ? "맛보기 핵심 한 줄은 열렸어요. 낸 1,000원은 차감되고, 시기표는 월 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요."
-              : "핵심 한 줄은 1,000원 맛보기로, 시기표는 월 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.") +
+              ? "핵심 한 줄은 열렸어요. 시기표는 월 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요."
+              : "핵심 한 줄은 맛보기 1,000원, 시기표는 월 2,000원·전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 차감돼요.") +
           "</p>" +
           "</div></article></div>" +
           (groups.length && !state.paidTimeline
             ? '<section class="timeline-all"><div><h4 class="serif">시기표 전체 열기</h4><p>' +
-              groups.length + "개 달 전부, 핵심 한 줄까지 한 번에 열어요." +
+              groups.length + "개 달 전부를 한 번에 열어요." +
               (baseCredit()
                 ? timelinePrice()
                   ? " 이미 낸 " + won(baseCredit()) + "이 차감돼서 " + timelinePriceLabel() + "만 내면 돼요."
-                  : " 이미 낸 " + won(baseCredit()) + "이 9,900원을 넘어서 추가 결제 없이 열 수 있어요."
+                  : " 이미 낸 돈이 많아서 추가 결제 없이 열 수 있어요."
                 : groups.length * PRICE_MONTH > PRICE_TIMELINE
-                  ? " 달마다 하나씩 여는 것보다 싸요."
+                  ? " 한 달씩 여는 것보다 싸요."
                   : "") +
-              " 낸 돈은 전체 풀이로 업그레이드할 때 그대로 차감돼요.</p></div>" +
+              " 낸 돈은 전체 풀이를 열 때 차감돼요.</p></div>" +
               '<button type="button" class="timeline-all-btn" data-timeline-pay aria-label="' + timelineButtonLabel() +
               '">' + timelineButtonLabel() + "</button></section>"
             : "") +
@@ -8087,8 +8128,8 @@
             : "") +
           '<p class="payment-notice wide" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           unlockTeaserHtml(cat, isCompat
-            ? "남은 챕터의 답과 두 사람 시기표 모든 달의 할 것/피할 것까지 " + fullPriceIn() + " 한 번에 담겨 있어요."
-            : "남은 챕터의 답과 시기표 모든 달의 할 것/피할 것, 대운 노선도와 럭키 티켓까지 " + fullPriceIn() + " 한 번에 담겨 있어요.",
+            ? "남은 챕터와 두 사람 시기표까지 " + fullPriceIn() + " 한 번에 열려요."
+            : "남은 챕터와 시기표, 대운 노선도와 럭키 티켓까지 " + fullPriceIn() + " 한 번에 열려요.",
             false, desire);
       }
       function freeEndNoticeHtml(cat, sections, desire) {
@@ -8099,103 +8140,102 @@
         return '<section class="free-end"><p class="latin">Next Station</p>' +
           '<h3 class="serif">' + esc(nextSection ? chapterQuestion(nextSection) : "다음 답이 잠겨 있어요") + "</h3>" +
           desireLineHtml(desire, true) +
-          '<p class="body">무료 구간에서는 과거와 패턴까지 확인했어요. 핵심 답과 결정적 달의 내용은 여기서부터 잠겨 있어요. ' + fullPriceIf() +
-          (credit && upgradePrice() ? " (이미 낸 돈 차감 적용)" : "") +
-          " 남은 " + remaining + "개 챕터의 답, 시기표 모든 달의 할 것/피할 것, 추가 질문 3회까지 전체 " + totalPages +
-          "챕터가 한 번에 열려요. 시기만 따로 열 수도 있어요. 월 2,000원으로 한 달씩, 시기표 전체로 모든 달, 핵심 한 줄은 1,000원 맛보기예요. 먼저 낸 돈은 위 단계에서 차감돼요.</p>" +
+          '<p class="body">여기까지가 무료예요. ' + fullPriceIf() +
+          (credit && upgradePrice() ? " (이미 낸 돈 차감)" : "") +
+          " 남은 " + remaining + "개 챕터와 시기표, 추가 질문 3회까지 한 번에 열려요. 시기만 따로 열 수도 있어요.</p>" +
           '<p class="body" style="font-weight:700;color:#e8c96a">맛보기 1,000원 · 시기표 월별 2,000원 · ' +
           (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
           " · 전체 풀이 " +
-          (credit ? upgradePriceLabel() + " (차감 적용)" : won(PRICE_FULL)) + "</p>" +
+          (credit ? upgradePriceLabel() + " (이미 낸 돈 차감)" : won(PRICE_FULL)) + "</p>" +
           creditBreakdownHtml() +
           '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">' +
           upgradeButtonLabel(credit) + "</button>" +
           (state.paidTimeline
-            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림 · 차감 적용 중</button>'
-            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (차감 적용)" : "") + "</button>") +
+            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림</button>'
+            : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (state.paidTimeline || !timelinePrice() ? "" :
-            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">시기표 월별로 보기 · 월 2,000원</button>') +
+            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
           "</section>";
       }
       function paywallHtml(cat, sections, isCompat, forecast, desire) {
         var locked = "<li>" + icon("check", "icon-sm") + '<div style="min-width:0"><div class="t">1번째 정차역 · ' +
           esc(sections[0].city) + " — " + esc(sections[0].title) + '</div>' +
-          '<div class="d">이미 읽은 챕터예요. 과거 검표와 원국 검표도 함께 열려 있어요.</div></div></li>' +
+          '<div class="d">이미 읽은 챕터예요.</div></div></li>' +
           sections.slice(1).map(function (sec, i) {
           return "<li>" + icon("lock", "icon-sm") + '<div style="min-width:0"><div class="t">' +
             (i + 2) + "번째 정차역 · " + esc(sec.city) + " — " + esc(sec.title) + '</div>' +
-            '<div class="d">' + esc(chapterQuestion(sec)) + " 답과 근거, 관련 시기는 전문에 있어요.</div></div></li>";
+            '<div class="d">' + esc(chapterQuestion(sec)) + " 답은 전체 풀이에서 볼 수 있어요.</div></div></li>";
         }).join("");
         var extras = isCompat
-          ? "두 사람의 조심할 해·개운법 챕터, 결정적 시기 시기표와 풀이 전체 복사까지 포함돼요."
-          : "액운 해·개운법 챕터, 결정적 시기 시기표, 대운 노선도, 럭키 티켓, 풀이 전체 복사까지 포함돼요.";
+          ? "조심할 해 챕터와 시기표, 풀이 전체 복사까지 포함돼요."
+          : "조심할 해 챕터, 시기표, 대운 노선도, 럭키 티켓까지 포함돼요.";
         var climax = climaxText(cat.id).replace(/\.$/, "");
         var monthCount = monthGroups(forecast).length;
         var openedMonths = paidMonthCount();
         var credit = paidCredit();
         var totalPages = sections.length + 3;
         var deliverables = [
-          ["ticket", "결정적 시기표", (monthCount ? monthCount + "개 달" : "모든 달") + " · 달마다 할 것/피할 것"],
-          ["compass", "남은 챕터의 답", (sections.length - 1) + "개 질문을 전문으로"],
-          ["message", "차장님 추가 질문 3회", "읽고 남은 고민을 직접 묻기"],
-          ["download", isCompat ? "두 사람 시기표·전체 복사" : "대운 노선도·럭키 티켓", "포토카드는 이미 발급됐어요"]
+          ["ticket", "시기표", (monthCount ? monthCount + "개 달" : "모든 달") + " · 달마다 할 일과 피할 일"],
+          ["compass", "남은 챕터 답", (sections.length - 1) + "개 질문 전부"],
+          ["message", "추가 질문 3회", "읽고 궁금한 거 묻기"],
+          ["download", isCompat ? "두 사람 시기표·전체 복사" : "대운 노선도·럭키 티켓", "포토카드 포함"]
         ].map(function (d) {
           return '<div class="deliverable">' + icon(d[0]) + "<strong>" + esc(d[1]) + "</strong><span>" + esc(d[2]) + "</span></div>";
         }).join("");
         return '<section class="unlock" style="margin-top:1rem">' + icon("lockOpen") +
           '<h3 class="serif">' + esc(desire && desire.top ? desire.top.when + ", 무슨 일이 겹칠까?" : "어디까지 열어볼까요?") + "</h3>" +
-          '<p class="lead">달과 주제는 열었어요. 무슨 일이 왜 겹치는지, 그 달에 뭘 해야 하는지는 여기서부터예요. 먼저 낸 돈은 위 단계에서 그대로 차감돼요.</p>' +
+          '<p class="lead">무슨 일이 있는지는 여기서부터 알려줘요. 먼저 낸 돈은 차감돼요.</p>' +
           desireCardHtml(desire) +
           '<div class="deliverables" aria-label="열면 받는 것">' + deliverables + "</div>" +
           '<div class="plan-options">' +
-          '<article class="plan-option full"><span class="plan-badge">추천 · 전부 열기</span>' +
+          '<article class="plan-option full"><span class="plan-badge">추천</span>' +
           '<h4 class="serif">' + esc(cat.label) + ' 전체 풀이</h4>' +
-          '<p class="plan-desc">남은 질문의 답과 결정적 시기표 모든 달을 한 번에 열어요. ' + extras + "</p>" +
+          '<p class="plan-desc">남은 챕터와 시기표 모든 달을 한 번에 열어요. ' + extras + "</p>" +
           '<ul class="plan-points">' +
-          "<li>" + icon("check", "icon-sm") + "<span>전체 " + totalPages + "챕터 전문 · 남은 질문의 답 전부</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>차장님께 추가 질문 3회 포함</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>결정적 시기 시기표 모든 달 (월별 결제 없이)</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>전체 " + totalPages + "챕터 전부</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>추가 질문 3회 포함</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>시기표 모든 달</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>" + (credit
-            ? "이미 낸 " + won(credit) + " 차감 적용 (" + creditPartsText() + ")"
+            ? "이미 낸 " + won(credit) + " 차감 (" + creditPartsText() + ")"
             : "먼저 낸 돈은 여기서 차감돼요") + "</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>" + (isCompat ? "두 사람의 시기표와 풀이 전체 복사" : "대운 노선도 · 럭키 티켓 · 풀이 전체 복사") + "</span></li></ul>" +
           creditBreakdownHtml() +
-          '<div class="plan-price"><span class="amount">' + upgradePriceLabel() + '</span><span class="per">' + (!upgradePrice() ? "추가 결제 없음" : credit ? "업그레이드 결제액" : "전체 풀이") + "</span></div>" +
+          '<div class="plan-price"><span class="amount">' + upgradePriceLabel() + '</span><span class="per">' + (!upgradePrice() ? "추가 결제 없음" : credit ? "낼 금액" : "전체 풀이") + "</span></div>" +
           '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="' + (!upgradePrice() ? "추가 결제 없이 전체 풀이 열기" : upgradePriceLabel() + " 결제하고 전체 풀이 열기") + '">' +
-          (!upgradePrice() ? "추가 결제 없이 전체 열기" : upgradePriceLabel() + (credit ? " 결제하고 전체로 업그레이드" : " 결제하고 전체 열기")) + "</button></article>" +
-          '<article class="plan-option timeline"><span class="plan-badge">' + (state.paidTimeline ? "결제 완료" : "시기표만 전부") + "</span>" +
-          '<h4 class="serif">시기표 전체 — 모든 달 열기</h4>' +
-          '<p class="plan-desc">' + esc(desire && desire.top ? desire.top.when + "에 무슨 일이 겹치는지부터, " : "") + "시기표 " + (monthCount ? monthCount + "개 달" : "모든 달") + "과 핵심 한 줄을 한 번에 열어요." +
+          (!upgradePrice() ? "추가 결제 없이 전체 열기" : upgradePriceLabel() + (credit ? " 결제하고 전부 열기" : " 결제하고 전체 열기")) + "</button></article>" +
+          '<article class="plan-option timeline"><span class="plan-badge">' + (state.paidTimeline ? "결제 완료" : "시기표만") + "</span>" +
+          '<h4 class="serif">시기표 전체</h4>' +
+          '<p class="plan-desc">' + esc(desire && desire.top ? desire.top.when + "부터 " : "") + "시기표 " + (monthCount ? monthCount + "개 달" : "모든 달") + "을 한 번에 열어요." +
           (state.paidTimeline
-            ? " 이미 열려 있고, 낸 돈은 전체 업그레이드 차감 적용 중이에요."
+            ? " 이미 열려 있어요."
             : baseCredit()
               ? timelinePrice()
                 ? " 이미 낸 " + won(baseCredit()) + "이 차감돼서 " + timelinePriceLabel() + "만 내면 돼요."
-                : " 이미 낸 " + won(baseCredit()) + "이 9,900원을 넘어서 추가 결제 없이 열 수 있어요."
+                : " 이미 낸 돈이 많아서 추가 결제 없이 열 수 있어요."
               : "") + "</p>" +
           '<ul class="plan-points">' +
-          "<li>" + icon("check", "icon-sm") + "<span>모든 달의 근거와 '그 달에 할 것' 공개</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>결정적 시기 핵심 한 줄 포함</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
-          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
+          "<li>" + icon("check", "icon-sm") + "<span>달마다 이유와 할 일까지</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>핵심 한 줄 포함</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 전체 풀이를 열 때 차감돼요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
           '<div class="plan-price"><span class="amount">' +
           (state.paidTimeline ? won(Math.max(PRICE_TIMELINE, baseCredit())) : timelinePriceLabel()) +
           '</span><span class="per">' +
-          (state.paidTimeline ? "차감 적용 중" : baseCredit() ? "차감 적용 결제액" : "모든 달") + "</span></div>" +
+          (state.paidTimeline ? "결제 완료" : baseCredit() ? "낼 금액" : "모든 달") + "</span></div>" +
           (state.paidTimeline
-            ? '<button type="button" class="taste-btn" id="timeline-btn" disabled aria-label="시기표 전체 결제 완료, 차감 적용 중">시기표 전체 열림 · 차감 적용 중</button></article>'
+            ? '<button type="button" class="taste-btn" id="timeline-btn" disabled aria-label="시기표 전체 열림">시기표 전체 열림</button></article>'
             : '<button type="button" class="taste-btn" id="timeline-btn" aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + "</button></article>") +
           '<article class="plan-option month"><span class="plan-badge">' + (state.paidTimeline ? "전부에 포함" : "궁금한 달만") + "</span>" +
-          '<h4 class="serif">월별 시기표 — 한 달씩 열기</h4>' +
-          '<p class="plan-desc">궁금한 달의 할 것/피할 것만 골라 열어요.' +
-          (monthCount ? " 지금 시기표에는 " + monthCount + "개 달이 있어요." : "") +
-          (openedMonths ? " 이미 " + openedMonths + "개 달을 열었고, 낸 " + won(openedMonths * PRICE_MONTH) + "은 차감 적용 중이에요." : "") +
-          (state.paidTimeline ? " 시기표 전체를 열어서 모든 달이 이미 열려 있어요." : "") + "</p>" +
+          '<h4 class="serif">월별 시기표</h4>' +
+          '<p class="plan-desc">궁금한 달만 골라 열어요.' +
+          (monthCount ? " 시기표에는 " + monthCount + "개 달이 있어요." : "") +
+          (openedMonths ? " 이미 " + openedMonths + "개 달을 열었고, 낸 " + won(openedMonths * PRICE_MONTH) + "은 차감돼요." : "") +
+          (state.paidTimeline ? " 모든 달이 이미 열려 있어요." : "") + "</p>" +
           '<ul class="plan-points">' +
           "<li>" + icon("check", "icon-sm") + "<span>달마다 2,000원, 원하는 달만</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>그 달의 근거와 '그 달에 할 것' 공개</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 시기표 전체·전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
-          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
+          "<li>" + icon("check", "icon-sm") + "<span>그 달 이유와 할 일까지</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 나중에 차감돼요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
           '<div class="plan-price"><span class="amount">2,000원</span><span class="per">한 달</span></div>' +
           (state.paidTimeline
             ? '<button type="button" class="taste-btn" data-goto-timeline aria-label="열린 시기표 보러 가기">열린 시기표 보러 가기</button></article>'
@@ -8203,26 +8243,26 @@
               ? '<button type="button" class="taste-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">추가 결제 없이 시기표 전체 열기</button></article>'
               : '<button type="button" class="taste-btn" data-goto-timeline aria-label="월별 시기표 잠금 화면으로 가기">월별 시기표 보러 가기</button></article>') +
           '<article class="plan-option taste"><span class="plan-badge">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "전부에 포함" : "가볍게 먼저") + "</span>" +
-          '<h4 class="serif">맛보기 — 왜 그 달인지 한 줄</h4>' +
-          '<p class="plan-desc">' + esc(desire && desire.top ? desire.halfLine + " 왜 그 달인지, 근거까지 한 줄로 열어요." : climax + " — 핵심 한 줄로 먼저 짚어드려요.") + "</p>" +
+          '<h4 class="serif">맛보기</h4>' +
+          '<p class="plan-desc">' + esc(desire && desire.top ? desire.halfLine + " 왜 그런지 한 줄로 알려줘요." : climax + " — 핵심만 한 줄로 알려줘요.") + "</p>" +
           '<ul class="plan-points">' +
-          "<li>" + icon("check", "icon-sm") + "<span>결정적 달의 이유와 근거 공개</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 시기표 전체·전체 풀이 업그레이드 때 그대로 차감돼요</span></li>" +
-          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터 전문은 포함되지 않아요</span></li></ul>" +
-          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "차감 적용 중" : state.paidTimeline || !timelinePrice() ? "시기표 전체에 포함" : "핵심 한 줄만") + "</span></div>" +
+          "<li>" + icon("check", "icon-sm") + "<span>왜 그 달인지 알려줘요</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 나중에 차감돼요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
+          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "시기표 전체에 포함" : "핵심 한 줄만") + "</span></div>" +
           (state.paidTaste
-            ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="맛보기 결제 완료, 1,000원 차감 적용 중">맛보기 열림 · 1,000원 차감 적용 중</button></article>'
+            ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="맛보기 열림">맛보기 열림</button></article>'
             : state.paidTimeline || !timelinePrice()
               ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="핵심 한 줄은 시기표 전체에 포함">핵심 한 줄은 시기표 전체에 포함</button></article>'
-              : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 결정적 시기 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
+              : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
           "</div>" +
-          '<p class="plan-note">결제하면 선택한 상품이 바로 열려요. 먼저 낸 돈은 위 단계에서 그대로 차감돼서, 예를 들어 맛보기 1,000원과 한 달 2,000원을 먼저 냈으면 시기표 전체는 6,900원, 전체 풀이는 16,900원이에요. 시기표 전체 9,900원을 냈으면 전체 업그레이드는 10,000원이에요. 중복·오류 결제는 문의 메일로 알려주시면 확인 후 환불해드려요.</p>' +
+          '<p class="plan-note">먼저 낸 돈은 차감돼요. 중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
-          '<p class="paywall-list-title">열면 답을 받는 질문들 · 전체 풀이 ' + upgradePriceLabel() + (credit ? " (차감 적용)" : "") + "</p>" +
+          '<p class="paywall-list-title">전체 풀이를 열면 받는 답들 · ' + upgradePriceLabel() + (credit ? " (이미 낸 돈 차감)" : "") + "</p>" +
           '<ul class="paywall-list">' + locked +
-          "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 정차역 — 결정적 시기 시기표</div>' +
-          '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 무슨 일이 왜 겹치는지, 그 달에 할 것과 피할 것은 잠금 뒤에 있어요. 핵심 한 줄은 1,000원 맛보기, 시기표는 월 2,000원으로 한 달씩, 시기표 전체 9,900원으로 모든 달을 열고, " + fullPriceIf() + " 챕터 전문까지 포함돼요. 먼저 낸 돈은 차감돼요.</div></div></li></ul>" +
-          '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="미리보기로 돌아가기">미리보기로 돌아가기</button>' +
+          "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 · 시기표</div>' +
+          '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 달마다 할 일과 피할 일까지 알려줘요.</div></div></li></ul>" +
+          '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="뒤로 가기">뒤로 가기</button>' +
           "</section>";
       }
 
@@ -8237,14 +8277,14 @@
             '<span class="daeun-pillar serif' + (current ? " current" : "") + '">' + d.pillar.ko +
             ' <span class="hj">' + d.pillar.hanja + "</span></span>" +
             '<span class="daeun-tg">' + d.pillar.tenGodStem + " 대운</span>" +
-            (current ? '<span class="stamp">현재 정차 중</span>' : "") +
+            (current ? '<span class="stamp">지금 여기</span>' : "") +
             "</li>";
         }).join("");
         var yearly = chart.yearly.map(function (y) {
           return '<span class="yearly-chip">' + y.year + "년 <strong>" + y.pillar.ko + "년</strong> · " + y.pillar.tenGodStem + "의 해</span>";
         }).join("");
         return '<section class="result-section"><h3 class="serif">대운 노선도</h3>' +
-          '<p class="sub">10년마다 노선이 바뀌어요. ' + chart.daeunStartAge + "세부터 " + chart.daeunDirection + "으로 운행해요. 지금 어디쯤 와 있는지 보세요.</p>" +
+          '<p class="sub">10년마다 흐름이 바뀌어요. ' + chart.daeunStartAge + "세부터 시작해요. 지금 어디쯤인지 보세요.</p>" +
           '<ol class="daeun-list">' + items + "</ol>" +
           '<div class="yearly-chips">' + yearly + "</div></section>";
       }
@@ -8293,9 +8333,9 @@
         if (state.step > maxStep) state.step = maxStep;
         if (state.step < 0) state.step = 0;
         var step = state.step;
-        var labels = ["첫 안내", "원국 검표 · 닮은 도시"]
+        var labels = ["시작", "내 사주와 닮은 도시"]
           .concat(sections.map(function (sec, i) { return (i + 1) + "번째 정차역 · " + sec.city; }))
-          .concat(["마지막 정차역 · 결정적 시기"]);
+          .concat(["마지막 · 가장 중요한 시기"]);
 
         var desire = desireForReading(reading, reading.forecast);
         var page = "";
@@ -8325,19 +8365,19 @@
             "</section>" +
             '<div class="daymaster-figure">' + stationFigureHtml(dm.city, dm.latin, dm.city + "의 " + dm.nickname) + "</div>" +
             '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님의 첫 안내</h3><p>' + esc(result.summary) + "</p></section>" +
+            '<h3 class="serif">차장님 한마디</h3><p>' + esc(result.summary) + "</p></section>" +
             pastCheckHtml(deepOf(person.ctx).past, "past-" + (reading._navId || 0) + "-" + cat.id,
               "과거 세 장면, 맞는지 먼저 확인해요",
-              "연도와 달, 장면과 감정까지 짚었어요. 기억나는 대로 눌러보세요. 이게 맞으면 앞으로의 달도 같은 방식으로 읽어요.") +
+              "기억나는 대로 눌러보세요. 맞는지부터 확인할게요.") +
             desireCardHtml(desire) +
             (reading.special
-              ? '<section class="card special-card"><span class="stamp">특별 검표</span>' +
-                '<h3 class="serif">사주 × MBTI × 혈액형, 겹침과 충돌</h3><p>' + esc(reading.special) + "</p></section>"
+              ? '<section class="card special-card">' +
+                '<h3 class="serif">사주와 MBTI, 혈액형까지 같이 보면</h3><p>' + esc(reading.special) + "</p></section>"
               : "");
         } else if (step === 1) {
           page =
-            '<section class="result-section"><h3 class="serif">' + icon("stamp") + "여권에 찍힌 네 개의 스탬프</h3>" +
-            '<p class="sub">사주팔자 원국이에요. 가운데 일주가 승객님 자신이에요.</p>' +
+            '<section class="result-section"><h3 class="serif">' + icon("stamp") + "내 사주 여덟 글자</h3>" +
+            '<p class="sub">가운데가 나 자신이에요.</p>' +
             pillarsHtml(chart) + "</section>" +
             elementsHtml(person) +
             daeunGraphHtml(person) +
@@ -8362,7 +8402,7 @@
             '<button type="button" class="action-btn" id="copy-btn" aria-label="풀이 전체 복사하기">' + icon("copy", "icon-sm") + '<span id="copy-label">풀이 복사하기</span></button>' +
             '<button type="button" class="action-btn primary" id="home-btn" aria-label="다른 코스 보러 가기">' + icon("compass", "icon-sm") + "다른 코스 보기</button>" +
             "</div>" +
-            '<section class="rerun"><h4>같은 여권으로 다른 코스도 출발할 수 있어요</h4><div class="rerun-chips">' +
+            '<section class="rerun"><h4>다른 고민도 봐줄까요?</h4><div class="rerun-chips">' +
             ALL_CATEGORIES.filter(function (c) { return c.id !== cat.id; }).map(function (meta) {
               return '<button type="button" class="rerun-chip" data-rerun="' + meta.id + '" aria-label="' + esc(meta.label) + ' 풀이 받기">' +
                 esc(meta.label + " · " + meta.route) + "</button>";
@@ -8372,7 +8412,7 @@
         var canNext = step < maxStep && !(state.paywall && !state.unlocked);
         app.innerHTML =
           '<main class="wrap-narrow">' +
-          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
+          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           progressHtml(step, total, pageLabel(labels, step)) +
           page +
           shareBarHtml() +
@@ -8414,9 +8454,9 @@
         if (state.step > maxStep) state.step = maxStep;
         if (state.step < 0) state.step = 0;
         var step = state.step;
-        var labels = ["첫 안내", "원국 검표 · 함께 가면 좋은 도시"]
+        var labels = ["시작", "두 사람 사주와 닮은 도시"]
           .concat(sections.map(function (sec, i) { return (i + 1) + "번째 정차역 · " + sec.city; }))
-          .concat(["마지막 정차역 · 결정적 시기"]);
+          .concat(["마지막 · 가장 중요한 시기"]);
 
         var compatFc = compatForecast(reading);
         var desire = desireForReading(reading, compatFc);
@@ -8428,10 +8468,10 @@
           if (compat.mbtiNote) teaserParts.push(compat.mbtiNote);
           if (compat.bloodNote) teaserParts.push("혈액형으로 보면 " + compat.bloodNote);
           var pastA = deepOf(a.ctx).past[0], pastB = deepOf(b.ctx).past[0];
-          var teaser = a.meta.name + "님이랑 " + b.meta.name + "님, 자, 두 사람의 노선을 나란히 검표했어요. " +
+          var teaser = a.meta.name + "님이랑 " + b.meta.name + "님, 두 사람 사주를 나란히 놓고 봤어요. " +
             (teaserParts.length ? teaserParts.join(". ") + ". " : "") +
-            "말로만 믿지 마세요. 아래 두 사람의 과거 장면부터 맞춰봐요. 맞으면, 두 사람에게 결정적 달도 반만 열어드릴게요. " +
-            "속도를 가장 줄여야 하는 해는 " + a.meta.name + "님이 " + badLuckOf(a.ctx).worst.year + "년, " + b.meta.name + "님이 " + badLuckOf(b.ctx).worst.year + "년이에요. 그 해 뭘 피하고 어떻게 같이 지나가야 하는지는 잠금 뒤 개운법 챕터에 있어요.";
+            "두 사람의 과거 장면부터 맞춰봐요. " +
+            "가장 조심할 해는 " + a.meta.name + "님이 " + badLuckOf(a.ctx).worst.year + "년, " + b.meta.name + "님이 " + badLuckOf(b.ctx).worst.year + "년이에요. 어떻게 지나가면 좋을지는 전체 풀이에서 알려줘요.";
           if (reading.llmSummary) teaser = esc(reading.llmSummary);
           page =
             '<section class="boarding fade-rise" style="margin-top:1rem">' +
@@ -8445,25 +8485,25 @@
               "</div>" +
               '<div class="perforation"></div>' +
               '<div class="bp-foot"><div class="barcode small" aria-hidden="true"></div>' +
-              '<span class="term">정차역마다 한 챕터씩 넘기며 읽어요</span></div>' +
+              '<span class="term">한 챕터씩 넘기며 읽어요</span></div>' +
             "</section>" +
             '<div class="grid-2" style="margin-top:1.5rem">' + personCard(a) + personCard(b) + "</div>" +
             '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님의 첫 안내</h3><p>' + esc(teaser) + "</p></section>" +
+            '<h3 class="serif">차장님 한마디</h3><p>' + esc(teaser) + "</p></section>" +
             pastCheckHtml([
               pastA ? Object.assign({}, pastA, { event: a.meta.name + "님 — " + pastA.event }) : null,
               pastB ? Object.assign({}, pastB, { event: b.meta.name + "님 — " + pastB.event }) : null
             ].filter(Boolean), "past-" + (reading._navId || 0) + "-compat",
               "두 사람의 과거 장면, 맞는지 확인해요",
-              "각자 신호가 가장 겹친 해를 장면과 감정까지 짚었어요. 기억나는 대로 눌러보세요.") +
+              "기억나는 대로 눌러보세요. 맞는지부터 확인할게요.") +
             desireCardHtml(desire);
         } else if (step === 1) {
           page =
             '<section class="result-section"><h3 class="serif">' + icon("stamp") + esc(a.meta.name) + "님 원국</h3>" +
-            '<p class="sub">사주팔자 원국이에요. 가운데 일주가 본인이에요.</p>' +
+            '<p class="sub">가운데가 본인이에요.</p>' +
             pillarsHtml(a.chart) + "</section>" + elementsHtml(a) +
             '<section class="result-section"><h3 class="serif">' + icon("stamp") + esc(b.meta.name) + "님 원국</h3>" +
-            '<p class="sub">사주팔자 원국이에요. 가운데 일주가 본인이에요.</p>' +
+            '<p class="sub">가운데가 본인이에요.</p>' +
             pillarsHtml(b.chart) + "</section>" + elementsHtml(b) +
             cityMatchHtml(reading.cityMatch, basisText, "두 사람이 함께 가면 좋은 유럽 도시") +
             photocardHtml();
@@ -8483,7 +8523,7 @@
             '<button type="button" class="action-btn" id="copy-btn" aria-label="풀이 전체 복사하기">' + icon("copy", "icon-sm") + '<span id="copy-label">풀이 복사하기</span></button>' +
             '<button type="button" class="action-btn primary" id="home-btn" aria-label="다른 코스 보러 가기">' + icon("compass", "icon-sm") + "다른 코스 보기</button>" +
             "</div>" +
-            '<section class="rerun"><h4>' + esc(a.meta.name) + '님 여권으로 다른 코스도 출발할 수 있어요</h4><div class="rerun-chips">' +
+            '<section class="rerun"><h4>' + esc(a.meta.name) + '님, 다른 고민도 봐줄까요?</h4><div class="rerun-chips">' +
             ALL_CATEGORIES.filter(function (c) { return c.id !== cat.id; }).map(function (meta) {
               return '<button type="button" class="rerun-chip" data-rerun="' + meta.id + '" aria-label="' + esc(meta.label) + ' 풀이 받기">' +
                 esc(meta.label + " · " + meta.route) + "</button>";
@@ -8493,7 +8533,7 @@
         var canNext = step < maxStep && !(state.paywall && !state.unlocked);
         app.innerHTML =
           '<main class="wrap-narrow">' +
-          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
+          '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           progressHtml(step, total, pageLabel(labels, step)) +
           page +
           shareBarHtml() +
@@ -8650,7 +8690,7 @@
             "[인생노선] " + reading.category.label,
             reading.a.meta.name + " × " + reading.b.meta.name + " 궁합 " + reading.compatData.score + "점",
             reading.compatData.headline, "",
-            "함께 가면 좋은 유럽 도시: " + reading.cityMatch[0].city.city + " (매칭 " + reading.cityMatch[0].percent + "%)", ""
+            "함께 가면 좋은 유럽 도시: " + reading.cityMatch[0].city.city + " (닮은 정도 " + reading.cityMatch[0].percent + "%)", ""
           ].concat(reading.sections.flatMap(function (s) {
             return ["■ " + s.title + " (" + s.city + ")", s.body, ""];
           }));
@@ -8660,7 +8700,7 @@
           lines = [
             "[인생노선] " + reading.category.label,
             result.headline, "",
-            "닮은 유럽 도시: " + reading.cityMatch[0].city.city + " (매칭 " + reading.cityMatch[0].percent + "%)" +
+            "닮은 유럽 도시: " + reading.cityMatch[0].city.city + " (닮은 정도 " + reading.cityMatch[0].percent + "%)" +
               (character ? " · " + character.role : ""), "",
             result.summary, ""
           ].concat(result.sections.flatMap(function (s) {
@@ -8682,7 +8722,7 @@
         var label = document.getElementById("copy-label");
         function done(ok) {
           if (label) {
-            label.textContent = ok ? "복사됐어요" : "복사에 실패했어요";
+            label.textContent = ok ? "복사했어요" : "복사하지 못했어요";
             setTimeout(function () { label.textContent = "풀이 복사하기"; }, 2000);
           }
         }
@@ -8750,8 +8790,8 @@
           ctx.font = "italic 600 64px 'Playfair Display', Georgia, serif";
           ctx.fillText(data.latin, W / 2, 1095);
 
-          // 매칭 배지
-          var badge = "매칭 " + data.percent + "%";
+          // 닮은 정도 배지
+          var badge = "닮은 정도 " + data.percent + "%";
           ctx.font = "700 44px 'IBM Plex Sans KR', sans-serif";
           var bw = ctx.measureText(badge).width + 72;
           ctx.fillStyle = "#c4502e";
@@ -8824,7 +8864,7 @@
           paint(null);
           canvas.dataset.ready = "1";
           var status = document.getElementById("photocard-status");
-          if (status) status.textContent = "도시 사진을 불러오지 못해 글자만으로 발급했어요.";
+          if (status) status.textContent = "도시 사진을 불러오지 못해 글자만으로 만들었어요.";
         };
         img.src = data.image;
       }
@@ -8834,7 +8874,7 @@
         if (!canvas) return;
         if (canvas.dataset.ready !== "1") {
           var status = document.getElementById("photocard-status");
-          if (status) status.textContent = "사진을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.";
+          if (status) status.textContent = "사진을 불러오는 중이에요. 잠시 뒤 다시 눌러주세요.";
           return;
         }
         function save(url) {
