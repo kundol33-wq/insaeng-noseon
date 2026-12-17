@@ -41,7 +41,7 @@
         --text: #f2ead2;
         --dim: #a8b0c4;
         --border: #2c4470;
-        --accent: #e0683f;
+        --accent: #e8835f;
         --navy: #14264c;
         --navy-deep: #0d1a36;
         --gold: #c9a227;
@@ -216,10 +216,21 @@
       .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
       .section-head h2, .section > h2 { margin: 0; font-size: 1.5rem; font-weight: 700; word-break: keep-all; }
       .section-head .note { font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
-      .badge-note { border-radius: 999px; background: var(--surface); padding: 0.25rem 0.625rem; font-size: 11px; font-weight: 600; color: var(--dim); }
+      .badge-note { border-radius: 999px; background: var(--surface); padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
 
+      /* lazy 이미지가 도착하기 전에도 빈 박스로 보이지 않게 밤하늘 그라데이션 스켈레톤을 깐다 */
+      img[loading="lazy"] {
+        background:
+          radial-gradient(24rem 12rem at 78% 18%, rgba(232,201,106,0.28), transparent 62%),
+          linear-gradient(115deg, #14264c 0%, #1b3260 38%, #2c4470 52%, #1b3260 66%, #0d1a36 100%);
+        background-size: auto, 220% 100%;
+        animation: img-skeleton 1.6s ease-in-out infinite;
+      }
+      @keyframes img-skeleton { from { background-position: 0 0, 110% 0; } to { background-position: 0 0, -110% 0; } }
+      @media (prefers-reduced-motion: reduce) { img[loading="lazy"] { animation: none; } }
       .course-featured {
         position: relative; display: block; width: 100%; margin-top: 1rem;
+        background: linear-gradient(115deg, #14264c, #1b3260 55%, #0d1a36);
         overflow: hidden; border-radius: 1rem; text-align: left; padding: 0;
         box-shadow: 0 12px 28px rgba(13,26,54,0.25); color: var(--cream);
       }
@@ -232,6 +243,9 @@
       .price-row { margin-top: 0.75rem; display: flex; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
 
       .course-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      /* 코스 카드가 홀수라 마지막 궁합 카드만 반쪽 칸에 남지 않게 한 줄 배너로 편다 */
+      .course-grid .course-card:last-child { grid-column: span 2; }
+      .course-grid .course-card:last-child .desc { max-width: 26rem; }
       .course-card {
         position: relative; overflow: hidden; border-radius: 1rem; text-align: left; padding: 0;
         box-shadow: 0 6px 18px rgba(13,26,54,0.2); color: var(--cream);
@@ -244,7 +258,7 @@
       .course-card .icon { margin-bottom: auto; opacity: 0.9; }
       .course-card .latin { font-size: 1.125rem; line-height: 1; }
       .course-card .label { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
-      .course-card .desc { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; opacity: 0.85; }
+      .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; }
       .course-card .price-row { margin-top: 0.5rem; font-size: 0.75rem; }
 
       .steps { margin: 1rem 0 0; padding: 0; list-style: none; }
@@ -280,9 +294,8 @@
         padding: 1.25rem; box-shadow: 0 10px 24px rgba(3,7,20,0.3);
       }
       .review-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-      .review-stars { display: inline-flex; gap: 0.125rem; color: var(--gold); }
-      .review-stars .icon-sm { width: 1rem; height: 1rem; fill: var(--gold-light); }
-      .review-route { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #8a6d1c; white-space: nowrap; }
+      .review-example { border-radius: 999px; background: rgba(122,90,18,0.14); color: #7a5a12; padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+      .review-route { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #7a5a12; white-space: nowrap; }
       .review blockquote { margin: 0; font-size: 0.9375rem; line-height: 1.7; word-break: keep-all; }
       .review figcaption { margin-top: auto; padding-top: 0.625rem; border-top: 1.5px dashed rgba(27,42,74,0.25); font-size: 0.8125rem; color: #4a5878; }
       .review figcaption strong { color: var(--paper-text); }
@@ -313,26 +326,26 @@
       .daily-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
       .daily-intro h3 { margin: 0; font-size: 1.375rem; font-weight: 700; word-break: keep-all; }
       .daily-intro p { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #6b6a5e; }
-      .daily-intro .stamp { flex-shrink: 0; transform: rotate(-3deg); font-size: 0.75rem; color: #c4502e; }
+      .daily-intro .stamp { flex-shrink: 0; transform: rotate(-3deg); font-size: 0.75rem; color: #a63d2f; }
       .daily-form { display: grid; gap: 0.75rem; }
       .daily-cal { display: flex; gap: 0.5rem; }
       .daily-cal .toggle-btn { padding: 0.5rem; min-height: 2.75rem; }
       .daily-submit {
         display: flex; width: 100%; align-items: center; justify-content: center; gap: 0.5rem;
-        border-radius: 0.75rem; background: var(--accent); padding: 0.875rem;
+        border-radius: 0.75rem; background: #c4502e; padding: 0.875rem;
         font-size: 1rem; font-weight: 700; color: #fff; min-height: 3rem;
         box-shadow: 0 10px 24px rgba(196,80,46,0.3);
       }
       .daily-result { border-top: 1.5px dashed #d8cba6; padding-top: 1.25rem; }
       .daily-score-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
       .daily-score { font-size: 2.75rem; font-weight: 700; line-height: 1; color: var(--navy); }
-      .daily-score small { font-size: 1rem; color: #8a6d1c; }
-      .daily-stars { color: #c9a227; font-size: 1.125rem; letter-spacing: 0.15em; }
+      .daily-score small { font-size: 1rem; color: #7a5a12; }
+      .daily-stars { color: #7a5a12; font-size: 1.125rem; letter-spacing: 0.15em; }
       .daily-headline { margin: 0.75rem 0 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.55; word-break: keep-all; }
       .daily-relation { margin: 0.375rem 0 0; font-size: 0.875rem; line-height: 1.65; color: #6b6a5e; }
       .daily-domains { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
       .daily-domain .top { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 700; }
-      .daily-domain .top .v { color: #c4502e; }
+      .daily-domain .top .v { color: #a63d2f; }
       .daily-domain .track { margin-top: 0.3125rem; height: 0.4375rem; border-radius: 999px; background: #e7dcc0; overflow: hidden; }
       .daily-domain .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), var(--accent)); }
       .daily-lucky { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -355,6 +368,22 @@
       .share-btn.kakao { background: #fee500; color: #191919; }
       .share-btn.link { background: var(--surface); color: var(--text); }
       .share-note { width: 100%; margin: 0; font-size: 0.75rem; line-height: 1.55; color: var(--dim); }
+      .share-confirm-backdrop {
+        position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center;
+        background: rgba(3,7,20,0.66); padding: 1rem;
+        padding-bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (min-width: 640px) { .share-confirm-backdrop { align-items: center; } }
+      .share-confirm {
+        width: 100%; max-width: 24rem; border-radius: 1rem; background: var(--paper); color: var(--paper-text);
+        padding: 1.25rem; box-shadow: 0 24px 48px rgba(3,7,20,0.5);
+      }
+      .share-confirm h3 { margin: 0; font-size: 1.25rem; font-weight: 700; word-break: keep-all; }
+      .share-confirm p { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.65; color: #4a5878; word-break: keep-all; }
+      .share-confirm-actions { margin-top: 1.25rem; display: flex; gap: 0.5rem; }
+      .share-confirm-actions button { flex: 1; border-radius: 0.75rem; padding: 0.875rem; font-size: 1rem; font-weight: 700; min-height: 3rem; }
+      .share-confirm-cancel { border: 1.5px solid #d8cba6; background: #fffaf0; color: var(--paper-text); }
+      .share-confirm-ok { background: #c4502e; color: #fff; }
       .photocard-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
       .photocard-actions .download-btn { margin-top: 0; }
 
@@ -369,7 +398,7 @@
       .faq details[open] summary .icon-sm { transform: rotate(180deg); }
       .faq details p { margin: 0; padding: 0 1rem 1rem; font-size: 0.875rem; line-height: 1.65; color: var(--dim); }
 
-      .conductor { overflow: hidden; border-radius: 1rem; background: var(--surface); box-shadow: 0 6px 18px rgba(13,26,54,0.14); }
+      .conductor { overflow: hidden; border-radius: 1rem; background: linear-gradient(115deg, var(--surface), var(--surface2) 55%, var(--navy-deep)); box-shadow: 0 6px 18px rgba(13,26,54,0.14); }
       .conductor > img { height: 11.5rem; width: 100%; object-fit: cover; object-position: 50% 30%; display: block; filter: saturate(1.04) contrast(1.03); }
       .conductor .inner { padding: 1.25rem; }
       .conductor .latin { font-size: 0.875rem; color: var(--accent); margin: 0; }
@@ -384,7 +413,7 @@
       }
       .footer-notes h3 { margin: 0 0 0.25rem; font-size: 0.8125rem; font-weight: 700; color: var(--text); }
       .footer-notes p { margin: 0; font-size: 0.75rem; line-height: 1.65; }
-      .footer-notes a { text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+      .footer-notes a { display: inline-block; padding: 0.8125rem 0.25rem; margin: -0.8125rem -0.25rem; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
       @media (min-width: 768px) { .footer-notes { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
 
 
@@ -498,7 +527,7 @@
       .bp-head .left .icon-sm { color: var(--gold-light); }
       .bp-head .latin { font-size: 0.875rem; color: var(--gold-light); white-space: nowrap; }
       .bp-body { padding: 1.5rem 1.25rem; display: grid; gap: 1.25rem; }
-      .field-label { display: block; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #8a6d1c; }
+      .field-label { display: block; margin-bottom: 0.375rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #7a5a12; }
       .input, .select {
         width: 100%; min-width: 0; min-height: 3rem; border-radius: 0.5rem; border: 1px solid #d8cba6; background: #fffaf0;
         padding: 0.75rem; font-size: 1rem; color: #1b2a4a;
@@ -513,7 +542,7 @@
       }
       .toggle-btn.active { border-color: var(--navy); background: var(--navy); color: var(--cream); }
       .leap-label { margin-top: 0.625rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; min-height: 2.75rem; cursor: pointer; }
-      .leap-label input { width: 1.375rem; height: 1.375rem; flex-shrink: 0; accent-color: #c4502e; }
+      .leap-label input { width: 1.5rem; height: 1.5rem; min-height: 1.5rem; margin: 0; flex-shrink: 0; accent-color: #c4502e; }
       .grid-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 0.5rem; }
       .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .grid-3 > *, .grid-2 > *, .blood-row > * { min-width: 0; }
@@ -524,7 +553,7 @@
       .bp-foot .barcode { height: 2.25rem; width: 8rem; color: #1b2a4a; }
       .bp-foot .seat { text-align: right; font-size: 0.75rem; color: #6b6a5e; }
       .bp-foot .seat p { margin: 0; }
-      .bp-foot .seat .free { font-weight: 700; color: #c4502e; }
+      .bp-foot .seat .free { font-weight: 700; color: #a63d2f; }
       .submit-btn {
         position: sticky; z-index: 30;
         bottom: calc(0.75rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -551,12 +580,12 @@
       /* ---------- 결과 ---------- */
       .result-head { padding: 1.25rem; }
       .result-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.875rem; }
-      .result-meta .k { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #8a6d1c; }
+      .result-meta .k { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #7a5a12; }
       .result-head h2 { margin: 1rem 0 0; font-size: 1.875rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
       .daymaster-row { margin-top: 1rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
       .daymaster-row p { margin: 0; font-size: 0.875rem; color: #6b6a5e; line-height: 1.6; }
       .daymaster-row strong { color: #1b2a4a; }
-      .daymaster-row .stamp { flex-shrink: 0; transform: rotate(6deg); font-size: 0.75rem; color: #c4502e; }
+      .daymaster-row .stamp { flex-shrink: 0; transform: rotate(6deg); font-size: 0.75rem; color: #a63d2f; }
       .bp-foot .barcode.small { height: 2rem; width: 7rem; }
       .bp-foot .term { font-size: 0.75rem; color: #6b6a5e; text-align: right; }
 
@@ -574,17 +603,17 @@
       .pillar.day { background: var(--navy); color: var(--cream); box-shadow: 0 0 0 2px var(--gold); }
       .pillar.empty { border: 1px dashed var(--border); background: transparent; color: var(--dim); box-shadow: none; }
       .pillar .plabel { font-size: 0.75rem; font-weight: 700; }
-      .pillar .psub { font-size: 10px; color: var(--dim); }
+      .pillar .psub { font-size: 0.75rem; line-height: 1.4; color: var(--dim); word-break: keep-all; }
       .pillar.day .psub { color: var(--mist); }
-      .pillar .tg { margin-top: 0.5rem; border-radius: 999px; background: var(--bg); padding: 0.125rem 0.5rem; font-size: 11px; font-weight: 600; white-space: nowrap; }
+      .pillar .tg { margin-top: 0.5rem; border-radius: 999px; background: var(--bg); padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
       .pillar.day .tg { background: rgba(255,255,255,0.15); }
       .pillar .hanja { margin-top: 0.375rem; font-size: 2.25rem; font-weight: 700; line-height: 1; }
       .pillar .hanja.second { margin-top: 0.625rem; }
       .pillar .ko { margin-top: 0.25rem; font-size: 0.75rem; }
-      .pillar .hidden-stems { margin-top: 0.375rem; font-size: 10px; color: var(--dim); }
+      .pillar .hidden-stems { margin-top: 0.375rem; font-size: 0.75rem; line-height: 1.45; color: var(--dim); word-break: keep-all; }
       .pillar.day .hidden-stems { color: var(--mist); }
       .pillar .question { margin-top: 0.75rem; font-size: 1.5rem; }
-      .pillar .unknown { margin-top: 0.5rem; font-size: 11px; line-height: 1.4; }
+      .pillar .unknown { margin-top: 0.5rem; font-size: 0.75rem; line-height: 1.4; }
 
       .card { margin-top: 2rem; border-radius: 1rem; background: var(--surface); padding: 1.25rem; box-shadow: 0 2px 8px rgba(13,26,54,0.08); }
       .card h3 { margin: 0; font-size: 1.25rem; font-weight: 700; }
@@ -604,7 +633,7 @@
       .element-note strong { color: var(--text); }
 
       .summary-card { position: relative; }
-      .summary-card .stamp { position: absolute; top: -0.75rem; right: 1.25rem; transform: rotate(-3deg); background: var(--surface); font-size: 11px; color: var(--accent); }
+      .summary-card .stamp { position: absolute; top: -0.75rem; right: 1.25rem; transform: rotate(-3deg); background: var(--surface); font-size: 0.75rem; color: var(--accent); }
       .summary-card p { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
 
       .chapters { margin-top: 1.25rem; display: grid; gap: 1.25rem; }
@@ -621,7 +650,7 @@
       .chapter-body p { margin: 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
 
       /* 정차역 도시 그림 — 챕터마다 그 도시 풍경으로 바뀐다 */
-      .station-figure { position: relative; margin: 0; overflow: hidden; border-radius: 1rem; background: var(--navy-deep); }
+      .station-figure { position: relative; margin: 0; overflow: hidden; border-radius: 1rem; background: linear-gradient(115deg, #14264c, #1b3260 55%, var(--navy-deep)); }
       .station-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 42%; filter: saturate(1.05) contrast(1.03); }
       .station-figure .shade-b { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to top, rgba(13,26,54,0.4), transparent); pointer-events: none; }
       .station-figure .sign {
@@ -830,7 +859,7 @@
       .daeun-pillar.current { border: 1px solid rgba(201, 162, 39, 0.45); background: var(--navy); color: var(--cream); }
       .daeun-pillar .hj { font-size: 0.875rem; opacity: 0.7; }
       .daeun-tg { font-size: 0.875rem; color: var(--dim); white-space: nowrap; }
-      .daeun-list .stamp { margin-left: auto; flex-shrink: 0; transform: rotate(-2deg); font-size: 10px; color: var(--accent); white-space: nowrap; }
+      .daeun-list .stamp { margin-left: auto; flex-shrink: 0; transform: rotate(-2deg); font-size: 0.75rem; color: var(--accent); white-space: nowrap; }
       @media (max-width: 480px) {
         .daeun-list li { flex-wrap: wrap; gap: 0.25rem 0.625rem; }
         .daeun-list li > * { min-width: 0; }
@@ -844,7 +873,7 @@
       .lucky .bp-head { background: #a63d2f; }
       .lucky dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.25rem; }
       @media (min-width: 640px) { .lucky dl { grid-template-columns: repeat(3, 1fr); } }
-      .lucky dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #8a6d1c; }
+      .lucky dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: #7a5a12; }
       .lucky dd { margin: 0.125rem 0 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
       .lucky .closing { margin: 0; padding: 1rem 1.25rem; font-size: 1rem; line-height: 1.7; }
 
@@ -885,7 +914,7 @@
         font-weight: 700; box-shadow: 0 10px 24px rgba(196,80,46,0.35); min-height: 2.75rem;
       }
       .special-card { position: relative; }
-      .special-card .stamp { position: absolute; top: -0.75rem; right: 1.25rem; transform: rotate(3deg); background: var(--surface); font-size: 11px; color: var(--accent); }
+      .special-card .stamp { position: absolute; top: -0.75rem; right: 1.25rem; transform: rotate(3deg); background: var(--surface); font-size: 0.75rem; color: var(--accent); }
       .special-card p { margin: 0.75rem 0 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
       .blood-row { display: flex; gap: 0.5rem; }
       .blood-row .toggle-btn { padding: 0.625rem 0.25rem; }
@@ -940,6 +969,8 @@
         .course-featured .label { font-size: 2rem; }
         .course-featured .desc { font-size: 0.9375rem; }
         .course-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .course-grid .course-card:last-child { grid-column: span 3; }
+        .course-grid .course-card:last-child .inner { min-height: 9.5rem; }
         .course-card .inner { min-height: 11.5rem; padding: 1.25rem; }
         .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
         .steps li { padding-bottom: 0; }
@@ -1260,7 +1291,7 @@
       /* ================= 풀이 콘텐츠 은행 ================= */
       var DAY_MASTER = {
         갑목: { city: "베를린", latin: "Berlin", nickname: "린덴 가로수의 큰 나무", trait: "곧게 자라 하늘을 향해 뻗는 추진력과 리더십",
-          core: "자, 봐봐요. 승객님은 곧게 뻗은 큰 나무예요. 방향 하나 정해지면 뒤도 안 돌아보고 위로만 가요. 자존심이랑 명분이 엔진이라, '왜 해야 하는지' 납득만 되면 누구보다 멀리 가요. 반대로 납득이 안 되면요? 꿈쩍도 안 해요. 그게 승객님이에요.",
+          core: "자, 승객님은 곧게 뻗은 큰 나무예요. 방향 하나 정해지면 뒤도 안 돌아보고 위로만 가요. 자존심이랑 명분이 엔진이라, '왜 해야 하는지' 납득만 되면 누구보다 멀리 가요. 반대로 납득이 안 되면요? 꿈쩍도 안 해요. 그게 승객님이에요.",
           strength: "추진력과 리더십, 큰 그림을 보는 눈",
           shadow: "한 번 정한 방향을 바꾸는 데 시간이 오래 걸려요. 꺾이느니 부러지는 쪽을 택할 때가 많거든요. 그 고집, 본인도 알죠?",
           love: "연애는 표현이 서툴러요. 대신 한 사람한테 깊이 뿌리내려요. '내 사람'이다 싶으면 책임감이 먼저 움직여요. 달콤한 말은 기대하지 마세요. 행동으로 가요.",
@@ -1269,7 +1300,7 @@
           health: "간·담 계통과 근육 긴장, 화가 몸에 쌓이는 패턴",
           scene: "회의에서 다들 눈치 볼 때 먼저 손 들고 방향을 제시하는 장면" },
         을목: { city: "프로방스", latin: "Provence", nickname: "바람에 눕는 라벤더", trait: "유연하게 휘어지며 끝내 피어나는 적응력",
-          core: "봐봐요, 승객님은 바람에 눕는 라벤더예요. 부드럽게 휘어지죠. 근데 뿌리는 누구보다 질겨요. 환경에 맞춰 모양을 바꾸는 게 승객님 생존법이에요. 약해 보여서 만만하게 보는 사람, 꼭 후회해요.",
+          core: "승객님은 바람에 눕는 라벤더예요. 부드럽게 휘어지죠. 근데 뿌리는 누구보다 질겨요. 환경에 맞춰 모양을 바꾸는 게 승객님 생존법이에요. 약해 보여서 만만하게 보는 사람, 꼭 후회해요.",
           strength: "유연함과 끈기, 사람을 끌어당기는 부드러움",
           shadow: "속마음을 잘 안 드러내요. 혼자 삭이는 일이 많고, 결정은 자꾸 늦어지죠. '괜찮아요' 해놓고 집에 가서 혼자 끙끙 앓는 타입이에요.",
           love: "상대한테 맞춰주며 스며드는 연애를 해요. 근데 맞춰주는 만큼 알아주길 바라는 마음도 커요. 그걸 말로 안 하니까 상대는 몰라요. 그게 문제란 말이에요.",
@@ -1296,7 +1327,7 @@
           health: "심장과 수면, 예민한 신경계",
           scene: "상대가 무심코 한 말을 몇 달 뒤에 기억해 챙겨주는 장면" },
         무토: { city: "인터라켄", latin: "Interlaken", nickname: "알프스의 산장", trait: "흔들리지 않는 무게감과 포용력",
-          core: "봐봐요. 승객님은 알프스의 산장이에요. 묵직하고 안 흔들려요. 사람들이 힘들 때 기대어 쉬는 존재죠. 그 무게감이 신뢰를 만들어요. 대신 한 번 굳으면 웬만해선 안 움직여요.",
+          core: "승객님은 알프스의 산장이에요. 묵직하고 안 흔들려요. 사람들이 힘들 때 기대어 쉬는 존재죠. 그 무게감이 신뢰를 만들어요. 대신 한 번 굳으면 웬만해선 안 움직여요.",
           strength: "포용력과 안정감, 끝까지 지키는 책임감",
           shadow: "변화에 느리고 고집이 셀 때가 있어요. 속내를 안 드러내서 답답해 보일 수도 있죠. 승객님 침묵이 상대한테는 벽으로 느껴져요.",
           love: "말보다 행동으로 지키는 연애를 해요. 한 번 마음 주면 쉽게 안 변해요. 표현이 적다고 마음이 적은 게 아니에요. 근데 상대는 그걸 모를 수 있어요.",
@@ -1332,7 +1363,7 @@
           health: "폐와 피부, 예민한 신경과 수면",
           scene: "남들이 '이 정도면 됐다' 할 때 혼자 마지막 1%를 다듬는 장면" },
         임수: { city: "라인강", latin: "Rhein", nickname: "대륙을 가로지르는 강", trait: "스케일 큰 흐름과 지혜",
-          core: "봐봐요, 승객님은 대륙을 가로지르는 강이에요. 스케일이 크고 흐름을 읽어요. 한곳에 안 고여요. 막히면 돌아서라도 결국 바다에 닿아요. 대신 속을 알 수 없다는 말, 자주 듣죠?",
+          core: "승객님은 대륙을 가로지르는 강이에요. 스케일이 크고 흐름을 읽어요. 한곳에 안 고여요. 막히면 돌아서라도 결국 바다에 닿아요. 대신 속을 알 수 없다는 말, 자주 듣죠?",
           strength: "지혜와 포용, 큰 흐름을 읽는 눈",
           shadow: "마음이 자주 바뀌어 보일 수 있어요. 깊이를 알 수 없다는 말도 듣죠. 승객님은 정착보다 흐름이 편한 사람이에요.",
           love: "자유롭고 너그러운 연애를 해요. 구속은 싫어해요. 근데 마음이 정해지면 깊이 흘러요. 묶으려 하면 도망가고, 놓아주면 돌아오는 타입이에요.",
@@ -1447,7 +1478,7 @@
             ["조심할 해와 관계 개운법 — 안개 구간을 지나는 법", "암스테르담", "Amsterdam", "gaewunLove"]
           ] },
         { id: "money", label: "재물운", route: "취리히행", city: "취리히", latin: "Zürich",
-          desc: "돈 버는 방식 · 새는 구멍 · 돈 들어오는 시기", price: "19,900원", color: "#8a6d1c", icon: "wallet", image: "assets/img-fafaaccfc4dcf522.webp",
+          desc: "돈 버는 방식 · 새는 구멍 · 돈 들어오는 시기", price: "19,900원", color: "#7a5a12", icon: "wallet", image: "assets/img-fafaaccfc4dcf522.webp",
           sections: [
             ["돈이 새는 구멍 — 먼저 막아야 할 출구", "밀라노", "Milano", "moneyLeak"],
             ["돈그릇과 재물 흐름 — 돈이 모이는 방식", "취리히", "Zürich", "moneyStyle"],
@@ -1751,7 +1782,7 @@
                         ? "배우자궁이 흔들리는 충이에요. 가까운 관계랑 생활 패턴이 같이 바뀌는 해가 반복돼요. 변화를 두려워하지 말고 먼저 설계하세요."
                         : "한쪽이 움직이면 다른 쪽도 같이 움직여요. 변화가 몰리는 해에는 한 가지씩 순서대로 처리하세요. 한꺼번에 하면 탈 나요.";
               rels.push({ type: "충", pos: [a.pos, b.pos], weight: 5,
-                text: "봐봐요. " + josa(pair, "이", "가") + " 충(沖)해요. " + josa(domains, "이", "가") + " 서로 흔들려요. " + clashTail });
+                text: "" + josa(pair, "이", "가") + " 충(沖)해요. " + josa(domains, "이", "가") + " 서로 흔들려요. " + clashTail });
             } else if (BRANCH_HARMONY[a.branch] === b.branch) {
               var hapKey = [a.pos, b.pos].join("-");
               var hapTail = hapKey === "월지-일지"
@@ -1904,7 +1935,7 @@
           "날카로운 재능(상관)을 배움이랑 자격(정인)이 품어줘요. 전문성 갖추면 그 날카로움이 곧 몸값이 돼요.",
           "재능을 자격·학위·포트폴리오 같은 문서로 바꿔두세요.", 7);
         if (g["비겁"] >= 3 && g["재성"] >= 1) add("군겁쟁재", ["money", "love"],
-          "봐봐요. 내 몫 지키려는 힘(비겁)이 여럿이라 돈(재성)을 두고 다퉈요. 동업·공동 투자·빌려주는 돈에서 손실이 나요. 가까운 사이일수록 돈이 관계를 흔들어요.",
+          "내 몫 지키려는 힘(비겁)이 여럿이라 돈(재성)을 두고 다퉈요. 동업·공동 투자·빌려주는 돈에서 손실이 나요. 가까운 사이일수록 돈이 관계를 흔들어요.",
           "돈 거래는 가까운 사이일수록 문서로 하세요. 동업은 지분이랑 출구 조건부터 정하고 시작하세요.", 9);
         if (g["재성"] >= 3 && c.strength === "신약") add("재다신약", ["money", "health"],
           "돈 기운(재성)은 큰데 감당하는 체력(일간)이 약해요. 기회는 많은데 몸이랑 마음이 먼저 지쳐요. 큰돈 오가는 판에 설수록 건강 관리가 곧 재물 관리예요.",
@@ -2745,7 +2776,7 @@
           var gwan = ctx.groupLevel("관성"), jae = ctx.groupLevel("재성"), sik = ctx.groupLevel("식상");
           var p1;
           if ((gwan === "strong" || gwan === "mid") && jae !== "strong") {
-            p1 = "봐봐요. 관성 기운이 받쳐줘서 조직 안에서 자리 잡고 인정받으며 수입 키우는 사주예요. 월주 " + josa(ctx.chart.monthPillar.ko, "을", "를") + " 보면 직장 수입이 본선이고 사업은 지선이에요. 그 순서 바꾸면 흔들려요.";
+            p1 = "관성 기운이 받쳐줘서 조직 안에서 자리 잡고 인정받으며 수입 키우는 사주예요. 월주 " + josa(ctx.chart.monthPillar.ko, "을", "를") + " 보면 직장 수입이 본선이고 사업은 지선이에요. 그 순서 바꾸면 흔들려요.";
           } else if (jae === "strong" && gwan !== "strong") {
             p1 = "재성은 강하고 관성은 약한 편이에요. 조직 틀보다 자기 이름으로 버는 돈에서 더 크게 자라요. 직장 수입은 기반 다지는 동안의 안전망으로 두고, 사업·부업 비중을 서서히 키우세요.";
           } else if (sik === "strong") {
@@ -2957,7 +2988,7 @@
 
         attracted: function (ctx) {
           var dayBranchTG = ctx.chart.dayPillar.tenGodBranch;
-          var p1 = "봐봐요. 배우자궁인 일지에 " + josa(dayBranchTG, "이", "가") + " 자리해 있어요. 끌리는 상대 얼굴이 여기 찍혀 있어요. " +
+          var p1 = "배우자궁인 일지에 " + josa(dayBranchTG, "이", "가") + " 자리해 있어요. 끌리는 상대 얼굴이 여기 찍혀 있어요. " +
             TEN_GOD[dayBranchTG].kw + " 기운 가진 사람, 즉 이런 타입한테 마음이 가요. " + TEN_GOD[dayBranchTG].style;
           var spouseTG = ctx.meta.gender === "male"
             ? (ctx.has("정재") ? "정재" : ctx.has("편재") ? "편재" : null)
@@ -3070,7 +3101,7 @@
         constitution: function (ctx) {
           var c = ctx.chart;
           var strongInfo = ELEMENT_INFO[c.strongest], weakInfo = ELEMENT_INFO[c.weakest];
-          var p1 = "봐봐요. 오행 중 " + c.strongest + " 기운이 " + ctx.pct(c.strongest) + "%로 제일 강하고, " + c.weakest + " 기운이 " + ctx.pct(c.weakest) + "%로 제일 약해요. " +
+          var p1 = "오행 중 " + c.strongest + " 기운이 " + ctx.pct(c.strongest) + "%로 제일 강하고, " + c.weakest + " 기운이 " + ctx.pct(c.weakest) + "%로 제일 약해요. " +
             josa(c.strongest, "은", "는") + " " + strongInfo.trait + "인데, 과해지면 이래요. " + strongInfo.excess + ". " +
             "일간 " + c.dayMaster + " 체질로는 " + ctx.dm.health + " 쪽 평소에 살펴보세요. 그쪽이 먼저 신호 보내요.";
           var p2 = strengthText(ctx) + " 그래서 생활 리듬 핵심은 이거예요. " +
@@ -3849,7 +3880,7 @@
           ]);
 
         var dA = a.ctx.currentDaeun, dB = b.ctx.currentDaeun;
-        var s6 = "앞으로 흐름 봐봐요. " + nameA + "님은 " + (dA ? dA.startAge + "~" + dA.endAge + "세 " + dA.pillar.ko + " 대운(" + dA.pillar.tenGodStem + ")" : "대운 흐름") + "을, " +
+        var s6 = "앞으로의 흐름을 보면, " + nameA + "님은 " + (dA ? dA.startAge + "~" + dA.endAge + "세 " + dA.pillar.ko + " 대운(" + dA.pillar.tenGodStem + ")" : "대운 흐름") + "을, " +
           nameB + "님은 " + (dB ? dB.startAge + "~" + dB.endAge + "세 " + dB.pillar.ko + " 대운(" + dB.pillar.tenGodStem + ")" : "대운 흐름") + "을 지나고 있어요. " +
           "올해 " + ca.yearly[0].year + "년이랑 내년 " + ca.yearly[1].year + "년은 두 사람 모두에게 " +
           pick([
@@ -3896,7 +3927,7 @@
           (patternNote.length ? patternNote.join("와 ") + "가 부딪히는 지점에서 갈등이 반복돼요. " : "") +
             (deepA.patterns.length ? deepA.patterns[0].text + " " : "") +
             "특히 조심할 시기도 정해져 있어요. 그 달이 언제인지는 마지막 정차역에서 짚어줄게요. 이것만 지키세요. 화났을 때 10분 멈추세요. 서운함은 그날 안에 말하세요. 이기려 들지 마세요.",
-          "돈 구조 봐봐요. " + nameA + "님은 재성 " + a.ctx.groupScore["재성"] + "점, " + nameB + "님은 재성 " + b.ctx.groupScore["재성"] + "점이에요. " +
+          "돈 구조를 보면, " + nameA + "님은 재성 " + a.ctx.groupScore["재성"] + "점, " + nameB + "님은 재성 " + b.ctx.groupScore["재성"] + "점이에요. " +
             (deepA.patterns.concat(deepB.patterns).filter(function (p) { return p.name === "군겁쟁재"; }).length
               ? "한쪽 원국에 '군겁쟁재' 구조가 있어요. 공동 돈 거래랑 동업 형태 돈 얽힘은 특히 조심하세요. "
               : deepA.patterns.concat(deepB.patterns).filter(function (p) { return p.name === "식상생재"; }).length
@@ -5111,9 +5142,14 @@
       }
 
       function cleanBody(text) {
+        var banned = "봐" + "봐요";
         return String(text || "")
           .replace(/^#{1,6}\s+/gm, "")
           .replace(/\*\*([^*]+)\*\*/g, "$1")
+          .replace(new RegExp("(^|\\n)\\s*" + banned + "[.,]?\\s*", "g"), "$1")
+          .replace(new RegExp("([.!?]\\s+)" + banned + "[.,]?\\s*", "g"), "$1")
+          .replace(new RegExp("\\s*" + banned + "(?=[.!?])", "g"), "")
+          .replace(new RegExp(banned + "\\s*", "g"), "")
           .replace(/([^.])\.\.(?!\.)/g, "$1.")
           .trim();
       }
@@ -5178,10 +5214,10 @@
             var city = pickString(ch, ["city", "station"]);
             var latin = pickString(ch, ["latin", "cityLatin"]);
             var evidence = pickString(ch, ["evidence", "basis", "reason", "ground"]);
-            if (title) target[idx].title = title;
+            if (title) target[idx].title = cleanBody(title);
             if (city) target[idx].city = city;
             if (latin) target[idx].latin = latin;
-            if (evidence) target[idx].evidence = evidence;
+            if (evidence) target[idx].evidence = cleanBody(evidence);
           }
           applied++;
         });
@@ -5193,12 +5229,12 @@
         var summary = isFree ? pickString(r, ["summary", "intro", "teaser", "overview", "firstGuide"]) : "";
         var closing = isFree ? "" : pickString(r, ["closing", "final", "lastWord", "farewell"]);
         if (reading.compat) {
-          if (headline) { reading.compatData.headline = headline; applied++; }
-          if (summary) { reading.llmSummary = summary; applied++; }
+          if (headline) { reading.compatData.headline = cleanBody(headline); applied++; }
+          if (summary) { reading.llmSummary = cleanBody(summary); applied++; }
         } else {
-          if (headline) { reading.result.headline = headline; applied++; }
-          if (summary) { reading.result.summary = summary; applied++; }
-          if (closing) { reading.result.closing = closing; applied++; }
+          if (headline) { reading.result.headline = cleanBody(headline); applied++; }
+          if (summary) { reading.result.summary = cleanBody(summary); applied++; }
+          if (closing) { reading.result.closing = cleanBody(closing); applied++; }
           var lucky = (!isFree && r.lucky && typeof r.lucky === "object") ? r.lucky : r;
           (isFree ? [] : ["city", "color", "item", "number", "food"]).forEach(function (k) {
             var v = pickString(lucky, ["lucky" + k.charAt(0).toUpperCase() + k.slice(1), k]);
@@ -5281,9 +5317,213 @@
         nameResult: null,
         nameInput: "",
         askBusy: false,
-        askNote: ""
+        askNote: "",
+        askDraft: ""
       };
       var app = document.getElementById("app");
+
+      /* ---------- 브라우저·휴대폰 뒤로가기 연동 ----------
+         화면(view)·챕터(step)·결제 화면(paywall) 이동마다 history 항목을 쌓아
+         뒤로가면 이전 챕터/화면으로 돌아가고, 첫 화면(홈)에서 뒤로가면
+         항목을 더 쌓지 않아 정상적으로 사이트를 나간다.
+         풀이 객체는 메모리에 캐시해 코스 재실행 뒤에도 이전 풀이로 돌아갈 수 있다.
+         결제·잠금 해제 상태는 뒤로가기로 되돌리지 않는다(낸 돈 차감 유지). */
+      var navReady = false;
+      var navCurrent = null;
+      var navStack = [];
+      var navIndex = -1;
+      var navEntrySeq = 0;
+      var navScrollByEntry = {};
+      var navReadings = {};
+      var navReadingSeq = 0;
+      var navEpoch = 0;
+      var navRestoring = false;
+
+      function navSnapshot() {
+        return {
+          __in: 1,
+          view: state.view,
+          cat: state.category ? state.category.id : "",
+          step: state.view === "result" ? state.step : 0,
+          paywall: state.view === "result" ? !!state.paywall : false,
+          rid: state.view === "result" && state.reading ? (state.reading._navId || 0) : 0,
+          reunion: !!state.reunionPartner
+        };
+      }
+      function navSame(a, b) {
+        return !!a && !!b && a.view === b.view && a.cat === b.cat &&
+          a.step === b.step && a.paywall === b.paywall && a.rid === b.rid && a.reunion === b.reunion;
+      }
+      function navUrlFor(snap) {
+        if (snap.view === "result" && state.input) {
+          var q = buildShareUrl().slice(SITE_URL.length);
+          if (q) return q;
+        }
+        return location.pathname;
+      }
+      function navCacheReading() {
+        if (!state.reading) return;
+        if (!state.reading._navId) state.reading._navId = ++navReadingSeq;
+        var cached = navReadings[state.reading._navId] || {};
+        cached.reading = state.reading;
+        cached.input = state.input ? Object.assign({}, state.input) : null;
+        cached.partnerInput = state.partnerInput ? Object.assign({}, state.partnerInput) : null;
+        cached.category = state.category;
+        cached.unlocked = !!(cached.unlocked || state.unlocked);
+        cached.unlockedMonths = Object.assign({}, cached.unlockedMonths || {}, state.unlockedMonths || {});
+        cached.paidTaste = !!(cached.paidTaste || state.paidTaste);
+        cached.paidTimeline = !!(cached.paidTimeline || state.paidTimeline);
+        cached.timelinePaid = Math.max(cached.timelinePaid || 0, state.timelinePaid || 0);
+        cached.bundleOpened = !!state.bundleOpened;
+        navReadings[state.reading._navId] = cached;
+      }
+      function navPush() {
+        if (!navReady) return;
+        var snap = navSnapshot();
+        if (navCurrent && navSame(snap, navCurrent)) return;
+        if (navCurrent) navScrollByEntry[navCurrent.eid] = window.scrollY || 0;
+        snap.eid = ++navEntrySeq;
+        try { history.pushState(snap, "", navUrlFor(snap)); }
+        catch (e) {
+          try { history.replaceState(snap, "", navUrlFor(snap)); } catch (e2) { /* 주소 갱신이 막힌 환경 */ }
+        }
+        navStack = navStack.slice(0, navIndex + 1);
+        navStack.push(snap);
+        navIndex = navStack.length - 1;
+        navCurrent = snap;
+      }
+      function navReplaceCurrent() {
+        var snap = navSnapshot();
+        snap.eid = navCurrent ? navCurrent.eid : ++navEntrySeq;
+        try { history.replaceState(snap, "", navUrlFor(snap)); } catch (e) { /* 무시 */ }
+        if (navIndex >= 0) navStack[navIndex] = snap;
+        else { navStack = [snap]; navIndex = 0; }
+        navCurrent = snap;
+      }
+      function navInit() {
+        navReady = true;
+        navReplaceCurrent();
+      }
+      function navAfterResultRender() {
+        if (!navReady) return;
+        if (navRestoring) { navReplaceCurrent(); return; }
+        var snap = navSnapshot();
+        if (!navCurrent || !navSame(snap, navCurrent)) navPush();
+        else {
+          try { history.replaceState(navCurrent, "", navUrlFor(navCurrent)); } catch (e) { /* 무시 */ }
+        }
+      }
+      function closeShareConfirm() {
+        var backdrop = document.getElementById("share-confirm-backdrop");
+        if (backdrop) backdrop.remove();
+      }
+      // 화면을 떠나기 전에 입력 중이던 값을 챙겨, 뒤로/앞으로 오갈 때 날아가지 않게 한다.
+      function captureDrafts() {
+        try {
+          var askInput = document.getElementById("ask-input");
+          if (askInput) state.askDraft = askInput.value;
+          if (state.view === "form" && document.getElementById("p1-year")) {
+            var r1 = readPersonForm("p1");
+            state.input = r1.partial || r1.input;
+            if (document.getElementById("p2-year")) {
+              var r2 = readPersonForm("p2");
+              state.partnerInput = r2.partial || r2.input;
+            }
+          } else if (state.view === "taekil" && document.getElementById("p1-year")) {
+            var rt = readPersonForm("p1");
+            state.input = rt.partial || rt.input;
+            var purposeEl = document.getElementById("taekil-purpose");
+            var startEl = document.getElementById("taekil-start");
+            var endEl = document.getElementById("taekil-end");
+            if (purposeEl && startEl && endEl) {
+              var unchanged = state.taekil && state.taekil.purpose === purposeEl.value &&
+                state.taekil.startValue === startEl.value && state.taekil.endValue === endEl.value;
+              state.taekil = { purpose: purposeEl.value, startValue: startEl.value, endValue: endEl.value,
+                days: unchanged ? state.taekil.days : [] };
+            }
+          } else if (state.view === "name") {
+            var nameInput = document.getElementById("name-input");
+            if (nameInput) state.nameInput = nameInput.value;
+          } else if (state.view === "home" && document.getElementById("daily-year")) {
+            var activeCal = app.querySelector("[data-daily-cal].active");
+            var calType = activeCal ? activeCal.getAttribute("data-daily-cal") : "solar";
+            var dy = document.getElementById("daily-year").value;
+            var dm = document.getElementById("daily-month").value;
+            var dd = document.getElementById("daily-day").value;
+            state.dailyInput = {
+              calendarType: calType,
+              isLeapMonth: calType === "lunar" && document.getElementById("daily-leap").checked,
+              year: dy ? Number(dy) : undefined,
+              month: dm ? Number(dm) : undefined,
+              day: dd ? Number(dd) : undefined
+            };
+            if (!dy || !dm || !dd) state.daily = null;
+            else if (state.daily && state.daily.birthKey !== dailyInputKey(state.dailyInput)) state.daily = null;
+          }
+        } catch (e) { /* 입력칸이 없는 화면에서는 챙길 것이 없다 */ }
+      }
+      function restoreNav(snap) {
+        closeShareConfirm();
+        var cat = ALL_CATEGORIES.filter(function (c) { return c.id === snap.cat; })[0];
+        if (cat) state.category = cat;
+        state.reunionPartner = !!snap.reunion;
+        if (snap.view === "result") {
+          var cached = snap.rid ? navReadings[snap.rid] : null;
+          if (cached && (!state.reading || state.reading._navId !== snap.rid)) {
+            state.reading = cached.reading;
+            state.input = cached.input ? Object.assign({}, cached.input) : null;
+            state.partnerInput = cached.partnerInput ? Object.assign({}, cached.partnerInput) : null;
+            if (cached.category) state.category = cached.category;
+            state.unlocked = !!cached.unlocked;
+            state.unlockedMonths = Object.assign({}, cached.unlockedMonths || {});
+            state.paidTaste = !!cached.paidTaste;
+            state.paidTimeline = !!cached.paidTimeline;
+            state.timelinePaid = cached.timelinePaid || 0;
+            state.bundleOpened = !!cached.bundleOpened;
+          }
+          if (!state.reading) {
+            state.view = "home";
+            state.paywall = false;
+            render();
+            window.scrollTo({ top: 0, behavior: "instant" });
+            return;
+          }
+          state.view = "result";
+          state.step = snap.step || 0;
+          state.paywall = !!snap.paywall;
+          navRestoring = true;
+          renderResult();
+          navRestoring = false;
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } else {
+          state.view = snap.view;
+          state.paywall = false;
+          render();
+          window.scrollTo({ top: navScrollByEntry[snap.eid] || 0, behavior: "instant" });
+        }
+      }
+      window.addEventListener("popstate", function (e) {
+        if (!navReady) return;
+        var snap = e.state;
+        if (!snap || snap.__in !== 1) return; // #courses 같은 앵커 이동은 브라우저 기본 동작에 맡긴다
+        if (navCurrent && snap.eid === navCurrent.eid) return;
+        captureDrafts();
+        if (navCurrent) navScrollByEntry[navCurrent.eid] = window.scrollY || 0;
+        navEpoch++;
+        for (var i = 0; i < navStack.length; i++) {
+          if (navStack[i].eid === snap.eid) { navIndex = i; break; }
+        }
+        navCurrent = snap;
+        restoreNav(snap);
+      });
+      // 화면 안 뒤로 버튼과 브라우저 뒤로가기가 같은 방향으로 움직이게 한다.
+      function navBackToHome() {
+        if (navReady && navIndex > 0 && navStack[navIndex - 1] && navStack[navIndex - 1].view === "home") {
+          history.back();
+          return;
+        }
+        go("home");
+      }
 
       /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 월별 2,000원 / 시기표 전체 9,900원 /
          전체 풀이 19,900원. 아래 단계에서 먼저 낸 돈은 위 단계 가격에서 그대로
@@ -5358,9 +5598,11 @@
         else if (state.view === "bundle") renderBundle();
       }
       function go(view) {
+        if (view !== state.view) captureDrafts();
+        closeShareConfirm();
         state.view = view;
-        if (view !== "result") clearShareUrl();
         render();
+        if (navReady) navPush();
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
@@ -5399,11 +5641,11 @@
       function syncShareUrl() {
         try {
           var q = buildShareUrl().slice(SITE_URL.length);
-          history.replaceState(null, "", q || location.pathname);
+          history.replaceState(navCurrent || history.state, "", q || location.pathname);
         } catch (e) { /* 주소 갱신이 막힌 환경에서는 조용히 넘어간다 */ }
       }
       function clearShareUrl() {
-        try { history.replaceState(null, "", location.pathname); } catch (e) { /* 무시 */ }
+        try { history.replaceState(navCurrent || history.state, "", location.pathname); } catch (e) { /* 무시 */ }
       }
 
       function personFromParams(params, suffix) {
@@ -5421,7 +5663,7 @@
         else if (hourRaw !== null && hourRaw !== "" && Number.isInteger(Number(hourRaw)) && Number(hourRaw) >= 0 && Number(hourRaw) <= 23) hour = Number(hourRaw);
         else return null;
         var minute = Number(params.get("min" + suffix) || 0);
-        if ([0, 10, 20, 30, 40, 50].indexOf(minute) < 0) minute = 0;
+        if (!Number.isInteger(minute) || minute < 0 || minute > 59) minute = 0;
         var mbti = params.get("mbti" + suffix) || "";
         if (MBTI_TYPES.indexOf(mbti) < 0) mbti = "";
         var blood = params.get("blood" + suffix) || "";
@@ -5515,9 +5757,47 @@
           });
         }
       }
+      // 링크 주소에 이름·생년월일시가 담기므로, 복사 직전에 한 번 더 고지하고 확인받는다.
+      function confirmShareCopy(btn, onConfirm) {
+        var existing = document.getElementById("share-confirm-backdrop");
+        if (existing) existing.remove();
+        var backdrop = document.createElement("div");
+        backdrop.className = "share-confirm-backdrop";
+        backdrop.id = "share-confirm-backdrop";
+        backdrop.innerHTML =
+          '<div class="share-confirm" role="dialog" aria-modal="true" aria-labelledby="share-confirm-title" aria-describedby="share-confirm-body">' +
+          '<h3 class="serif" id="share-confirm-title">링크를 복사할까요?</h3>' +
+          '<p id="share-confirm-body">링크 주소에 이름과 생년월일시가 담겨요. 링크를 받은 분은 같은 풀이를 열 수 있으니, 보여주고 싶은 분께만 보내세요.</p>' +
+          '<div class="share-confirm-actions">' +
+          '<button type="button" class="share-confirm-cancel" id="share-confirm-cancel">취소</button>' +
+          '<button type="button" class="share-confirm-ok" id="share-confirm-ok">복사하기</button>' +
+          "</div></div>";
+        document.body.appendChild(backdrop);
+        var cancelBtn = document.getElementById("share-confirm-cancel");
+        var okBtn = document.getElementById("share-confirm-ok");
+        function close() {
+          backdrop.remove();
+          document.removeEventListener("keydown", onKey, true);
+          if (btn && document.contains(btn)) btn.focus();
+        }
+        function onKey(e) {
+          if (e.key === "Escape") { e.preventDefault(); close(); }
+          else if (e.key === "Tab") {
+            e.preventDefault();
+            (document.activeElement === okBtn ? cancelBtn : okBtn).focus();
+          }
+        }
+        document.addEventListener("keydown", onKey, true);
+        backdrop.addEventListener("click", function (e) { if (e.target === backdrop) close(); });
+        cancelBtn.addEventListener("click", close);
+        okBtn.addEventListener("click", function () { close(); onConfirm(); });
+        okBtn.focus();
+      }
       function copyShareLink(btn, url) {
-        copyText(url).then(function (ok) {
-          flashButtonLabel(btn, ok ? "링크 복사됐어요" : "복사에 실패했어요");
+        confirmShareCopy(btn, function () {
+          copyText(url).then(function (ok) {
+            flashButtonLabel(btn, ok ? "링크 복사됐어요" : "복사에 실패했어요");
+          });
         });
       }
 
@@ -5540,7 +5820,7 @@
           icon("message", "icon-sm") + '<span data-share-label>카카오톡 공유</span></button>' +
           '<button type="button" class="share-btn link" data-share="link" aria-label="결과 링크 복사하기">' +
           icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button>' +
-          '<p class="share-note">링크를 열면 같은 코스로 풀이가 다시 열려요. 링크 주소에 입력하신 생년월일시가 담기니, 보여주고 싶은 분께만 보내주세요.</p>' +
+          '<p class="share-note">링크를 열면 같은 코스로 풀이가 다시 열려요. 링크 주소에 이름과 생년월일시가 담기니, 보여주고 싶은 분께만 보내주세요.</p>' +
           "</div>";
       }
 
@@ -5923,7 +6203,7 @@
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "여행사 로비로</button>" +
           '<div class="form-head"><p class="latin">Seoul → Calendar</p>' +
           '<h2 class="serif">택일</h2><p class="desc">목적과 희망 기간을 넣으면 길일 3일을 골라드려요. 3,900원.</p></div>' +
-          personFormHtml("p1", "", state.input) +
+          personFormHtml("p1", "", state.input, { minimal: true }) +
           '<section class="boarding"><div class="bp-head"><span class="left">' + icon("calendar", "icon-sm") + "TAEKIL</span>" +
           '<span class="latin">인생노선 · Euro Night Express</span></div><div class="bp-body">' +
           '<div><label class="field-label" for="taekil-purpose">PURPOSE · 목적</label>' +
@@ -5940,7 +6220,7 @@
           resultHtml +
           siteFooter() + "</main>";
         bindPersonForm("p1", state.input);
-        document.getElementById("back-btn").addEventListener("click", function () { go("home"); });
+        document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         document.getElementById("taekil-btn").addEventListener("click", function () {
           var purposeValue = document.getElementById("taekil-purpose").value;
           var startValue = document.getElementById("taekil-start").value;
@@ -5985,8 +6265,13 @@
 
       /* ---------- 이름풀이 (한글 획수 기준) ---------- */
       function analyzeName(name) {
-        var clean = String(name || "").replace(/[^가-힣]/g, "");
-        if (clean.length < 2 || clean.length > 5) return { error: "이름은 한글 2~5자로 넣어 주세요." };
+        var raw = String(name || "").trim();
+        if (!raw) return { error: "이름을 넣어 주세요. 성을 포함해 한글 2~5자로 입력해 주세요." };
+        if (/[^가-힣]/.test(raw)) {
+          return { error: "한글 이름만 풀이할 수 있어요. 영문·숫자·기호·공백을 빼고, 성을 포함해 한글 2~5자로 다시 넣어 주세요." };
+        }
+        var clean = raw;
+        if (clean.length < 2 || clean.length > 5) return { error: "이름은 성을 포함해 한글 2~5자로 넣어 주세요." };
         var initialStrokes = [2,4,2,3,6,5,4,4,8,2,4,1,3,6,4,3,4,4,3];
         var medialStrokes = [2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];
         var finalStrokes = [0,2,4,4,2,5,5,3,5,7,9,9,7,9,9,8,4,4,6,2,4,1,3,4,3,4,4,3];
@@ -6056,14 +6341,15 @@
           '<section class="boarding"><div class="bp-head"><span class="left">' + icon("pen", "icon-sm") + "NAME</span>" +
           '<span class="latin">인생노선 · Euro Night Express</span></div><div class="bp-body">' +
           '<div><label class="field-label" for="name-input">NAME · 이름 (성 포함)</label>' +
-          '<input class="input" id="name-input" type="text" maxlength="5" placeholder="예: 김민준" value="' +
-          esc(state.nameInput || (r && !r.error ? r.name : "")) + '" aria-label="이름" /></div>' +
+          '<input class="input" id="name-input" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="예: 김민준" value="' +
+          esc(state.nameInput || (r && !r.error ? r.name : "")) + '" aria-label="이름" />' +
+          '<p class="field-hint">성을 포함해 한글 2~5자만 입력해 주세요.</p></div>' +
           "</div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
           '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기">' + icon("pen") + "이름 풀이하기</button>" +
           resultHtml +
           siteFooter() + "</main>";
-        document.getElementById("back-btn").addEventListener("click", function () { go("home"); });
+        document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         function submitName() {
           state.nameInput = document.getElementById("name-input").value;
           var result = analyzeName(state.nameInput);
@@ -6122,7 +6408,7 @@
             : state.bundleOpened ? "열린 코스 출발하기"
             : won(price.total) + " 결제하고 열기") + "</button>" +
           siteFooter() + "</main>";
-        document.getElementById("back-btn").addEventListener("click", function () { go("home"); });
+        document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         app.querySelectorAll("[data-bundle]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var id = btn.getAttribute("data-bundle");
@@ -6218,7 +6504,7 @@
           ["2027 신년운세", "내년 상·하반기 기회랑 과제를 나눠줘서 다이어리에 적어뒀어요. 포토카드도 예뻐서 스토리에 올렸더니 친구들이 어디서 했냐고 물어봐요.", "30대 승객 · 2027 신년운세"]
         ].map(function (r) {
           return '<figure class="review"><div class="review-top">' +
-            '<span class="review-stars" role="img" aria-label="별점 5점 만점에 5점">' + icon("star", "icon-sm").repeat(5) + "</span>" +
+            '<span class="review-example">예시</span>' +
             '<span class="review-route">' + r[0] + "</span></div>" +
             "<blockquote>" + r[1] + "</blockquote>" +
             "<figcaption><strong>" + r[2] + "</strong></figcaption></figure>";
@@ -6266,7 +6552,7 @@
               '<span class="inner"><span class="label serif">' + featured.label + "</span>" +
               '<span class="route">' + featured.route + ' · <span class="latin">' + featured.latin + "</span></span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="chapter-count">' + (featured.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(featured.price) + '</span><span style="opacity:.85">시기표 모든 달 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span class="chapter-count">' + (featured.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(featured.price) + '</span><span >시기표 모든 달 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
@@ -6337,7 +6623,8 @@
       }
 
       /* ---------- 입력 폼 ---------- */
-      function personFormHtml(prefix, title, initial) {
+      function personFormHtml(prefix, title, initial, options) {
+        var minimal = !!(options && options.minimal);
         var v = initial || {};
         var lp = title ? title.split("·")[1].trim() + " " : "";
         var years = "";
@@ -6349,9 +6636,9 @@
         for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (v.month === m ? " selected" : "") + ">" + m + "월</option>";
         for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (v.day === d ? " selected" : "") + ">" + d + "일</option>";
         for (var h = 0; h < 24; h++) hours += '<option value="' + h + '"' + (v.hour === h ? " selected" : "") + ">" + h + "시</option>";
-        [0, 10, 20, 30, 40, 50].forEach(function (mm) {
+        for (var mm = 0; mm < 60; mm++) {
           minutes += '<option value="' + mm + '"' + (v.minute === mm ? " selected" : "") + ">" + mm + "분</option>";
-        });
+        }
         var mbtiOptions = '<option value="">MBTI</option>' + MBTI_TYPES.map(function (t) {
           return '<option value="' + t + '"' + (v.mbti === t ? " selected" : "") + ">" + t + "</option>";
         }).join("");
@@ -6365,13 +6652,17 @@
           '<div class="bp-head"><span class="left">' + icon("train", "icon-sm") + "BOARDING PASS" + (title ? " · " + title : "") + '</span>' +
           '<span class="latin">인생노선 · Euro Night Express</span></div>' +
           '<div class="bp-body">' +
+            (minimal ? "" :
             '<div><label class="field-label" for="' + prefix + '-name">PASSENGER · 이름 (선택)</label>' +
-            '<input class="input" id="' + prefix + '-name" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="여권에 적을 이름" value="' + esc(v.name || "") + '" aria-label="' + lp + '이름" /></div>' +
+            '<input class="input" id="' + prefix + '-name" type="text" maxlength="20" autocomplete="name" enterkeyhint="done" placeholder="여권에 적을 이름" value="' + esc(v.name || "") + '" aria-label="' + lp + '이름" /></div>') +
 
-            '<div><span class="field-label">GENDER · 성별 (대운 방향 계산에 필요해요)</span><div class="toggle-row">' +
-            '<button type="button" class="toggle-btn' + ((v.gender || "female") === "female" ? " active" : "") + '" data-gender="' + prefix + ':female" aria-pressed="' + ((v.gender || "female") === "female") + '" aria-label="' + lp + '여성 선택">여성</button>' +
+            '<div><span class="field-label">GENDER · 성별 (필수 · 대운 방향 계산)</span><div class="toggle-row" role="group" aria-label="' + lp + '성별 선택">' +
+            '<button type="button" class="toggle-btn' + (v.gender === "female" ? " active" : "") + '" data-gender="' + prefix + ':female" aria-pressed="' + (v.gender === "female") + '" aria-label="' + lp + '여성 선택">여성</button>' +
             '<button type="button" class="toggle-btn' + (v.gender === "male" ? " active" : "") + '" data-gender="' + prefix + ':male" aria-pressed="' + (v.gender === "male") + '" aria-label="' + lp + '남성 선택">남성</button>' +
-            "</div></div>" +
+            "</div>" +
+            (v.gender === "female" || v.gender === "male" ? "" :
+              '<p class="field-hint" id="' + prefix + '-gender-hint">성별을 골라야 대운 방향을 계산할 수 있어요.</p>') +
+            "</div>" +
 
             '<div><span class="field-label">CALENDAR · 달력 종류</span><div class="toggle-row">' +
             '<button type="button" class="toggle-btn' + ((v.calendarType || "solar") === "solar" ? " active" : "") + '" data-calendar="' + prefix + ':solar" aria-pressed="' + ((v.calendarType || "solar") === "solar") + '" aria-label="' + lp + '양력 선택">양력</button>' +
@@ -6390,14 +6681,15 @@
             '<select class="select" id="' + prefix + '-hour" aria-required="true" aria-label="' + lp + '태어난 시"><option value="">시 선택</option>' +
             '<option value="unknown"' + (v.hour === null && initial ? " selected" : "") + ">시간 모름</option>" + hours + "</select>" +
             '<select class="select" id="' + prefix + '-minute" aria-label="' + lp + '태어난 분">' + minutes + "</select>" +
-            '</div><p class="field-hint">시간을 모르면 시주는 빼고 풀이해요. 큰 노선은 그래도 충분히 읽을 수 있어요.</p></div>' +
+            '</div><p class="field-hint">시간을 모르면 시주는 빼고 풀이해요. 큰 노선은 그래도 충분히 읽을 수 있어요. 시주가 바뀌는 홀수 시 정각에 가까우면 분까지 정확히 넣어 주세요.</p></div>' +
 
+            (minimal ? "" :
             '<div><span class="field-label">BLOOD TYPE · 혈액형 (선택 · 도시 매칭에 반영)</span>' +
             '<div class="blood-row">' + bloodBtns + "</div></div>" +
 
             '<div><span class="field-label">MBTI · 성격 유형 (풀이와 도시 매칭에 반영)</span>' +
             '<select class="select" id="' + prefix + '-mbti" aria-label="' + lp + 'MBTI">' + mbtiOptions + "</select>" +
-            '<p class="field-hint">MBTI와 혈액형을 넣으면 사주와 겹치는 부분, 충돌하는 부분까지 풀이에 녹여드려요.</p></div>' +
+            '<p class="field-hint">MBTI와 혈액형을 넣으면 사주와 겹치는 부분, 충돌하는 부분까지 풀이에 녹여드려요.</p></div>') +
           "</div>" +
           '<div class="perforation"></div>' +
           '<div class="bp-foot"><div class="barcode" aria-hidden="true"></div>' +
@@ -6408,14 +6700,18 @@
       var formSelections = {};
       function bindPersonForm(prefix, initial) {
         formSelections[prefix] = {
-          gender: (initial && initial.gender) || "female",
+          gender: initial && (initial.gender === "male" || initial.gender === "female") ? initial.gender : "",
           calendarType: (initial && initial.calendarType) || "solar",
-          blood: (initial && initial.blood) || ""
+          blood: (initial && initial.blood) || "",
+          preservedName: (initial && initial.name) || "",
+          preservedMbti: (initial && initial.mbti) || ""
         };
         app.querySelectorAll("[data-gender^='" + prefix + ":']").forEach(function (btn) {
           btn.addEventListener("click", function () {
             formSelections[prefix].gender = btn.getAttribute("data-gender").split(":")[1];
             app.querySelectorAll("[data-gender^='" + prefix + ":']").forEach(function (b) { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
+            var genderHint = document.getElementById(prefix + "-gender-hint");
+            if (genderHint) genderHint.remove();
           });
         });
         app.querySelectorAll("[data-calendar^='" + prefix + ":']").forEach(function (btn) {
@@ -6470,9 +6766,11 @@
         var day = document.getElementById(prefix + "-day").value;
         var hour = document.getElementById(prefix + "-hour").value;
         // 오류로 폼을 다시 그릴 때 입력한 값이 날아가지 않도록 부분 입력도 함께 돌려준다.
+        var nameEl = document.getElementById(prefix + "-name");
+        var mbtiEl = document.getElementById(prefix + "-mbti");
         var partial = {
-          name: document.getElementById(prefix + "-name").value.trim().slice(0, 20),
-          gender: sel.gender || "female",
+          name: nameEl ? nameEl.value.trim().slice(0, 20) : (sel.preservedName || ""),
+          gender: sel.gender || "",
           calendarType: sel.calendarType || "solar",
           isLeapMonth: sel.calendarType === "lunar" && document.getElementById(prefix + "-leap").checked,
           year: year ? Number(year) : undefined,
@@ -6481,8 +6779,11 @@
           hour: hour === "" ? undefined : hour === "unknown" ? null : Number(hour),
           minute: hour === "unknown" || hour === "" ? 0 : Number(document.getElementById(prefix + "-minute").value || 0),
           blood: sel.blood || "",
-          mbti: document.getElementById(prefix + "-mbti").value || ""
+          mbti: mbtiEl ? mbtiEl.value || "" : (sel.preservedMbti || "")
         };
+        if (partial.gender !== "male" && partial.gender !== "female") {
+          return { error: "성별을 선택해 주세요. 대운 방향 계산에 필요해요.", partial: partial };
+        }
         if (!year || !month || !day) return { error: "생년월일을 모두 선택해 주세요. 여권에 날짜가 있어야 출발할 수 있어요.", partial: partial };
         if (hour === "") return { error: "태어난 시간을 선택해 주세요. 모르면 '시간 모름'을 골라주세요.", partial: partial };
         return { input: partial };
@@ -6526,7 +6827,7 @@
           state.reunionPartner = !state.reunionPartner;
           renderForm();
         });
-        document.getElementById("back-btn").addEventListener("click", function () { go("home"); });
+        document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         document.getElementById("submit-btn").addEventListener("click", submitForm);
         if (state.formError) {
           var errEl = document.getElementById("form-error");
@@ -6659,6 +6960,9 @@
         state.timelinePaid = 0;
         state.paywall = false;
         state.step = initialStep || 0;
+        reading._navId = ++navReadingSeq;
+        navCacheReading();
+        var navEpochAtStart = navEpoch;
         reading.fullStageDone = false;
         reading.fullStageLoading = false;
         var stopLoading = startLoading(cat, "free");
@@ -6676,8 +6980,9 @@
           var wait = Math.max(0, 1000 - (Date.now() - started));
           setTimeout(function () {
             state.busy = false;
-            if (state.bundleOpened && state.bundleIds.indexOf(cat.id) >= 0) state.unlocked = true;
             stopLoading();
+            if (navEpoch !== navEpochAtStart) return; // 로딩 중 뒤로 간 승객을 결과로 끌고 오지 않는다
+            if (state.bundleOpened && state.bundleIds.indexOf(cat.id) >= 0) state.unlocked = true;
             go("result");
           }, wait);
         });
@@ -7021,7 +7326,7 @@
           (log ? '<div class="ask-log">' + log + "</div>" : "") +
           (state.askNote ? '<p class="ask-note" role="status">' + esc(state.askNote) + "</p>" : "") +
           '<form class="ask-form" id="ask-form">' +
-          '<input class="ask-input" id="ask-input" type="text" maxlength="300" placeholder="궁금한 걸 한 가지 물어보세요" aria-label="추가 질문 입력" ' +
+          '<input class="ask-input" id="ask-input" type="text" maxlength="300" placeholder="궁금한 걸 한 가지 물어보세요" aria-label="추가 질문 입력" value="' + esc(state.askDraft || "") + '" ' +
           (remain && !state.askBusy ? "" : "disabled ") + "/>" +
           '<button type="submit" class="ask-submit" id="ask-submit" ' + (remain && !state.askBusy ? "" : "disabled ") +
           'aria-label="추가 질문 보내기">' + (state.askBusy ? "답하는 중" : "묻기") + "</button></form>" +
@@ -7043,6 +7348,7 @@
         }
         var data = askState(reading);
         if (data.qa.length >= 3) return;
+        state.askDraft = "";
         state.askBusy = true;
         state.askNote = "";
         renderResult();
@@ -7079,6 +7385,7 @@
             saveAskState(reading, data);
             state.askNote = "";
           } else {
+            state.askDraft = question;
             state.askNote = "지금은 답을 못 드려요. 잠시 뒤 다시 물어봐 주세요.";
           }
           renderResult();
@@ -7087,6 +7394,7 @@
         }, function () {
           clearTimeout(timer);
           state.askBusy = false;
+          state.askDraft = question;
           state.askNote = "지금은 답을 못 드려요. 잠시 뒤 다시 물어봐 주세요.";
           renderResult();
           var box = document.getElementById("ask-box");
@@ -7172,7 +7480,7 @@
         if (!text) return "";
         var m = text.match(/^.*?[.!?。](?=\s|$)/);
         var sentence = m ? m[0] : text;
-        // "봐봐요."처럼 첫 문장이 너무 짧으면 다음 문장까지 붙여 미리보기가 비지 않게 한다.
+        // 첫 문장이 너무 짧으면 다음 문장까지 붙여 미리보기가 비지 않게 한다.
         while (sentence.length < 30 && sentence.length < text.length) {
           var rest = text.slice(sentence.length).trim();
           var next = rest.match(/^.*?[.!?。](?=\s|$)/);
@@ -7200,9 +7508,9 @@
               ? " 시기표 전체로 핵심 한 줄까지 열려 있어요."
               : " 결정적 시기의 핵심 한 줄만 먼저 보고 싶으면 1,000원 맛보기도 있어요.") +
           (credit ? "" : " 먼저 낸 돈은 위 단계로 업그레이드할 때 그대로 차감돼요.") + "</p>" +
-          '<div class="price-row"><span style="opacity:.8">맛보기 1,000원</span><span aria-hidden="true">·</span><span style="opacity:.8">시기표 월별 2,000원</span><span aria-hidden="true">·</span><span style="opacity:.8">' +
+          '<div class="price-row"><span >맛보기 1,000원</span><span aria-hidden="true">·</span><span >시기표 월별 2,000원</span><span aria-hidden="true">·</span><span >' +
           (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
-          '</span><span aria-hidden="true">·</span><span style="opacity:.8">' +
+          '</span><span aria-hidden="true">·</span><span >' +
           (credit ? "전체 업그레이드" : "전체 풀이") + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
           '<p class="plan-note">전체 ' + (cat.sections.length + 3) + "챕터 · 챕터당 약 " + won(Math.round(PRICE_FULL / (cat.sections.length + 3))) + " · 추가 질문 3회 포함</p>" +
           creditBreakdownHtml() +
@@ -7510,7 +7818,8 @@
         if (!reading) { go("home"); return; }
         if (reading.compat) renderCompatResult(reading);
         else renderSingleResult(reading);
-        syncShareUrl();
+        navCacheReading();
+        navAfterResultRender();
       }
 
       function renderSingleResult(reading) {
@@ -7667,10 +7976,10 @@
               '<div class="bp-head"><span class="left">' + icon("users", "icon-sm") + esc(cat.label) + "</span>" +
               '<span class="latin">' + esc(cat.latin) + "</span></div>" +
               '<div class="result-head" style="text-align:center">' +
-                '<p class="latin" style="color:#c4502e;margin:0">Compatibility Score</p>' +
+                '<p class="latin" style="color:#a63d2f;margin:0">Compatibility Score</p>' +
                 '<p class="serif" style="margin:.25rem 0 0;font-size:4rem;font-weight:700;line-height:1">' + compat.score + '<span style="font-size:1.5rem">점</span></p>' +
                 '<h2 class="serif" style="font-size:1.5rem">' + esc(compat.headline) + "</h2>" +
-                '<span class="stamp" style="color:#c4502e;margin-top:1rem;transform:rotate(-3deg)">궁합 점수</span>' +
+                '<span class="stamp" style="color:#a63d2f;margin-top:1rem;transform:rotate(-3deg)">궁합 점수</span>' +
               "</div>" +
               '<div class="perforation"></div>' +
               '<div class="bp-foot"><div class="barcode small" aria-hidden="true"></div>' +
@@ -7749,23 +8058,32 @@
           });
         });
         var back = document.getElementById("back-btn");
-        if (back) back.addEventListener("click", function () { go("home"); });
+        if (back) back.addEventListener("click", function () { navBackToHome(); });
         var home = document.getElementById("home-btn");
-        if (home) home.addEventListener("click", function () { go("home"); });
+        if (home) home.addEventListener("click", function () { navBackToHome(); });
         var prev = document.getElementById("prev-btn");
         if (prev) prev.addEventListener("click", function () {
+          captureDrafts();
+          var prevEntry = navReady && navIndex > 0 ? navStack[navIndex - 1] : null;
+          if (prevEntry && prevEntry.view === "result" && navCurrent && prevEntry.rid === navCurrent.rid &&
+              prevEntry.step === state.step - 1 && !prevEntry.paywall && !state.paywall) {
+            history.back();
+            return;
+          }
           state.step = Math.max(0, state.step - 1);
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
         });
         var next = document.getElementById("next-btn");
         if (next) next.addEventListener("click", function () {
+          captureDrafts();
           state.step = state.step + 1;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
         });
         app.querySelectorAll("[data-open-paywall]").forEach(function (btn) {
           btn.addEventListener("click", function () {
+            captureDrafts();
             state.paywall = true;
             renderResult();
             window.scrollTo({ top: 0, behavior: "instant" });
@@ -7773,12 +8091,20 @@
         });
         var paywallBtn = document.getElementById("paywall-btn");
         if (paywallBtn && !paywallBtn.hasAttribute("data-open-paywall")) paywallBtn.addEventListener("click", function () {
+          captureDrafts();
           state.paywall = true;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
         });
         var paywallBack = document.getElementById("paywall-back-btn");
         if (paywallBack) paywallBack.addEventListener("click", function () {
+          captureDrafts();
+          var prevEntry = navReady && navIndex > 0 ? navStack[navIndex - 1] : null;
+          if (prevEntry && prevEntry.view === "result" && navCurrent && prevEntry.rid === navCurrent.rid &&
+              prevEntry.step === state.step && !prevEntry.paywall && state.paywall) {
+            history.back();
+            return;
+          }
           state.paywall = false;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -7807,6 +8133,7 @@
         });
         app.querySelectorAll("[data-goto-timeline]").forEach(function (btn) {
           btn.addEventListener("click", function () {
+            captureDrafts();
             var secs = reading.compat ? reading.sections : reading.result.sections;
             state.paywall = false;
             state.step = 2 + secs.length;
@@ -8059,6 +8386,7 @@
       }
 
       if (!restoreFromUrl()) render();
+      navInit();
 </script>
   </body>
 </html>
