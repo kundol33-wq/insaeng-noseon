@@ -229,6 +229,35 @@
       }
       @keyframes img-skeleton { from { background-position: 0 0, 110% 0; } to { background-position: 0 0, -110% 0; } }
       @media (prefers-reduced-motion: reduce) { img[loading="lazy"] { animation: none; } }
+      /* 상황별 추천: 사진 카드가 아니라 썸네일 목록으로, 아래 전체 코스와 형태부터 다르게 */
+      .pick-list { margin-top: 1.125rem; display: grid; gap: 0.625rem; }
+      @media (min-width: 768px) { .pick-list { grid-template-columns: 1fr 1fr; gap: 0.75rem; } }
+      .pick-row {
+        display: flex; align-items: center; gap: 0.875rem; width: 100%; min-width: 0;
+        border: 1px solid rgba(232,201,106,0.3); border-radius: 1rem; background: var(--navy);
+        padding: 0.75rem 1rem 0.75rem 0.75rem; text-align: left; color: var(--cream);
+        box-shadow: 0 6px 18px rgba(3,7,20,0.3);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .pick-row > img {
+        flex-shrink: 0; width: 3.75rem; height: 3.75rem; border-radius: 0.75rem;
+        object-fit: cover; filter: saturate(1.06) contrast(1.04);
+      }
+      .pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1875rem; }
+      .pick-text .when { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+      .pick-text .why { font-size: 0.8125rem; line-height: 1.5; color: var(--cream-dim); word-break: keep-all; }
+      .pick-go { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 0.125rem; }
+      .pick-go .product { font-size: 0.9375rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
+      .pick-go .price { font-size: 0.75rem; color: var(--cream-dim); white-space: nowrap; }
+      @media (hover: hover) {
+        .pick-row:hover { transform: translateY(-2px); border-color: rgba(232,201,106,0.6); }
+      }
+      .pick-row:active { transform: scale(0.99); }
+      @media (prefers-reduced-motion: reduce) {
+        .pick-row { transition: none; }
+        .pick-row:hover, .pick-row:active { transform: none; }
+      }
+
       .course-featured {
         position: relative; display: block; width: 100%; margin-top: 1rem;
         background: linear-gradient(115deg, #14264c, #1b3260 55%, #0d1a36);
@@ -237,11 +266,14 @@
       }
       .course-featured > img { height: 10rem; width: 100%; object-fit: cover; object-position: 50% 65%; display: block; filter: saturate(1.05) contrast(1.03); }
       .course-featured .shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(13,26,54,0.78), rgba(13,26,54,0.36) 55%, transparent); }
-      .course-featured .inner { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; }
+      .course-featured .inner { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
+      .course-featured .route { font-size: 0.8125rem; font-weight: 600; color: var(--gold-light); }
       .course-featured .latin { font-size: 0.875rem; color: var(--gold-light); }
       .course-featured .label { font-size: 1.5rem; font-weight: 700; }
       .course-featured .desc { margin-top: 0.25rem; max-width: 24rem; font-size: 0.875rem; color: var(--cream-dim); }
-      .price-row { margin-top: 0.75rem; display: flex; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
+      .price-row { margin-top: 0.625rem; display: flex; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
+      .course-card .price-row { font-size: 0.75rem; }
+      .contains { margin-top: 0.1875rem; font-size: 0.75rem; color: #e9e0c8; word-break: keep-all; }
 
       .course-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
       /* 코스 카드가 홀수라 마지막 궁합 카드만 반쪽 칸에 남지 않게 한 줄 배너로 편다 */
@@ -254,13 +286,13 @@
       .course-card > img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; filter: saturate(1.06) contrast(1.04); }
       /* 취리히: 교회 쌍둥이 탑이 글자 뒤로 오지 않게 오른쪽 위로 밀어둔다 */
       .course-card[data-course="money"] > img { object-position: 74% 24%; }
-      .course-card .shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,19,42,0.42), rgba(10,19,42,0.05) 62%, transparent), linear-gradient(to top, rgba(10,19,42,0.84), rgba(10,19,42,0.26) 55%, rgba(10,19,42,0.02)); }
-      .course-card .inner { position: relative; display: flex; min-height: 152px; flex-direction: column; justify-content: flex-end; padding: 1rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
+      .course-card .shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,19,42,0.42), rgba(10,19,42,0.05) 62%, transparent), linear-gradient(to top, rgba(10,19,42,0.88), rgba(10,19,42,0.3) 55%, rgba(10,19,42,0.02)); }
+      .course-card .inner { position: relative; display: flex; min-height: 10.5rem; flex-direction: column; justify-content: flex-end; padding: 1rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
       .course-card .icon { margin-bottom: auto; opacity: 0.9; }
-      .course-card .latin { font-size: 1.125rem; line-height: 1; }
-      .course-card .label { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
-      .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; }
-      .course-card .price-row { margin-top: 0.5rem; font-size: 0.75rem; }
+      .course-card .route { font-size: 0.8125rem; font-weight: 600; color: var(--gold-light); }
+      .course-card .latin { font-size: 1rem; line-height: 1; }
+      .course-card .label { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+      .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; word-break: keep-all; }
 
       .steps { margin: 1rem 0 0; padding: 0; list-style: none; }
       .steps li { position: relative; display: flex; gap: 1rem; padding-bottom: 1.5rem; }
@@ -418,79 +450,16 @@
       @media (min-width: 768px) { .footer-notes { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
 
 
-      /* ---------- 상황별 큐레이션 · 도구 카드 ---------- */
-      /* 고민 카드: 밤 도시 사진을 전면에 깔고 질문을 크게 얹어 한눈에 들어오게 한다.
-         아래 코스 카드와 사진 톤은 같되, 질문 문구가 주인공이라 산세리프 굵은 글자로 구분한다 */
-      .curation-grid { margin-top: 1.125rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-      @media (min-width: 640px) { .curation-grid { grid-template-columns: repeat(3, 1fr); } }
-      /* 모바일 2열에서 마지막 종합 사주만 한 줄 배너로 펴서 외톨이 칸이 안 생기게 한다 */
-      @media (max-width: 639px) {
-        .curation-chip:last-child { grid-column: span 2; }
-        .curation-chip:last-child .inner { min-height: 7.75rem; }
-      }
-      .curation-chip {
-        position: relative; display: block; width: 100%; overflow: hidden; isolation: isolate;
-        border: 1px solid rgba(232,201,106,0.28); border-radius: 1rem; padding: 0;
-        background: linear-gradient(115deg, #14264c, #1b3260 55%, #0d1a36);
-        text-align: left; color: var(--cream);
-        box-shadow: 0 10px 24px rgba(3,7,20,0.38);
-        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-      }
-      .curation-chip > img {
-        position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: 50% 42%;
-        filter: saturate(1.08) contrast(1.04);
-        transition: transform 0.6s ease;
-      }
-      /* 글자가 얹히는 아래쪽만 진하게 눌러 사진은 살리고 질문은 또렷하게 읽힌다 */
-      .curation-chip .shade {
-        position: absolute; inset: 0;
-        background:
-          linear-gradient(to top, rgba(5,10,26,0.94) 0%, rgba(5,10,26,0.62) 40%, rgba(5,10,26,0.08) 72%, transparent),
-          linear-gradient(to bottom, rgba(5,10,26,0.22), transparent 30%);
-      }
-      .curation-chip .inner {
-        position: relative; display: flex; min-height: 8.75rem; flex-direction: column; justify-content: flex-end;
-        padding: 1rem; text-shadow: 0 2px 14px rgba(3,7,20,0.85), 0 1px 3px rgba(3,7,20,0.95);
-      }
-      @media (min-width: 640px) { .curation-chip .inner { min-height: 9.5rem; padding: 1.125rem; } }
-      .curation-chip .when { font-size: 1.0625rem; font-weight: 700; line-height: 1.38; letter-spacing: -0.01em; word-break: keep-all; text-wrap: balance; }
-      @media (min-width: 640px) { .curation-chip .when { font-size: 1.1875rem; } }
-      .curation-chip .go {
-        margin-top: 0.4375rem; font-size: 0.8125rem; font-weight: 700; color: var(--gold-light);
-        transition: transform 0.25s ease;
-      }
-      @media (hover: hover) {
-        .curation-chip:hover {
-          transform: translateY(-4px); border-color: rgba(232,201,106,0.6);
-          box-shadow: 0 18px 36px rgba(3,7,20,0.5);
-        }
-        .curation-chip:hover > img { transform: scale(1.06); }
-        .curation-chip:hover .go { transform: translateX(3px); }
-      }
-      .curation-chip:active { transform: translateY(-1px) scale(0.99); }
-      @media (prefers-reduced-motion: reduce) {
-        .curation-chip, .curation-chip > img, .curation-chip .go { transition: none; }
-        .curation-chip:hover, .curation-chip:active,
-        .curation-chip:hover > img, .curation-chip:hover .go { transform: none; }
-      }
-      .tool-grid { margin-top: 1rem; display: grid; gap: 0.75rem; }
-      @media (min-width: 640px) { .tool-grid { grid-template-columns: repeat(3, 1fr); } }
+      /* ---------- 도구 카드 ---------- */
+      .tool-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
       .tool-card {
         display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem;
         border: 1px solid rgba(232,201,106,0.4); border-radius: 1rem; background: var(--navy);
-        padding: 1.125rem; text-align: left; color: var(--cream); min-height: 8rem;
+        padding: 1.125rem; text-align: left; color: var(--cream); min-height: 7.5rem;
       }
       .tool-card .icon { color: var(--gold-light); }
       .tool-card .t { font-size: 1.25rem; font-weight: 700; }
       .tool-card .d { font-size: 0.8125rem; line-height: 1.55; color: var(--cream-dim); word-break: keep-all; }
-      .chapter-count {
-        display: inline-flex; align-items: center; border-radius: 999px;
-        background: rgba(232,201,106,0.18); color: var(--gold-light);
-        padding: 0.1875rem 0.625rem; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
-      }
-      .course-card .route, .course-featured .route { font-size: 0.8125rem; font-weight: 600; color: var(--gold-light); }
-      .course-card .label { font-size: 1.375rem; }
-
       /* ---------- 대운 에너지 그래프 · 십신 카드 ---------- */
       .energy-graph { margin-top: 1rem; display: grid; gap: 0.5rem; }
       .energy-row { display: flex; align-items: center; gap: 0.625rem; font-size: 0.8125rem; }
@@ -6634,7 +6603,8 @@
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="route">' + esc(meta.route) + ' · <span class="latin">' + esc(meta.latin) + "</span></span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="price-row"><span class="chapter-count">' + (meta.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(meta.price) + "</span></span>" +
+            '<span class="price-row"><span>' + (meta.sections.length + 3) + "챕터 · 전체 풀이 " + esc(meta.price) + "</span></span>" +
+            '<span class="contains">달별 시기표와 추가 질문 3회 포함</span>' +
             "</span></button>";
         }).join("");
 
@@ -6700,45 +6670,40 @@
             "</div>" +
           "</section>" +
 
-          '<section class="section" id="curation">' +
-            '<div class="section-head"><h2 class="serif">지금 이 질문이 머릿속에 있나요?</h2></div>' +
-            '<div class="curation-grid">' +
+          '<section class="section" id="picks">' +
+            '<div class="section-head"><h2 class="serif">지금 이 고민이면</h2></div>' +
+            '<div class="pick-list">' +
             [
-              ["헤어지고 잠 안 올 때", "재회운", "reunion", "", "assets/img-1c219a9e7869a961.webp"],
-              ["그 사람 마음 궁금할 때", "연애운", "love", "", "assets/img-fba98584167b19c1.webp"],
-              ["회사 그만둘까 싶을 때", "직업운", "work", "", "assets/img-6b0e4f1f10990dea.webp"],
-              ["돈이 안 모일 때", "재물운", "money", "", "assets/img-872d4212eafd035b.webp"],
-              ["결혼해도 될까 싶을 때", "궁합", "compat", "", "assets/img-1d0014b395458df9.webp"],
-              ["2027년, 뭐가 달라질까", "2027 신년운세", "newyear", "", "assets/img-dea2b7fd3e3a94d1.webp"],
-              ["건강이 자꾸 걱정될 때", "건강운", "health", "", "assets/img-aae534b9c00a7f63.webp"],
-              ["이사·결혼 날짜 잡을 때", "택일", "", "taekil", "assets/img-38e6f928b519190b.webp"],
-              ["인생 방향 막막할 때", "종합 사주", "total", "", "assets/img-8101c144a2e7d14c.webp"]
+              ["헤어지고 잠 안 올 때", "연락해도 되는 시기인지부터 짚어줘요", "재회운", "19,900원", "reunion", "", "assets/img-108d1a3c3b74a70a.webp"],
+              ["그 사람 마음 궁금할 때", "왜 같은 패턴이 반복되는지 보여줘요", "연애운", "19,900원", "love", "", "assets/img-79199ab2159dcf84.webp"],
+              ["회사 그만둘까 싶을 때", "옮길 시기와 버틸 시기를 나눠줘요", "직업운", "19,900원", "work", "", "assets/img-624380e5e4efa205.webp"],
+              ["돈이 안 모일 때", "새는 구멍이 어딘지 먼저 찾아줘요", "재물운", "19,900원", "money", "", "assets/img-fafaaccfc4dcf522.webp"],
+              ["결혼해도 될까 싶을 때", "부딪히는 지점과 맞춰가는 법을 봐줘요", "궁합", "19,900원", "compat", "", "assets/img-bec5bf16411d9c30.webp"],
+              ["이사·결혼 날짜 잡을 때", "좋은 날짜 3일을 골라줘요", "택일", "3,900원", "", "taekil", "assets/img-38e6f928b519190b.webp"]
             ].map(function (c) {
-              return '<button type="button" class="curation-chip" ' +
-                (c[3] ? 'data-tool="' + c[3] + '"' : 'data-course="' + c[2] + '"') +
-                ' aria-label="' + c[0] + ", " + c[1] + ' 보러 가기">' +
-                '<img src="' + c[4] + '" alt="" aria-hidden="true" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" />' +
-                '<span class="shade"></span>' +
-                '<span class="inner"><span class="when">' + c[0] + '</span><span class="go">' + c[1] + " →</span></span></button>";
+              return '<button type="button" class="pick-row" ' +
+                (c[5] ? 'data-tool="' + c[5] + '"' : 'data-course="' + c[4] + '"') +
+                ' aria-label="' + c[0] + ", " + c[2] + ' 보러 가기">' +
+                '<img src="' + c[6] + '" alt="" aria-hidden="true" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" />' +
+                '<span class="pick-text"><span class="when">' + c[0] + '</span><span class="why">' + c[1] + "</span></span>" +
+                '<span class="pick-go"><span class="product">' + c[2] + ' →</span><span class="price">' + c[3] + "</span></span></button>";
             }).join("") +
             "</div></section>" +
 
           '<section class="section" id="courses">' +
-            '<div class="section-head"><h2 class="serif">어떤 답이 가장 궁금하세요?</h2></div>' +
+            '<div class="section-head"><h2 class="serif">전체 코스</h2></div>' +
             '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택">' +
               '<img src="' + featured.image + '" alt="" aria-hidden="true" width="2048" height="1280" loading="lazy" fetchpriority="low" decoding="async" /><span class="shade"></span>' +
               '<span class="inner"><span class="label serif">' + featured.label + "</span>" +
               '<span class="route">' + featured.route + ' · <span class="latin">' + featured.latin + "</span></span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="chapter-count">' + (featured.sections.length + 3) + "챕터</span><span>전체 풀이 " + esc(featured.price) + '</span><span >시기표까지 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span>' + (featured.sections.length + 3) + "챕터 · 전체 풀이 " + esc(featured.price) + '</span><span>달별 시기표와 추가 질문 3회 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
 
-          '<section class="section"><div class="section-head"><h2 class="serif">날짜와 이름도 봐드려요</h2></div>' +
+          '<section class="section"><div class="section-head"><h2 class="serif">이름풀이와 골라담기</h2></div>' +
             '<div class="tool-grid">' +
-            '<button type="button" class="tool-card" data-tool="taekil" aria-label="택일 보러 가기">' + icon("calendar") +
-              '<span class="t serif">택일</span><span class="d">좋은 날짜 3일 골라줘요 · 3,900원</span></button>' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
               '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요 · 3,900원</span></button>' +
             '<button type="button" class="tool-card" data-tool="bundle" aria-label="골라담기 보러 가기">' + icon("ticket") +
