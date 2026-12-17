@@ -229,42 +229,34 @@
       }
       @keyframes img-skeleton { from { background-position: 0 0, 110% 0; } to { background-position: 0 0, -110% 0; } }
       @media (prefers-reduced-motion: reduce) { img[loading="lazy"] { animation: none; } }
-      /* 상황별 추천: 사진 카드가 아니라 썸네일 목록으로, 아래 전체 코스와 형태부터 다르게 */
-      .pick-list { margin-top: 1.125rem; display: grid; gap: 0.625rem; }
-      @media (min-width: 768px) { .pick-list { grid-template-columns: 1fr 1fr; gap: 0.75rem; } }
-      .pick-row {
-        display: flex; align-items: center; gap: 0.875rem; width: 100%; min-width: 0;
-        border: 1px solid rgba(232,201,106,0.3); border-radius: 1rem; background: var(--navy);
-        padding: 0.75rem 1rem 0.75rem 0.75rem; text-align: left; color: var(--cream);
-        box-shadow: 0 6px 18px rgba(3,7,20,0.3);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+      /* 히어로 아래 신뢰 섹션: 상품 목록이 아니라, 왜 믿고 내려가도 되는지를 보여준다 */
+      .trust { margin-top: 1.125rem; overflow: hidden; border: 1px solid rgba(232,201,106,0.35); border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 12px 28px rgba(3,7,20,0.3); }
+      .trust-photo { margin: 0; }
+      .trust-photo img { display: block; width: 100%; height: 12rem; object-fit: cover; object-position: 50% 28%; filter: saturate(1.04) contrast(1.03); }
+      .trust-body { padding: 1.25rem; }
+      .trust-body h3 { margin: 0; font-size: 1.375rem; font-weight: 700; word-break: keep-all; }
+      .trust-body > p { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.7; color: var(--cream-dim); word-break: keep-all; }
+      .trust-steps { margin: 1.125rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+      .trust-steps li { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; line-height: 1.6; word-break: keep-all; }
+      .trust-steps .n { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 1.625rem; height: 1.625rem; border-radius: 999px; border: 1px solid rgba(232,201,106,0.55); color: var(--gold-light); font-weight: 700; font-size: 0.8125rem; transform: translateY(0.3125rem); }
+      .trust-steps strong { color: var(--cream); }
+      .trust-steps span.txt { color: var(--cream-dim); }
+      .trust-quote { margin: 1.25rem 0 0; padding-top: 1.125rem; border-top: 1.5px dashed rgba(232,201,106,0.35); }
+      .trust-quote blockquote { margin: 0; font-size: 1rem; line-height: 1.75; word-break: keep-all; }
+      .trust-quote figcaption { margin-top: 0.5rem; font-size: 0.8125rem; color: var(--mist); }
+      .trust-cta { margin-top: 1.25rem; }
+      @media (min-width: 768px) {
+        .trust { display: grid; grid-template-columns: 0.9fr 1.1fr; }
+        .trust-photo img { height: 100%; min-height: 24rem; }
+        .trust-body { padding: 1.75rem; align-self: center; }
       }
-      .pick-row > img {
-        flex-shrink: 0; width: 3.75rem; height: 3.75rem; border-radius: 0.75rem;
-        object-fit: cover; filter: saturate(1.06) contrast(1.04);
-      }
-      .pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1875rem; }
-      .pick-text .when { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
-      .pick-text .why { font-size: 0.8125rem; line-height: 1.5; color: var(--cream-dim); word-break: keep-all; }
-      .pick-go { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 0.125rem; }
-      .pick-go .product { font-size: 0.9375rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
-      .pick-go .price { font-size: 0.75rem; color: var(--cream-dim); white-space: nowrap; }
-      @media (hover: hover) {
-        .pick-row:hover { transform: translateY(-2px); border-color: rgba(232,201,106,0.6); }
-      }
-      .pick-row:active { transform: scale(0.99); }
-      @media (prefers-reduced-motion: reduce) {
-        .pick-row { transition: none; }
-        .pick-row:hover, .pick-row:active { transform: none; }
-      }
-
       .course-featured {
         position: relative; display: block; width: 100%; margin-top: 1rem;
         background: linear-gradient(115deg, #14264c, #1b3260 55%, #0d1a36);
         overflow: hidden; border-radius: 1rem; text-align: left; padding: 0;
         box-shadow: 0 12px 28px rgba(13,26,54,0.25); color: var(--cream);
       }
-      .course-featured > img { height: 10rem; width: 100%; object-fit: cover; object-position: 50% 65%; display: block; filter: saturate(1.05) contrast(1.03); }
+      .course-featured > img { height: 12.5rem; width: 100%; object-fit: cover; object-position: 50% 65%; display: block; filter: saturate(1.05) contrast(1.03); }
       .course-featured .shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(13,26,54,0.78), rgba(13,26,54,0.36) 55%, transparent); }
       .course-featured .inner { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.25rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
       .course-featured .route { font-size: 0.8125rem; font-weight: 600; color: var(--gold-light); }
@@ -287,25 +279,14 @@
       /* 취리히: 교회 쌍둥이 탑이 글자 뒤로 오지 않게 오른쪽 위로 밀어둔다 */
       .course-card[data-course="money"] > img { object-position: 74% 24%; }
       .course-card .shade { position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,19,42,0.42), rgba(10,19,42,0.05) 62%, transparent), linear-gradient(to top, rgba(10,19,42,0.88), rgba(10,19,42,0.3) 55%, rgba(10,19,42,0.02)); }
-      .course-card .inner { position: relative; display: flex; min-height: 10.5rem; flex-direction: column; justify-content: flex-end; padding: 1rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
+      .course-card .inner { position: relative; display: flex; min-height: 12rem; flex-direction: column; justify-content: flex-end; padding: 1rem; text-shadow: 0 1px 10px rgba(3,7,20,0.8), 0 1px 3px rgba(3,7,20,0.9); }
       .course-card .icon { margin-bottom: auto; opacity: 0.9; }
+      .course-card .when, .course-featured .when { font-size: 0.875rem; font-weight: 700; color: #fdf6e3; word-break: keep-all; }
       .course-card .route { font-size: 0.8125rem; font-weight: 600; color: var(--gold-light); }
       .course-card .latin { font-size: 1rem; line-height: 1; }
       .course-card .label { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
       .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; word-break: keep-all; }
 
-      .steps { margin: 1rem 0 0; padding: 0; list-style: none; }
-      .steps li { position: relative; display: flex; gap: 1rem; padding-bottom: 1.5rem; }
-      .steps li:last-child { padding-bottom: 0; }
-      .steps .rail { position: absolute; left: 19px; top: 44px; height: calc(100% - 44px); border-left: 2px dashed var(--border); }
-      .steps .dot {
-        z-index: 1; display: flex; height: 2.5rem; width: 2.5rem; flex-shrink: 0;
-        align-items: center; justify-content: center; border-radius: 999px;
-        border: 1px solid rgba(201, 162, 39, 0.45);
-        background: var(--navy); color: var(--gold-light);
-      }
-      .steps .title { font-weight: 600; margin: 0; }
-      .steps .body { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.6; color: var(--dim); }
 
       .included { border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 12px 28px rgba(13,26,54,0.3); }
       .included .latin { font-size: 0.875rem; color: var(--gold-light); margin: 0; }
@@ -320,7 +301,7 @@
 
       /* 승객 후기 — 엽서처럼 종이 카드(--paper)에 적힌 한마디 */
       .reviews { margin-top: 1rem; display: grid; gap: 0.75rem; }
-      @media (min-width: 640px) { .reviews { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 640px) { .reviews { grid-template-columns: 1fr 1fr; } .reviews .review:last-child { grid-column: span 2; } .reviews .review:last-child blockquote { max-width: 36rem; } }
       .review {
         margin: 0; display: flex; flex-direction: column; gap: 0.625rem;
         border-radius: 1rem; background: var(--paper); color: var(--paper-text);
@@ -431,12 +412,6 @@
       .faq details[open] summary .icon-sm { transform: rotate(180deg); }
       .faq details p { margin: 0; padding: 0 1rem 1rem; font-size: 0.875rem; line-height: 1.65; color: var(--dim); }
 
-      .conductor { overflow: hidden; border-radius: 1rem; background: linear-gradient(115deg, var(--surface), var(--surface2) 55%, var(--navy-deep)); box-shadow: 0 6px 18px rgba(13,26,54,0.14); }
-      .conductor > img { height: 11.5rem; width: 100%; object-fit: cover; object-position: 50% 30%; display: block; filter: saturate(1.04) contrast(1.03); }
-      .conductor .inner { padding: 1.25rem; }
-      .conductor .latin { font-size: 0.875rem; color: var(--accent); margin: 0; }
-      .conductor h3 { margin: 0.25rem 0 0; font-size: 1.25rem; font-weight: 700; }
-      .conductor p.body { margin: 0.5rem 0 0; font-size: 0.875rem; line-height: 1.65; color: var(--dim); }
 
       .footer { padding: 3rem 1.25rem 0; text-align: center; font-size: 0.75rem; line-height: 1.7; color: var(--dim); }
       .footer .icon-sm { margin: 0 auto 0.5rem; display: block; }
@@ -452,6 +427,8 @@
 
       /* ---------- 도구 카드 ---------- */
       .tool-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .tool-grid .tool-card:last-child { grid-column: span 2; }
+      @media (min-width: 768px) { .tool-grid { grid-template-columns: repeat(3, 1fr); } .tool-grid .tool-card:last-child { grid-column: auto; } }
       .tool-card {
         display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem;
         border: 1px solid rgba(232,201,106,0.4); border-radius: 1rem; background: var(--navy);
@@ -1027,19 +1004,10 @@
         .course-grid .course-card:last-child { grid-column: span 3; }
         .course-grid .course-card:last-child .inner { min-height: 9.5rem; }
         .course-card .inner { min-height: 11.5rem; padding: 1.25rem; }
-        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-        .steps li { padding-bottom: 0; }
-        .steps .rail { display: none; }
-        .steps .body { font-size: 0.9375rem; }
         .included { padding: 2rem; }
         .included h2 { font-size: 1.75rem; }
         .faq { grid-template-columns: 1fr 1fr; align-items: start; }
         .reviews { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        .conductor { display: grid; grid-template-columns: 1.05fr 1fr; }
-        .conductor > img { height: 100%; min-height: 16rem; }
-        .conductor .inner { display: flex; flex-direction: column; justify-content: center; padding: 2rem; }
-        .conductor h3 { font-size: 1.5rem; }
-        .conductor p.body { font-size: 0.9375rem; }
         .footer { padding: 4rem 3rem 0; }
         .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem 5rem; }
         .bp-body { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; padding: 2rem; }
@@ -1492,7 +1460,7 @@
 
       var CATEGORIES = [
         { id: "total", label: "종합 사주", route: "유럽 일주", city: "유럽 일주", latin: "Grand Tour",
-          desc: "돈·일·연애 중, 어디서 먼저 바뀌나", price: "19,900원", color: "#14264c", icon: "compass", image: "assets/img-a57c6ecb7fb317b4.webp",
+          desc: "돈·일·연애 중, 어디서 먼저 바뀌나", price: "19,900원", color: "#14264c", icon: "compass", image: "assets/img-34de0f26c9d8895f.webp",
           sections: [
             ["성격과 사회적 얼굴 — 사람들이 보는 나, 진짜 나", "베를린", "Berlin", "personality"],
             ["인생 에너지 그래프 — 대운마다 오르내리는 힘", "빈", "Wien", "energyGraph"],
@@ -1507,7 +1475,7 @@
             ["차장님의 직설 — 핵심만", "리스본", "Lisboa", "conductorDirect"]
           ] },
         { id: "love", label: "연애운", route: "파리행", city: "파리", latin: "Paris",
-          desc: "왜 늘 같은 사람에게 끌리나", price: "19,900원", color: "#a63d2f", icon: "heart", image: "assets/img-79199ab2159dcf84.webp",
+          desc: "왜 늘 같은 사람에게 끌리나", price: "19,900원", color: "#a63d2f", icon: "heart", image: "assets/img-0b2b97d042b6d4be.webp",
           sections: [
             ["관계에서 반복되는 패턴 — 늘 같은 역에서 내리는 이유", "브뤼셀", "Bruxelles", "lovePattern"],
             ["연애 스타일 — 사랑에 빠지는 방식", "파리", "Paris", "loveStyle"],
@@ -1520,7 +1488,7 @@
             ["조심할 해와 관계 개운법 — 안개 구간을 지나는 법", "룩셈부르크", "Luxembourg", "gaewunLove"]
           ] },
         { id: "reunion", label: "재회운", route: "베네치아행", city: "베네치아", latin: "Venezia",
-          desc: "다시 닿아도 될까, 언제 연락할까", price: "19,900원", color: "#6e3a5e", icon: "heart", image: "assets/img-108d1a3c3b74a70a.webp",
+          desc: "다시 닿아도 될까, 언제 연락할까", price: "19,900원", color: "#6e3a5e", icon: "heart", image: "assets/img-5e157743f342db8d.webp",
           sections: [
             ["헤어진 이유, 반복되는 패턴", "브뤼셀", "Bruxelles", "reunionPattern"],
             ["상대의 마음 — 아직 남아 있는 것", "베네치아", "Venezia", "reunionHeart"],
@@ -1533,7 +1501,7 @@
             ["조심할 해와 관계 개운법 — 안개 구간을 지나는 법", "암스테르담", "Amsterdam", "gaewunLove"]
           ] },
         { id: "money", label: "재물운", route: "취리히행", city: "취리히", latin: "Zürich",
-          desc: "돈은 어디서 새고, 언제 들어오나", price: "19,900원", color: "#7a5a12", icon: "wallet", image: "assets/img-fafaaccfc4dcf522.webp",
+          desc: "돈은 어디서 새고, 언제 들어오나", price: "19,900원", color: "#7a5a12", icon: "wallet", image: "assets/img-98cc1dd91700f9df.webp",
           sections: [
             ["돈이 새는 구멍 — 먼저 막아야 할 출구", "밀라노", "Milano", "moneyLeak"],
             ["돈그릇과 재물 흐름 — 돈이 모이는 방식", "취리히", "Zürich", "moneyStyle"],
@@ -1546,7 +1514,7 @@
             ["돈이 흔들리는 해와 재물 개운법 — 안개 구간을 지나는 법", "암스테르담", "Amsterdam", "gaewunMoney"]
           ] },
         { id: "work", label: "직업운", route: "베를린행", city: "베를린", latin: "Berlin",
-          desc: "그만둘까, 버틸까, 언제 옮길까", price: "19,900원", color: "#2e4a3a", icon: "briefcase", image: "assets/img-624380e5e4efa205.webp",
+          desc: "그만둘까, 버틸까, 언제 옮길까", price: "19,900원", color: "#2e4a3a", icon: "briefcase", image: "assets/img-848bc23b65055f35.webp",
           sections: [
             ["일하는 방식 — 조직과 독립 사이", "함부르크", "Hamburg", "workStyle"],
             ["천직과 적성 — 이름이 되는 일", "베를린", "Berlin", "aptitude"],
@@ -1559,7 +1527,7 @@
             ["일이 흔들리는 해와 직업 개운법 — 안개 구간을 지나는 법", "로테르담", "Rotterdam", "gaewunWork"]
           ] },
         { id: "health", label: "건강운", route: "인터라켄행", city: "인터라켄", latin: "Interlaken",
-          desc: "몸이 먼저 보내는 신호는 뭘까", price: "19,900원", color: "#2b5ea7", icon: "leaf", image: "assets/img-46010231fe9226c8.webp",
+          desc: "몸이 먼저 보내는 신호는 뭘까", price: "19,900원", color: "#2b5ea7", icon: "leaf", image: "assets/img-42aac5ecb8e31262.webp",
           sections: [
             ["스트레스가 쌓이는 방식 — 몸이 보내는 신호", "체르마트", "Zermatt", "stress"],
             ["타고난 체질과 기운의 균형", "인터라켄", "Interlaken", "constitution"],
@@ -1571,7 +1539,7 @@
             ["몸이 흔들리는 해와 생활 개운법 — 안개 구간을 지나는 법", "빈", "Wien", "gaewunHealth"]
           ] },
         { id: "newyear", label: "2027 신년운세", route: "빈행", city: "빈", latin: "Wien",
-          desc: "2027년, 기회는 언제 오고 뭘 피할까", price: "19,900원", color: "#5b3a6e", icon: "sun", image: "assets/img-8dea964279af3749.webp",
+          desc: "2027년, 기회는 언제 오고 뭘 피할까", price: "19,900원", color: "#5b3a6e", icon: "sun", image: "assets/img-0e5681a86027a1d9.webp",
           sections: [
             ["2027 총운 — 한 해의 날씨", "빈", "Wien", "newyearTotal"],
             ["상반기의 기회와 과제", "부다페스트", "Budapest", "firstHalf"],
@@ -3844,7 +3812,7 @@
       var COMPAT_CATEGORY = {
         id: "compat", label: "궁합", route: "두 사람의 노선", city: "두 사람의 노선", latin: "Duo Journey",
         desc: "점수보다 중요한 건 부딪히는 지점",
-        price: "19,900원", color: "#7a3b5e", icon: "users", image: "assets/img-bec5bf16411d9c30.webp",
+        price: "19,900원", color: "#7a3b5e", icon: "users", image: "assets/img-f9e0918d223be0eb.webp",
         sections: [
           ["부딪히는 지점 — 노선이 갈리는 순간", "브뤼셀", "Bruxelles", "compatClash"],
           ["두 사람의 기질 — 나란히 앉은 두 여행자", "빈", "Wien", "compatNature"],
@@ -6149,18 +6117,17 @@
             "</div>";
         } else {
           resultHtml = '<div class="daily-result daily-result-empty"><p style="margin:0;font-size:.9375rem;line-height:1.7;color:#6b6a5e">' +
-            "생년월일만 넣으면 바로 볼 수 있어요. 매일 자정에 새 운세로 바뀌어요.</p></div>";
+            "생년월일을 고르면 바로 나와요.</p></div>";
         }
 
         return '<section class="section" id="daily">' +
-          '<div class="section-head"><h2 class="serif">오늘의 운세</h2><span class="note">생년월일만 넣으면 무료</span></div>' +
+          '<div class="section-head"><h2 class="serif">오늘의 운세</h2></div>' +
           '<div class="daily">' +
           '<div class="daily-top"><span class="left">' + icon("sun", "icon-sm") + "DAILY FORTUNE</span>" +
           '<span class="latin">' + today.year + "." + today.month + "." + today.day + " (" + weekdayKo + ") · " + todayKo + "일</span></div>" +
           '<div class="daily-body"><div>' +
           '<div class="daily-intro"><div><h3 class="serif">오늘은 어떤 날일까요?</h3>' +
-          "<p>오늘 일진 " + todayKo + "(" + todayHanja + ")의 기운으로 총운·재물·일·인연·건강을 봐드려요.</p></div>" +
-          '<span class="stamp">무료</span></div>' +
+          "<p>생년월일만 골라보세요.</p></div></div>" +
           '<div class="daily-form" style="margin-top:1rem">' +
           '<div class="daily-cal" role="group" aria-label="달력 종류">' +
           '<button type="button" class="toggle-btn' + (!isLunar ? " active" : "") + '" data-daily-cal="solar" aria-pressed="' + (!isLunar) + '">양력</button>' +
@@ -6591,15 +6558,22 @@
         homeCtaObserver.observe(courses);
       }
       function renderHome() {
+        var WHEN = {
+          total: "인생 방향 막막할 때", love: "그 사람 마음 궁금할 때",
+          reunion: "헤어지고 잠 안 올 때", money: "돈이 안 모일 때",
+          work: "회사 그만둘까 싶을 때", health: "건강이 자꾸 걱정될 때",
+          newyear: "2027년, 뭐가 달라질까", compat: "결혼해도 될까 싶을 때"
+        };
         var featured = CATEGORIES[0];
         var rest = ALL_CATEGORIES.slice(1);
         var courseCards = rest.map(function (meta) {
           var img = meta.image
-            ? '<img src="' + meta.image + '" alt="" aria-hidden="true" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" /><div class="shade"></div>'
+            ? '<img src="' + meta.image + '" alt="" aria-hidden="true" width="960" height="600" decoding="async" /><div class="shade"></div>'
             : "";
           return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택">' +
             img +
             '<span class="inner">' + icon(meta.icon) +
+            '<span class="when">' + esc(WHEN[meta.id] || "") + "</span>" +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="route">' + esc(meta.route) + ' · <span class="latin">' + esc(meta.latin) + "</span></span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
@@ -6644,7 +6618,6 @@
            실제 후기가 쌓이면 이 배열을 동의받은 후기로 교체하고 '예시' 표기를 지운다. */
         var reviews = [
           ["종합 사주", "사주 앱은 몇 번 써봤는데, 이렇게 챕터별로 길게 읽어주는 건 처음이에요. 성격 얘기하다가 재물 새는 구멍까지 짚어줘서 중간에 캡처해뒀어요.", "30대 승객 · 종합 사주"],
-          ["연애운", "늘 같은 패턴으로 연애가 끝나는 이유를 정차역마다 풀어주는데, 찔리는 말이 많아서 웃으면서 읽었어요. 끌리는 상대 얘기는 소름 돋았고요.", "20대 승객 · 연애운"],
           ["재물운", "돈 버는 방식이랑 새는 구멍을 나눠서 보여주는 게 좋았어요. 시기표에서 조심할 달까지 찍어주니까 올해 계획 세우기 편해요.", "40대 승객 · 재물운"],
           ["직업운", "이직 고민 중이었는데 환승역 챕터에서 시기까지 짚어줘서 결정에 도움이 됐어요. 좋은 말만 하지 않는 게 오히려 믿음이 가요.", "30대 승객 · 직업운"],
           ["궁합", "남자친구랑 같이 봤어요. 궁합 점수만 던져주는 게 아니라 부딪히는 지점이랑 같이 가는 법까지 알려줘서 둘이 한참 얘기했어요.", "20대 승객 · 궁합"],
@@ -6670,31 +6643,29 @@
             "</div>" +
           "</section>" +
 
-          '<section class="section" id="picks">' +
-            '<div class="section-head"><h2 class="serif">지금 이 고민이면</h2></div>' +
-            '<div class="pick-list">' +
-            [
-              ["헤어지고 잠 안 올 때", "연락해도 되는 시기인지부터 짚어줘요", "재회운", "19,900원", "reunion", "", "assets/img-108d1a3c3b74a70a.webp"],
-              ["그 사람 마음 궁금할 때", "왜 같은 패턴이 반복되는지 보여줘요", "연애운", "19,900원", "love", "", "assets/img-79199ab2159dcf84.webp"],
-              ["회사 그만둘까 싶을 때", "옮길 시기와 버틸 시기를 나눠줘요", "직업운", "19,900원", "work", "", "assets/img-624380e5e4efa205.webp"],
-              ["돈이 안 모일 때", "새는 구멍이 어딘지 먼저 찾아줘요", "재물운", "19,900원", "money", "", "assets/img-fafaaccfc4dcf522.webp"],
-              ["결혼해도 될까 싶을 때", "부딪히는 지점과 맞춰가는 법을 봐줘요", "궁합", "19,900원", "compat", "", "assets/img-bec5bf16411d9c30.webp"],
-              ["이사·결혼 날짜 잡을 때", "좋은 날짜 3일을 골라줘요", "택일", "3,900원", "", "taekil", "assets/img-38e6f928b519190b.webp"]
-            ].map(function (c) {
-              return '<button type="button" class="pick-row" ' +
-                (c[5] ? 'data-tool="' + c[5] + '"' : 'data-course="' + c[4] + '"') +
-                ' aria-label="' + c[0] + ", " + c[2] + ' 보러 가기">' +
-                '<img src="' + c[6] + '" alt="" aria-hidden="true" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" />' +
-                '<span class="pick-text"><span class="when">' + c[0] + '</span><span class="why">' + c[1] + "</span></span>" +
-                '<span class="pick-go"><span class="product">' + c[2] + ' →</span><span class="price">' + c[3] + "</span></span></button>";
-            }).join("") +
-            "</div></section>" +
+          '<section class="section" id="trust">' +
+            '<div class="section-head"><h2 class="serif">먼저 맞춰보고 결정하세요</h2></div>' +
+            '<div class="trust">' +
+              '<figure class="trust-photo"><img src="assets/img-8071ed4ce0a05216.webp" alt="은빛 수염과 검은 턱시도, 보타이 차림의 고급스러운 중년 신사 차장님 실사진" width="1280" height="800" loading="lazy" fetchpriority="low" decoding="async" /></figure>' +
+              '<div class="trust-body">' +
+                '<h3 class="serif">좋은 말만 하지 않아요</h3>' +
+                '<p>과거 세 장면이 맞는지부터 확인해요. 안 맞으면 거기서 멈추면 돼요.</p>' +
+                '<ol class="trust-steps">' +
+                  '<li><span class="n">1</span><span class="txt"><strong>과거 세 장면</strong> — 맞는지 직접 눌러보세요</span></li>' +
+                  '<li><span class="n">2</span><span class="txt"><strong>가장 중요한 달</strong> — 언제인지 먼저 알려줘요</span></li>' +
+                  '<li><span class="n">3</span><span class="txt"><strong>궁금한 챕터</strong> — 답이 필요할 때만 여세요</span></li>' +
+                "</ol>" +
+                '<figure class="trust-quote"><blockquote>“늘 같은 패턴으로 연애가 끝나는 이유를 풀어주는데, 찔리는 말이 많아서 웃으면서 읽었어요.”</blockquote>' +
+                '<figcaption>예시 후기 · 20대 승객, 연애운</figcaption></figure>' +
+                '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르기</a></div>" +
+              "</div></div></section>" +
+
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">전체 코스</h2></div>' +
             '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택">' +
-              '<img src="' + featured.image + '" alt="" aria-hidden="true" width="2048" height="1280" loading="lazy" fetchpriority="low" decoding="async" /><span class="shade"></span>' +
-              '<span class="inner"><span class="label serif">' + featured.label + "</span>" +
+              '<img src="' + featured.image + '" alt="" aria-hidden="true" width="1440" height="900" decoding="async" /><span class="shade"></span>' +
+              '<span class="inner"><span class="when">' + esc(WHEN[featured.id]) + '</span><span class="label serif">' + featured.label + "</span>" +
               '<span class="route">' + featured.route + ' · <span class="latin">' + featured.latin + "</span></span>" +
               '<span class="desc">' + featured.desc + "</span>" +
               '<span class="price-row"><span>' + (featured.sections.length + 3) + "챕터 · 전체 풀이 " + esc(featured.price) + '</span><span>달별 시기표와 추가 질문 3회 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
@@ -6702,39 +6673,22 @@
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
 
-          '<section class="section"><div class="section-head"><h2 class="serif">이름풀이와 골라담기</h2></div>' +
+          '<section class="section"><div class="section-head"><h2 class="serif">택일·이름풀이·골라담기</h2></div>' +
             '<div class="tool-grid">' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
               '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요 · 3,900원</span></button>' +
+            '<button type="button" class="tool-card" data-tool="taekil" aria-label="택일 보러 가기">' + icon("calendar") +
+              '<span class="t serif">택일</span><span class="d">이사·결혼·개업, 좋은 날짜 3일 골라줘요 · 3,900원</span></button>' +
             '<button type="button" class="tool-card" data-tool="bundle" aria-label="골라담기 보러 가기">' + icon("ticket") +
               '<span class="t serif">골라담기</span><span class="d">2개 20% · 3개 이상 30% 할인</span></button>' +
             "</div></section>" +
 
           '<section class="section"><div class="included">' +
-            '<p class="latin">What You Get</p><h2 class="serif">먼저 맞혀보고, 그다음 결정하세요</h2>' +
+            '<h2 class="serif">열면 뭐가 나오나요</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
             '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
             '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
-          "</div></section>" +
-
-          '<section class="section"><h2 class="serif">이렇게 확인해요</h2><ol class="steps">' +
-            [
-              ["stamp", "생년월일시 입력", "음력도 돼요. 시간은 몰라도 돼요"],
-              ["ticket", "과거 세 장면 확인", "맞는지 직접 눌러보세요"],
-              ["train", "가장 중요한 달", "언제인지 먼저 알려줘요"]
-            ].map(function (s, i) {
-              return "<li>" + (i < 2 ? '<span class="rail"></span>' : "") +
-                '<span class="dot">' + icon(s[0]) + "</span><div>" +
-                '<p class="title">' + s[1] + '</p><p class="body">' + s[2] + "</p></div></li>";
-            }).join("") +
-          "</ol></section>" +
-
-          '<section class="section"><div class="conductor">' +
-            '<img src="assets/img-8071ed4ce0a05216.webp" alt="은빛 수염과 검은 턱시도, 보타이 차림의 고급스러운 중년 신사 차장님 실사진" width="1280" height="800" loading="lazy" fetchpriority="low" decoding="async" />' +
-            '<div class="inner"><p class="latin">Your Conductor</p>' +
-            '<h3 class="serif">좋은 말만 하지 않아요</h3>' +
-            '<p class="body">과거부터 맞춰보고, 반복되는 패턴과 약점까지 솔직하게 짚어줘요.</p></div>' +
           "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2><span class="badge-note">예시 후기</span></div>' +
