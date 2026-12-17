@@ -5464,6 +5464,9 @@
       }
       function restoreNav(snap) {
         closeShareConfirm();
+        // 뒤로/앞으로 화면이 바뀔 때도 이전 폼의 오류 배너를 남기지 않는다.
+        state.formError = "";
+        state.dailyError = "";
         var cat = ALL_CATEGORIES.filter(function (c) { return c.id === snap.cat; })[0];
         if (cat) state.category = cat;
         state.reunionPartner = !!snap.reunion;
@@ -5597,8 +5600,13 @@
         else if (state.view === "name") renderNameTool();
         else if (state.view === "bundle") renderBundle();
       }
-      function go(view) {
-        if (view !== state.view) captureDrafts();
+      function go(view, keepFormError) {
+        if (view !== state.view) {
+          captureDrafts();
+          // 이전 폼의 오류 배너가 다음 화면(택일·이름풀이 등)에 남지 않게 지운다.
+          // 도착 화면에 보여줄 오류를 들고 오는 경우만 keepFormError로 유지한다.
+          if (!keepFormError) { state.formError = ""; state.dailyError = ""; }
+        }
         closeShareConfirm();
         state.view = view;
         render();
@@ -5705,7 +5713,7 @@
         var res = beginReading(cat, input, partner, Math.floor(step));
         if (res && res.error) {
           state.formError = res.error;
-          go("form");
+          go("form", true);
         }
         return true;
       }
@@ -8158,7 +8166,7 @@
             state.category = meta;
             if (meta.id === "compat") { state.formError = ""; go("form"); return; }
             var person = buildPerson(state.input);
-            if (person.error) { state.formError = person.error; go("form"); return; }
+            if (person.error) { state.formError = person.error; go("form", true); return; }
             person.ctx = analyze(person.chart, person.meta);
             var result = generateReading(meta, person.chart, person.meta);
             runReading(meta, {
