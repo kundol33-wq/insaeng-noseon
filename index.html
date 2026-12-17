@@ -391,11 +391,17 @@
       /* ---------- 상황별 큐레이션 · 도구 카드 ---------- */
       .curation-grid { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
       @media (min-width: 640px) { .curation-grid { grid-template-columns: repeat(3, 1fr); } }
-      .curation-chip {
-        display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem;
-        border: 1px solid var(--border); border-radius: 0.875rem; background: var(--surface);
-        padding: 0.875rem 1rem; text-align: left; color: var(--text); min-height: 4.5rem;
+      /* 모바일 2열에서 마지막 종합 사주만 한 줄을 다 써서 외톨이 칸이 안 생기게 한다 */
+      @media (max-width: 639px) {
+        .curation-chip:last-child { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; }
       }
+      .curation-chip {
+        display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.25rem;
+        border: 1px solid var(--border); border-radius: 0.875rem; background: var(--surface);
+        padding: 0.75rem 0.875rem; text-align: left; color: var(--text); min-height: 4.25rem;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .curation-chip:hover { border-color: rgba(232,201,106,0.55); background: var(--surface2); }
       .curation-chip .when { font-size: 0.9375rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
       .curation-chip .go { font-size: 0.8125rem; font-weight: 700; color: var(--gold-light); }
       .tool-grid { margin-top: 1rem; display: grid; gap: 0.75rem; }
@@ -6166,11 +6172,14 @@
             '<div class="curation-grid">' +
             [
               ["헤어지고 잠 안 올 때", "재회운", "reunion", ""],
-              ["회사 그만둘까", "직업운", "work", ""],
+              ["그 사람 마음 궁금할 때", "연애운", "love", ""],
+              ["회사 그만둘까 싶을 때", "직업운", "work", ""],
               ["돈이 안 모일 때", "재물운", "money", ""],
               ["결혼해도 되나", "궁합", "compat", ""],
-              ["새해 계획 전", "2027 신년운세", "newyear", ""],
-              ["이사·개업 날 잡을 때", "택일", "", "taekil"]
+              ["2027년, 뭐가 달라질까", "2027 신년운세", "newyear", ""],
+              ["건강이 자꾸 걱정될 때", "건강운", "health", ""],
+              ["이사·결혼 날짜 잡을 때", "택일", "", "taekil"],
+              ["인생 방향 막막할 때", "종합 사주", "total", ""]
             ].map(function (c) {
               return '<button type="button" class="curation-chip" ' +
                 (c[3] ? 'data-tool="' + c[3] + '"' : 'data-course="' + c[2] + '"') +
