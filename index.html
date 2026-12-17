@@ -231,8 +231,6 @@
       @media (prefers-reduced-motion: reduce) { img[loading="lazy"] { animation: none; } }
       /* 히어로 아래 신뢰 섹션: 상품 목록이 아니라, 왜 믿고 내려가도 되는지를 보여준다 */
       .trust { margin-top: 1.125rem; overflow: hidden; border: 1px solid rgba(232,201,106,0.35); border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 12px 28px rgba(3,7,20,0.3); }
-      .trust-photo { margin: 0; }
-      .trust-photo img { display: block; width: 100%; height: 12rem; object-fit: cover; object-position: 50% 28%; filter: saturate(1.04) contrast(1.03); }
       .trust-body { padding: 1.25rem; }
       .trust-body h3 { margin: 0; font-size: 1.375rem; font-weight: 700; word-break: keep-all; }
       .trust-body > p { margin: 0.5rem 0 0; font-size: 0.9375rem; line-height: 1.7; color: var(--cream-dim); word-break: keep-all; }
@@ -246,9 +244,11 @@
       .trust-quote figcaption { margin-top: 0.5rem; font-size: 0.8125rem; color: var(--mist); }
       .trust-cta { margin-top: 1.25rem; }
       @media (min-width: 768px) {
-        .trust { display: grid; grid-template-columns: 0.9fr 1.1fr; }
-        .trust-photo img { height: 100%; min-height: 24rem; }
-        .trust-body { padding: 1.75rem; align-self: center; }
+        .trust-body { padding: 1.75rem 2rem; }
+        .trust-steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+        .trust-steps li { flex-direction: column; gap: 0.5rem; }
+        .trust-steps .n { transform: none; }
+        .trust-quote blockquote { max-width: 42rem; }
       }
       .course-featured {
         position: relative; display: block; width: 100%; margin-top: 1rem;
@@ -6646,7 +6646,6 @@
           '<section class="section" id="trust">' +
             '<div class="section-head"><h2 class="serif">먼저 맞춰보고 결정하세요</h2></div>' +
             '<div class="trust">' +
-              '<figure class="trust-photo"><img src="assets/img-8071ed4ce0a05216.webp" alt="은빛 수염과 검은 턱시도, 보타이 차림의 고급스러운 중년 신사 차장님 실사진" width="1280" height="800" loading="lazy" fetchpriority="low" decoding="async" /></figure>' +
               '<div class="trust-body">' +
                 '<h3 class="serif">좋은 말만 하지 않아요</h3>' +
                 '<p>과거 세 장면이 맞는지부터 확인해요. 안 맞으면 거기서 멈추면 돼요.</p>' +
@@ -8819,5 +8818,3 @@
 </script>
   </body>
 </html>
-
-<!-- deploy trigger 2026-12-17 -->
