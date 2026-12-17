@@ -55,7 +55,7 @@ export default async function handler(req, res) {
   const question = String(body.question || '').trim().slice(0, 500);
   if (question.length < 2) return res.status(400).json({ error: 'shape' });
   const payload = body.payload && typeof body.payload === 'object' ? body.payload : null;
-  if (!payload || !payload.person || !payload.person.pillars) return res.status(400).json({ error: 'shape' });
+  if (!payload || !(payload.pillars || (payload.person && payload.person.pillars))) return res.status(400).json({ error: 'shape' });
   const course = String(body.course || '').slice(0, 60);
 
   const key = process.env.ANTHROPIC_API_KEY;
