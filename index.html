@@ -56,7 +56,7 @@
         --deco-route-opacity: 0.26;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; background: var(--bg); }
+      html { scroll-behavior: smooth; background: var(--bg); scroll-padding-bottom: calc(7.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       body {
         margin: 0;
         /* 히어로 사진의 따뜻한 조명이 아래 배경으로 번지는 빛무리 */
@@ -157,7 +157,7 @@
 
 
       /* ---------- 홈 ---------- */
-      .wrap-home { margin: 0 auto; width: 100%; max-width: 48rem; padding-bottom: 6.5rem; }
+      .wrap-home { margin: 0 auto; width: 100%; max-width: 48rem; padding-bottom: calc(8.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .hero { position: relative; overflow: hidden; background: var(--bg); }
       .hero > img { height: 58vh; min-height: 26rem; width: 100%; object-fit: cover; object-position: 50% 42%; display: block; filter: saturate(1.06) contrast(1.02); }
       /* 푸른 유리 아치는 살리고, 글자가 얹히는 왼쪽 아래만 진한 남색으로 눌러 읽히게 한다.
@@ -220,7 +220,7 @@
       .badge-note { border-radius: 999px; background: var(--surface); padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
 
       /* lazy 이미지가 도착하기 전에도 빈 박스로 보이지 않게 밤하늘 그라데이션 스켈레톤을 깐다 */
-      img[loading="lazy"] {
+      img[loading="lazy"], .station-figure img {
         background:
           radial-gradient(24rem 12rem at 78% 18%, rgba(232,201,106,0.28), transparent 62%),
           linear-gradient(115deg, #14264c 0%, #1b3260 38%, #2c4470 52%, #1b3260 66%, #0d1a36 100%);
@@ -228,7 +228,7 @@
         animation: img-skeleton 1.6s ease-in-out infinite;
       }
       @keyframes img-skeleton { from { background-position: 0 0, 110% 0; } to { background-position: 0 0, -110% 0; } }
-      @media (prefers-reduced-motion: reduce) { img[loading="lazy"] { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { img[loading="lazy"], .station-figure img { animation: none; } }
       /* 히어로 아래 신뢰 섹션: 상품 목록이 아니라, 왜 믿고 내려가도 되는지를 보여준다 */
       .trust { margin-top: 1.125rem; overflow: hidden; border: 1px solid rgba(232,201,106,0.35); border-radius: 1rem; background: var(--navy); color: var(--cream); box-shadow: 0 12px 28px rgba(3,7,20,0.3); }
       .trust-body { padding: 1.25rem; }
@@ -367,7 +367,8 @@
       .daily-lucky { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .daily-lucky span { border-radius: 999px; background: #fffaf0; border: 1px solid #d8cba6; padding: 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 600; }
       .daily-advice { margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.7; }
-      .daily-share { margin-top: 1rem; }
+      .daily-share { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .daily-share .btn-accent { margin-left: auto; }
       @media (min-width: 1024px) {
         .daily-body { grid-template-columns: 1fr 1.15fr; gap: 2rem; padding: 1.75rem 2rem; }
         .daily-result { border-top: none; border-left: 1.5px dashed #d8cba6; padding-top: 0; padding-left: 2rem; }
@@ -401,6 +402,9 @@
       .share-confirm-cancel { border: 1.5px solid #d8cba6; background: #fffaf0; color: var(--paper-text); }
       .share-confirm-ok { background: #c4502e; color: #fff; }
       .photocard-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+      #photocard-status { min-height: 1.5rem; font-weight: 700; color: var(--gold-light); }
+      .download-btn:disabled { opacity: 0.65; cursor: wait; }
+      .owned-badge { display: inline-block; margin-left: 0.375rem; border-radius: 999px; background: var(--gold-light); color: var(--navy-deep); padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 700; vertical-align: 0.125rem; white-space: nowrap; }
       .photocard-actions .download-btn { margin-top: 0; }
 
       .faq { margin-top: 1rem; display: grid; gap: 0.625rem; }
@@ -469,6 +473,41 @@
       .ask-note { margin: 0.625rem 0 0; font-size: 0.8125rem; line-height: 1.6; color: var(--mist); }
       .ask-pending { opacity: 0.75; }
 
+      /* ---------- 하나만 물어보기 ---------- */
+      .solo-plans { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+      .solo-plan {
+        border: 1px solid var(--border); border-radius: 0.875rem; background: var(--surface);
+        padding: 0.875rem 1rem; text-align: left; color: var(--text); min-height: 3.5rem;
+      }
+      .solo-plan .t { font-weight: 700; }
+      .solo-plan .p { display: block; margin-top: 0.125rem; font-size: 1.125rem; font-weight: 700; color: var(--gold-light); }
+      .solo-plan.on { border-color: var(--gold-light); background: rgba(201,162,39,0.14); }
+      .solo-question {
+        margin-top: 1rem; width: 100%; min-height: 5.5rem; resize: vertical;
+        border: 1px solid var(--border); border-radius: 0.875rem; background: var(--surface);
+        color: var(--text); padding: 0.875rem 1rem; font-size: 1rem; line-height: 1.6; font-family: inherit;
+      }
+      .solo-question::placeholder { color: var(--dim); }
+      .solo-submit {
+        margin-top: 0.75rem; width: 100%; border-radius: 0.875rem; background: #c4502e; color: #fff;
+        padding: 1rem; font-size: 1.0625rem; font-weight: 700; min-height: 3.5rem;
+        box-shadow: 0 10px 24px rgba(196,80,46,0.32);
+      }
+      .solo-submit:disabled { opacity: 0.6; cursor: wait; }
+      .solo-error { margin: 0; border-radius: 0.5rem; background: #fbe9e2; padding: 0.625rem 0.75rem; font-size: 0.875rem; font-weight: 500; color: #a63d2f; }
+      .solo-remain { margin: 0.75rem 0 0; font-size: 0.875rem; font-weight: 700; color: var(--gold-light); }
+      .solo-gate {
+        margin-top: 0.75rem; border: 1px solid rgba(232,201,106,0.55); border-radius: 0.875rem;
+        background: var(--navy); color: var(--cream); padding: 1rem;
+      }
+      .solo-gate p { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+      .solo-gate .row { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .solo-gate .pay { flex: 1 1 12rem; border-radius: 0.75rem; background: #c4502e; color: #fff; padding: 0.875rem; font-weight: 700; min-height: 3rem; }
+      .solo-gate .back { border: 1.5px solid rgba(247,240,223,0.5); border-radius: 0.75rem; padding: 0.875rem 1.125rem; font-weight: 700; color: var(--cream); min-height: 3rem; }
+      .solo-log { margin-top: 1rem; display: grid; gap: 0.625rem; }
+      .solo-log .ask-q { justify-self: end; }
+      .solo-log .ask-a { justify-self: start; background: var(--surface); color: var(--text); }
+
       /* ---------- 택일 · 이름풀이 · 번들 ---------- */
       .tool-result { margin-top: 1.25rem; display: grid; gap: 0.75rem; }
       .tool-result-card { border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); padding: 1.125rem 1.25rem; }
@@ -503,7 +542,7 @@
       .name-cell .d { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--dim); }
 
       /* ---------- 폼 / 결과 공통 ---------- */
-      .wrap-narrow { margin: 0 auto; width: 100%; max-width: 42rem; padding: 1rem 1.375rem 4rem; }
+      .wrap-narrow { margin: 0 auto; width: 100%; max-width: 42rem; padding: 1rem 1.375rem calc(8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .back-btn { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--dim); padding: 0.625rem 0.5rem 0.625rem 0; min-height: 2.75rem; }
       .form-head { margin-top: 1rem; text-align: center; }
       .form-head .latin { color: var(--accent); margin: 0; }
@@ -1073,7 +1112,7 @@
         .faq { grid-template-columns: 1fr 1fr; align-items: start; }
         .reviews { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
         .footer { padding: 4rem 3rem 0; }
-        .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem 5rem; }
+        .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem calc(8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .bp-body { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; padding: 2rem; }
         .submit-btn, .form-note { max-width: 42rem; margin-left: auto; margin-right: auto; }
         .result-head { padding: 2rem; }
@@ -1667,10 +1706,22 @@
         if (!hit) hit = CITY_IMAGE["유럽 일주"];
         return { src: hit[0], alt: hit[1] };
       }
+      var preloadedCityImages = {};
+      function preloadCityImages(cities) {
+        (cities || []).forEach(function (city) {
+          if (!city) return;
+          var src = cityImageFor(city).src;
+          if (preloadedCityImages[src]) return;
+          preloadedCityImages[src] = true;
+          var img = new Image();
+          img.decoding = "async";
+          img.src = src;
+        });
+      }
       function stationFigureHtml(city, latin, signKo) {
         var info = cityImageFor(city);
         return '<figure class="station-figure">' +
-          '<img src="' + info.src + '" alt="' + esc(info.alt) + '" width="1680" height="1050" loading="lazy" fetchpriority="low" decoding="async" />' +
+          '<img src="' + info.src + '" alt="' + esc(info.alt) + '" width="1680" height="1050" loading="eager" fetchpriority="high" decoding="async" />' +
           '<span class="shade-b" aria-hidden="true"></span>' +
           '<figcaption class="sign">' +
             (latin ? '<span class="latin">' + esc(latin) + "</span>" : "") +
@@ -5355,6 +5406,20 @@
           .trim();
       }
 
+      // 요약이 문장 중간에서 끊겨 보이지 않게 한다. 마지막 문장이 완성되지
+      // 않았으면 완성된 문장까지만 남기고, 남길 문장이 없으면 말줄임으로 맺는다.
+      function tidySummaryText(text) {
+        var t = String(text || "").trim();
+        if (!t) return t;
+        if (/[.!?。…]["'”’)]?$/.test(t)) return t;
+        var lastEnd = Math.max(t.lastIndexOf(". "), t.lastIndexOf("! "), t.lastIndexOf("? "),
+          t.lastIndexOf("요. "), t.lastIndexOf("다. "));
+        if (lastEnd >= Math.max(80, t.length * 0.55)) {
+          return t.slice(0, lastEnd + 1).trim();
+        }
+        return t.replace(/[\s,·:;]+$/, "") + "…";
+      }
+
       // 래퍼({reading}/{data}/{result})와 문자열 JSON을 벗겨 풀이 객체를 찾는다.
       function extractReading(data) {
         var r = data;
@@ -5433,10 +5498,10 @@
         var closing = isFree ? "" : pickString(r, ["closing", "final", "lastWord", "farewell"]);
         if (reading.compat) {
           if (headline) { reading.compatData.headline = cleanBody(headline); applied++; }
-          if (summary) { reading.llmSummary = cleanBody(summary); applied++; }
+          if (summary) { reading.llmSummary = tidySummaryText(cleanBody(summary)); applied++; }
         } else {
           if (headline) { reading.result.headline = cleanBody(headline); applied++; }
-          if (summary) { reading.result.summary = cleanBody(summary); applied++; }
+          if (summary) { reading.result.summary = tidySummaryText(cleanBody(summary)); applied++; }
           if (closing) { reading.result.closing = cleanBody(closing); applied++; }
           var lucky = (!isFree && r.lucky && typeof r.lucky === "object") ? r.lucky : r;
           (isFree ? [] : ["city", "color", "item", "number", "food"]).forEach(function (k) {
@@ -5541,9 +5606,38 @@
         askPending: "",
         storageError: false,
         restoreNote: "",
-        llmRetrying: false
+        llmRetrying: false,
+        soloInput: null,
+        soloQuestion: "",
+        soloPlan: 1,
+        soloGate: false,
+        soloBusy: false
       };
       var app = document.getElementById("app");
+
+      // 검증 오류는 입력을 고치는 순간 바로 지운다. 제출을 다시 눌러야만
+      // 사라지면 이미 고쳤는데도 틀린 것처럼 보인다.
+      function clearFormErrors() {
+        var soloErr = document.getElementById("solo-error");
+        if (!state.formError && !state.dailyError &&
+            !document.querySelector(".form-error") &&
+            !(soloErr && !soloErr.hidden)) return;
+        state.formError = "";
+        state.dailyError = "";
+        document.querySelectorAll(".form-error").forEach(function (el) { el.remove(); });
+        var soloError = document.getElementById("solo-error");
+        if (soloError) { soloError.textContent = ""; soloError.hidden = true; }
+      }
+      function bindClearFormErrors(root) {
+        if (!root) return;
+        root.querySelectorAll("input, select, textarea").forEach(function (el) {
+          el.addEventListener("input", clearFormErrors);
+          el.addEventListener("change", clearFormErrors);
+        });
+        root.querySelectorAll("button[data-gender], button[data-calendar], button[data-blood], button[data-daily-cal]").forEach(function (btn) {
+          btn.addEventListener("click", clearFormErrors);
+        });
+      }
 
       /* ---------- 브라우저·휴대폰 뒤로가기 연동 ----------
          화면(view)·챕터(step)·결제 화면(paywall) 이동마다 history 항목을 쌓아
@@ -5868,7 +5962,8 @@
       function normalizeEntitlementStore(parsed) {
         var store = { version: 1, restoreToken: "", courses: {}, tools: {},
           bundle: { pending: emptyBundlePart(), byPerson: {} },
-          askUsed: {}, lastKeys: { single: "", compat: "", owner: "" } };
+          askUsed: {}, soloAsk: { credits: 0, payments: [], qa: [] },
+          lastKeys: { single: "", compat: "", owner: "" } };
         if (!parsed || typeof parsed !== "object") {
           store.restoreToken = newRestoreToken();
           return store;
@@ -5908,6 +6003,16 @@
             var n = Number(parsed.askUsed[key]);
             if (isFinite(n) && n > 0) store.askUsed[key] = Math.min(3, Math.floor(n));
           });
+        }
+        if (parsed.soloAsk && typeof parsed.soloAsk === "object") {
+          var soloCredits = Number(parsed.soloAsk.credits);
+          store.soloAsk.credits = isFinite(soloCredits) && soloCredits > 0 ? Math.floor(soloCredits) : 0;
+          store.soloAsk.payments = Array.isArray(parsed.soloAsk.payments)
+            ? parsed.soloAsk.payments.filter(function (pay) { return pay && typeof pay === "object"; }) : [];
+          store.soloAsk.qa = Array.isArray(parsed.soloAsk.qa)
+            ? parsed.soloAsk.qa.filter(function (item) {
+                return item && typeof item.q === "string" && typeof item.a === "string";
+              }).slice(-10) : [];
         }
         if (parsed.lastKeys && typeof parsed.lastKeys === "object") {
           store.lastKeys.single = String(parsed.lastKeys.single || "");
@@ -6426,7 +6531,7 @@
         return encodeRestorePayload({
           v: 1, restoreToken: store.restoreToken, courses: courses,
           tools: store.tools, bundle: store.bundle,
-          askUsed: store.askUsed, lastKeys: store.lastKeys
+          askUsed: store.askUsed, soloAsk: store.soloAsk, lastKeys: store.lastKeys
         });
       }
       function mergePaymentsInto(target, payments) {
@@ -6498,6 +6603,14 @@
         Object.keys(incoming.askUsed).forEach(function (key) {
           store.askUsed[key] = Math.max(store.askUsed[key] || 0, incoming.askUsed[key]);
         });
+        store.soloAsk.credits = Math.max(store.soloAsk.credits || 0, incoming.soloAsk.credits || 0);
+        mergePaymentsInto(store.soloAsk.payments, incoming.soloAsk.payments);
+        incoming.soloAsk.qa.forEach(function (item) {
+          if (!store.soloAsk.qa.some(function (x) { return x.q === item.q && x.a === item.a; })) {
+            store.soloAsk.qa.push(item);
+          }
+        });
+        store.soloAsk.qa = store.soloAsk.qa.slice(-10);
         if (incoming.lastKeys.single) store.lastKeys = incoming.lastKeys;
         // 주문 기록과 짝을 맞추기 위해 가져온 토큰을 이 브라우저 토큰으로 쓴다.
         if (incoming.restoreToken) store.restoreToken = incoming.restoreToken;
@@ -6835,6 +6948,30 @@
           "</div>";
       }
 
+      // 이름풀이·택일처럼 링크에 개인정보가 없는 결과도 같은 구성으로 공유한다:
+      // 공유하기 + 결과 링크 복사. 결과 내용은 공유 문구에 담고 링크는 첫 화면이다.
+      function simpleShareBarHtml() {
+        return '<div class="share-bar">' +
+          '<button type="button" class="share-btn kakao" data-simple-share="kakao" aria-label="결과 공유하기">' +
+          icon("message", "icon-sm") + '<span data-share-label>공유하기</span></button>' +
+          '<button type="button" class="share-btn link" data-simple-share="link" aria-label="결과 링크 복사하기">' +
+          icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button>' +
+          "</div>";
+      }
+      function bindSimpleShare(title, text) {
+        app.querySelectorAll("[data-simple-share]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.getAttribute("data-simple-share") === "kakao") {
+              shareResult(btn, title, text, SITE_URL);
+            } else {
+              copyText(SITE_URL).then(function (ok) {
+                flashButtonLabel(btn, ok ? "링크 복사했어요" : "복사하지 못했어요");
+              });
+            }
+          });
+        });
+      }
+
       /* ---------- 오늘의 운세 ----------
          오늘 일진(日辰)과 승객님 일주의 십신·지지 관계로 읽는다.
          같은 생년월일이면 그날 하루는 같은 운세가 나온다. */
@@ -6986,9 +7123,11 @@
             '<div class="daily-lucky"><span>행운의 색 · ' + esc(f.luckyColor) + "</span><span>행운의 숫자 · " + f.luckyNumber + "</span>" +
             "<span>좋은 시간 · " + esc(f.luckyTime) + "</span><span>챙길 것 · " + esc(f.luckyItem) + "</span></div>" +
             '<p class="daily-advice"><strong>차장님의 한마디.</strong> ' + esc(f.advice) + "</p>" +
-            '<div class="daily-share"><button type="button" class="share-btn kakao" id="daily-share-btn" aria-label="오늘의 운세 공유하기">' +
+            '<div class="daily-share"><button type="button" class="share-btn kakao" data-daily-share="kakao" aria-label="오늘의 운세 공유하기">' +
             icon("message", "icon-sm") + '<span data-share-label>공유하기</span></button>' +
-            '<a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기" style="margin-left:.5rem">' + icon("train", "icon-sm") + '내 사주 보러 가기</a></div>' +
+            '<button type="button" class="share-btn link" data-daily-share="link" aria-label="오늘의 운세 링크 복사하기">' +
+            icon("link", "icon-sm") + '<span data-share-label>결과 링크 복사</span></button>' +
+            '<a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기">' + icon("train", "icon-sm") + '내 사주 보러 가기</a></div>' +
             "</div>";
         } else {
           resultHtml = '<div class="daily-result daily-result-empty"><p style="margin:0;font-size:.9375rem;line-height:1.7;color:#6b6a5e">' +
@@ -7063,17 +7202,27 @@
         }, Math.max(1000, nextMidnightKst - Date.now() + 1000));
       }
       function bindDailyShare() {
-        var shareBtn = document.getElementById("daily-share-btn");
-        if (shareBtn && state.daily) shareBtn.addEventListener("click", function () {
-          var f = state.daily;
-          shareResult(shareBtn, "인생노선 오늘의 운세",
-            "[인생노선] 오늘의 운세 " + f.score + "점 — " + f.headline +
-            "\n행운의 색 " + f.luckyColor + " · 숫자 " + f.luckyNumber + " · 좋은 시간 " + f.luckyTime +
-            "\n생년월일만 넣으면 오늘 운세 무료로 볼 수 있어요.",
-            SITE_URL);
+        if (!state.daily) return;
+        app.querySelectorAll("[data-daily-share]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var f = state.daily;
+            if (!f) return;
+            if (btn.getAttribute("data-daily-share") === "link") {
+              copyText(SITE_URL).then(function (ok) {
+                flashButtonLabel(btn, ok ? "링크 복사했어요" : "복사하지 못했어요");
+              });
+              return;
+            }
+            shareResult(btn, "인생노선 오늘의 운세",
+              "[인생노선] 오늘의 운세 " + f.score + "점 — " + f.headline +
+              "\n행운의 색 " + f.luckyColor + " · 숫자 " + f.luckyNumber + " · 좋은 시간 " + f.luckyTime +
+              "\n생년월일만 넣으면 오늘 운세 무료로 볼 수 있어요.",
+              SITE_URL);
+          });
         });
       }
       function bindDaily() {
+        bindClearFormErrors(app);
         scheduleDailyRollover();
         var calType = (state.dailyInput || state.input || {}).calendarType === "lunar" ? "lunar" : "solar";
         var dailyYear = document.getElementById("daily-year");
@@ -7174,7 +7323,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력한 정보는 풀이를 만드는 데만 써요. 풀이는 잠깐 보관될 수 있어요. 공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원, 질문 1회 3,900원·3회 9,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div></footer>";
       }
@@ -7297,7 +7446,7 @@
               '<div class="reason-chips">' + d.reasons.map(function (r) {
                 return '<span class="reason-chip' + (r.indexOf("충") >= 0 || r.indexOf("기신") >= 0 ? " bad" : "") + '">' + esc(r) + "</span>";
               }).join("") + "</div></article>";
-          }).join("") + "</div>";
+          }).join("") + "</div>" + simpleShareBarHtml();
         }
         app.innerHTML =
           '<main class="wrap-narrow">' +
@@ -7321,6 +7470,14 @@
           resultHtml +
           siteFooter() + "</main>";
         bindPersonForm("p1", state.input);
+        bindClearFormErrors(app);
+        if (state.taekil && state.taekil.days && state.taekil.days.length) {
+          var topDay = state.taekil.days[0];
+          bindSimpleShare("인생노선 택일",
+            "[인생노선] " + TAEKIL_PURPOSES[state.taekil.purpose].label + " 택일 1순위: " +
+            topDay.year + "년 " + topDay.month + "월 " + topDay.day + "일 (" + topDay.weekday + ") " +
+            topDay.pillar.ko + "일 · " + topDay.score + "점\n생년월일로 길일 3일을 골라줘요.");
+        }
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         document.getElementById("taekil-btn").addEventListener("click", function () {
           var purposeValue = document.getElementById("taekil-purpose").value;
@@ -7469,7 +7626,7 @@
             (r.surnameLength === 2 ? "<p>복성 " + esc(r.name.slice(0, 2)) + "을 성으로 보고 계산했어요.</p>" : "") +
             (r.name.length === 2 ? "<p>두 글자 이름은 수리 격이 서로 겹쳐서 나와요.</p>" : "") +
             "<p>한글 획수 기준이에요. 한자 이름은 한자 획수로 봐야 정확해요.</p>" +
-            "</article></div>";
+            "</article></div>" + simpleShareBarHtml();
         }
         app.innerHTML =
           '<main class="wrap-narrow">' +
@@ -7518,6 +7675,13 @@
         document.getElementById("name-input").addEventListener("keydown", function (e) {
           if (e.key === "Enter") { e.preventDefault(); submitName(); }
         });
+        bindClearFormErrors(app);
+        if (r && !r.error && isToolPaid("name", r.name)) {
+          bindSimpleShare("인생노선 이름풀이",
+            "[인생노선] 이름풀이 " + r.name + " · " + r.score + "점\n" +
+            r.grids.map(function (g) { return g.name + " " + g.value + "획(" + g.verdict + ")"; }).join(" · ") +
+            "\n이름 획수로 운세를 봐줘요.");
+        }
       }
 
       /* ---------- 골라담기 번들 ---------- */
@@ -7542,11 +7706,11 @@
           var isFullOwned = fullOwned.indexOf(meta.id) >= 0;
           var isOwned = isBundleOwnedCourse || isFullOwned;
           var on = selected.indexOf(meta.id) >= 0;
-          var ownedLabel = isBundleOwnedCourse ? " · 열림" : isFullOwned ? " · 이미 전체 결제함" : "";
+          var ownedLabel = isOwned ? '<span class="owned-badge">구매 완료</span>' : "";
           return '<button type="button" class="bundle-option' + (isOwned ? " owned" : on ? " on" : "") +
             '" data-bundle="' + meta.id + '"' + (isOwned ? " disabled" : "") +
             ' aria-pressed="' + (isOwned || on) + '" aria-label="' + esc(meta.label) +
-            (isOwned ? " 이미 열림" : on ? " 선택 해제" : " 선택") + '">' +
+            (isOwned ? " 구매 완료" : on ? " 선택 해제" : " 선택") + '">' +
             '<span class="box">' + icon("check", "icon-sm") + "</span>" +
             '<span><span class="bt">' + esc(meta.label) + ownedLabel + '</span><br /><span class="bd">' +
             esc(meta.route) + " · " + (meta.sections.length + 3) + "챕터 · 전체 풀이 " + esc(meta.price) + "</span></span></button>";
@@ -7562,7 +7726,7 @@
           '<h2 class="serif">골라담기</h2><p class="desc">2개 20%, 3개 이상 30% 할인돼요. 열린 코스는 처음 입력한 분 기준으로 묶여요.</p></div>' +
           '<div class="bundle-options">' + options + "</div>" +
           '<section class="bundle-summary" aria-label="번들 가격">' +
-          (owned.length ? "<p><span>이미 열린 코스</span><span>" + esc(ownedLabels.join(" · ")) + "</span></p>" : "") +
+          (owned.length ? "<p><span>구매 완료한 코스</span><span>" + esc(ownedLabels.join(" · ")) + "</span></p>" : "") +
           "<p><span>새로 고른 코스</span><span>" + selected.length + "개</span></p>" +
           "<p><span>합계</span><span>" + won(price.base) + "</span></p>" +
           (price.rate ? "<p><span>할인 " + Math.round(price.rate * 100) + "%</span><span>-" + won(price.saved) + "</span></p>" : "") +
@@ -7572,7 +7736,7 @@
           (selected.length === 1 ? "<p style=\"margin-top:.625rem;color:var(--cream-dim)\">하나 더 고르면 20% 할인돼요.</p>" : "") +
           "</section>" +
           (owned.length
-            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">열린 코스는 새로고침해도 그대로 열려요. 아래에서 바로 시작하세요.</p>' +
+            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">구매 완료한 코스는 새로고침해도 그대로 열려요. 아래에서 바로 시작하세요.</p>' +
               '<div class="bundle-start-row">' + owned.map(function (id) {
                 var meta = ALL_CATEGORIES.filter(function (c) { return c.id === id; })[0];
                 return '<button type="button" class="bundle-start-btn" data-bundle-start="' + id +
@@ -7637,6 +7801,209 @@
         }, { threshold: 0 });
         homeCtaObserver.observe(courses);
       }
+
+      /* ---------- 하나만 물어보기 ---------- */
+      var SOLO_PLANS = { 1: 3900, 3: 9900 };
+      function soloStore() { return loadEntitlementStore().soloAsk; }
+      function soloAskSectionHtml() {
+        var solo = soloStore();
+        var log = solo.qa.map(function (item) {
+          return '<div class="ask-q">' + esc(item.q) + '</div><div class="ask-a">' + esc(item.a) + "</div>";
+        }).join("");
+        if (state.soloBusy && state.soloQuestion) {
+          log += '<div class="ask-q">' + esc(state.soloQuestion) + "</div>" +
+            '<div class="ask-a ask-pending" role="status">답변 받는 중…</div>';
+        }
+        return '<section class="section" id="solo-ask">' +
+          '<div class="section-head"><h2 class="serif">하나만 물어보기</h2>' +
+          '<span class="note">1회 3,900원 · 3회 9,900원</span></div>' +
+          personFormHtml("solo", "", state.soloInput || state.input, { minimal: true, compact: true }) +
+          '<textarea class="solo-question" id="solo-question" maxlength="300" rows="3" ' +
+          'placeholder="질문" aria-label="질문">' + esc(state.soloQuestion || "") + "</textarea>" +
+          (solo.credits > 0
+            ? '<p class="solo-remain">남은 질문 ' + solo.credits + "회</p>"
+            : '<div class="solo-plans" role="group" aria-label="질문 횟수">' +
+              [1, 3].map(function (n) {
+                return '<button type="button" class="solo-plan' + (state.soloPlan === n ? " on" : "") +
+                  '" data-solo-plan="' + n + '" aria-pressed="' + (state.soloPlan === n) +
+                  '" aria-label="' + n + "회 " + won(SOLO_PLANS[n]) + '"><span class="t">' + n + "회</span>" +
+                  '<span class="p">' + won(SOLO_PLANS[n]) + "</span></button>";
+              }).join("") + "</div>") +
+          '<p class="solo-error" id="solo-error" role="alert" style="margin-top:.75rem" hidden></p>' +
+          '<button type="button" class="solo-submit" id="solo-submit" ' + (state.soloBusy ? "disabled " : "") +
+          'aria-label="답변 받기">' + (state.soloBusy ? "답변 받는 중…" : "답변 받기") + "</button>" +
+          '<div class="solo-gate" id="solo-gate"' + (state.soloGate && !solo.credits ? "" : " hidden") + ">" +
+          '<p id="solo-gate-price">' + state.soloPlan + "회 · " + won(SOLO_PLANS[state.soloPlan]) + "</p>" +
+          '<div class="row"><button type="button" class="pay" id="solo-pay">결제하고 답변 받기</button>' +
+          '<button type="button" class="back" id="solo-gate-back">뒤로</button></div></div>' +
+          (log ? '<div class="solo-log" id="solo-log">' + log + "</div>" : "") +
+          "</section>";
+      }
+      function soloShowError(message) {
+        var el = document.getElementById("solo-error");
+        if (!el) return;
+        el.textContent = message || "";
+        el.hidden = !message;
+        if (message) el.scrollIntoView({ block: "center" });
+      }
+      function soloValidate() {
+        var r = readPersonForm("solo");
+        var qEl = document.getElementById("solo-question");
+        var question = qEl ? qEl.value.trim() : "";
+        state.soloQuestion = question;
+        if (r.error) {
+          state.soloInput = r.partial;
+          var p = r.partial || {};
+          soloShowError(p.gender !== "male" && p.gender !== "female" ? "성별 골라주세요"
+            : !p.year || !p.month || !p.day ? "생년월일 골라주세요" : "시간 골라주세요");
+          return null;
+        }
+        state.soloInput = r.input;
+        state.input = r.input;
+        if (question.length < 5) { soloShowError("질문 적어주세요"); if (qEl) qEl.focus(); return null; }
+        var person = buildPerson(r.input);
+        if (person.error) { soloShowError("생년월일 확인해주세요"); return null; }
+        person.ctx = analyze(person.chart, person.meta);
+        soloShowError("");
+        return { input: r.input, question: question, person: person };
+      }
+      function recordSoloPayment(plan) {
+        // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+        var store = loadEntitlementStore();
+        var payment = { product: "soloAsk", plan: plan, amount: SOLO_PLANS[plan],
+          orderId: newOrderId(), restoreToken: restoreToken(), at: Date.now() };
+        store.soloAsk.payments.push(payment);
+        store.soloAsk.credits += plan;
+        saveEntitlementStore();
+        return payment;
+      }
+      function requestSoloAnswer(valid) {
+        var solo = soloStore();
+        if (state.soloBusy || solo.credits < 1) return;
+        state.soloBusy = true;
+        state.soloGate = false;
+        renderHome();
+        var sec = document.getElementById("solo-ask");
+        if (sec) sec.scrollIntoView({ block: "start" });
+        function finish(answer) {
+          state.soloBusy = false;
+          if (answer) {
+            var store = loadEntitlementStore();
+            store.soloAsk.credits = Math.max(0, store.soloAsk.credits - 1);
+            store.soloAsk.qa.push({ q: valid.question, a: tidySummaryText(cleanBody(answer)), at: Date.now() });
+            store.soloAsk.qa = store.soloAsk.qa.slice(-10);
+            saveEntitlementStore();
+            state.soloQuestion = "";
+            renderHome();
+            var log = document.getElementById("solo-log");
+            if (log) log.scrollIntoView({ block: "center" });
+          } else {
+            renderHome();
+            var s2 = document.getElementById("solo-ask");
+            if (s2) s2.scrollIntoView({ block: "start" });
+            soloShowError("답변 실패. 다시 눌러주세요");
+          }
+        }
+        var payload;
+        try {
+          var last = solo.payments[solo.payments.length - 1] || {};
+          payload = {
+            payload: askPersonPayload(valid.person),
+            question: valid.question +
+              "\n\n[답변 형식] 결론 한 줄. 근거: 사주 근거 구체적으로. 시기: 연도와 월. 행동: 지금 할 것. 순서대로, 짧고 구체적으로.",
+            course: "solo",
+            courseLabel: "하나만 물어보기",
+            payment: { product: "soloAsk", orderId: last.orderId || "",
+              amountPaid: last.amount || 0, restoreToken: restoreToken() }
+          };
+        } catch (e) { finish(""); return; }
+        var host = window.location.hostname;
+        var endpoint = (host === "insaeng-noseon.vercel.app" || host === "localhost" || host === "127.0.0.1")
+          ? "/api/question" : "https://insaeng-noseon.vercel.app/api/question";
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timedOut = false;
+        var timer = setTimeout(function () {
+          timedOut = true;
+          if (controller) controller.abort();
+        }, 90000);
+        var options = { method: "POST", cache: "no-store",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+        if (controller) options.signal = controller.signal;
+        function attempt(retried) {
+          fetch(endpoint, options).then(function (res) {
+            return res.text().then(function (text) { return { ok: res.ok, status: res.status, text: text }; });
+          }).then(function (r) {
+            var answer = r.ok ? extractAskAnswer(r.text) : "";
+            if (answer) { clearTimeout(timer); finish(answer); return; }
+            if (!retried && r.status >= 500 && !timedOut) {
+              setTimeout(function () { attempt(true); }, 1200);
+              return;
+            }
+            clearTimeout(timer);
+            finish("");
+          }, function () {
+            if (!retried && !timedOut) { setTimeout(function () { attempt(true); }, 1200); return; }
+            clearTimeout(timer);
+            finish("");
+          });
+        }
+        attempt(false);
+      }
+      function bindSoloAsk() {
+        if (!document.getElementById("solo-ask")) return;
+        bindPersonForm("solo", state.soloInput || state.input);
+        document.getElementById("solo-ask").querySelectorAll("input, select, textarea").forEach(function (el) {
+          el.addEventListener("input", function () { soloShowError(""); });
+          el.addEventListener("change", function () { soloShowError(""); });
+        });
+        document.getElementById("solo-ask").querySelectorAll("button[data-gender], button[data-calendar]").forEach(function (btn) {
+          btn.addEventListener("click", function () { soloShowError(""); });
+        });
+        var qEl = document.getElementById("solo-question");
+        if (qEl) qEl.addEventListener("input", function () {
+          state.soloQuestion = qEl.value;
+          soloShowError("");
+        });
+        app.querySelectorAll("[data-solo-plan]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.soloPlan = Number(btn.getAttribute("data-solo-plan")) || 1;
+            app.querySelectorAll("[data-solo-plan]").forEach(function (b) {
+              var on = b === btn;
+              b.classList.toggle("on", on);
+              b.setAttribute("aria-pressed", String(on));
+            });
+            var price = document.getElementById("solo-gate-price");
+            if (price) price.textContent = state.soloPlan + "회 · " + won(SOLO_PLANS[state.soloPlan]);
+          });
+        });
+        var submit = document.getElementById("solo-submit");
+        if (submit) submit.addEventListener("click", function () {
+          if (state.soloBusy) return;
+          var valid = soloValidate();
+          if (!valid) return;
+          if (soloStore().credits > 0) { requestSoloAnswer(valid); return; }
+          state.soloGate = true;
+          var gate = document.getElementById("solo-gate");
+          if (gate) { gate.hidden = false; gate.scrollIntoView({ block: "center" }); }
+          var pay = document.getElementById("solo-pay");
+          if (pay) pay.focus();
+        });
+        var gateBack = document.getElementById("solo-gate-back");
+        if (gateBack) gateBack.addEventListener("click", function () {
+          state.soloGate = false;
+          var gate = document.getElementById("solo-gate");
+          if (gate) gate.hidden = true;
+        });
+        var payBtn = document.getElementById("solo-pay");
+        if (payBtn) payBtn.addEventListener("click", function () {
+          if (state.soloBusy) return;
+          var valid = soloValidate();
+          if (!valid) return;
+          recordSoloPayment(state.soloPlan);
+          requestSoloAnswer(valid);
+        });
+      }
+
       function renderHome() {
         var WHEN = {
           total: "인생 방향 막막할 때", love: "그 사람 마음 궁금할 때",
@@ -7739,6 +8106,7 @@
                 '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르기</a></div>" +
               "</div></div></section>" +
 
+          soloAskSectionHtml() +
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">전체 코스</h2></div>' +
@@ -7794,12 +8162,14 @@
             if (meta) { state.category = meta; state.formError = ""; go("form"); }
           });
         });
+        bindSoloAsk();
         bindDaily();
       }
 
       /* ---------- 입력 폼 ---------- */
       function personFormHtml(prefix, title, initial, options) {
         var minimal = !!(options && options.minimal);
+        var compact = !!(options && options.compact);
         var v = initial || {};
         var lp = title ? title.split("·")[1].trim() + " " : "";
         var years = "";
@@ -7835,7 +8205,7 @@
             '<button type="button" class="toggle-btn' + (v.gender === "female" ? " active" : "") + '" data-gender="' + prefix + ':female" aria-pressed="' + (v.gender === "female") + '" aria-label="' + lp + '여성 선택">여성</button>' +
             '<button type="button" class="toggle-btn' + (v.gender === "male" ? " active" : "") + '" data-gender="' + prefix + ':male" aria-pressed="' + (v.gender === "male") + '" aria-label="' + lp + '남성 선택">남성</button>' +
             "</div>" +
-            (v.gender === "female" || v.gender === "male" ? "" :
+            (compact || v.gender === "female" || v.gender === "male" ? "" :
               '<p class="field-hint" id="' + prefix + '-gender-hint">대운 계산에 필요해요.</p>') +
             "</div>" +
 
@@ -7856,7 +8226,7 @@
             '<select class="select" id="' + prefix + '-hour" aria-required="true" aria-label="' + lp + '태어난 시"><option value="">시 선택</option>' +
             '<option value="unknown"' + (v.hour === null && initial ? " selected" : "") + ">시간 모름</option>" + hours + "</select>" +
             '<select class="select" id="' + prefix + '-minute" aria-label="' + lp + '태어난 분">' + minutes + "</select>" +
-            '</div><p class="field-hint">시간을 모르면 ‘시간 모름’을 고르세요. 그래도 큰 흐름은 볼 수 있어요.</p></div>' +
+            "</div>" + (compact ? "" : '<p class="field-hint">시간을 모르면 ‘시간 모름’을 고르세요. 그래도 큰 흐름은 볼 수 있어요.</p>') + "</div>" +
 
             (minimal ? "" :
             '<div><span class="field-label">BLOOD TYPE · 혈액형 (선택)</span>' +
@@ -7866,9 +8236,10 @@
             '<select class="select" id="' + prefix + '-mbti" aria-label="' + lp + 'MBTI">' + mbtiOptions + "</select>" +
             '<p class="field-hint">넣으면 풀이가 더 입체적이 돼요.</p></div>') +
           "</div>" +
+          (compact ? "" :
           '<div class="perforation"></div>' +
           '<div class="bp-foot"><div class="barcode" aria-hidden="true"></div>' +
-          '<div class="seat"><p>SEAT · 차장님 맞은편</p></div></div>' +
+          '<div class="seat"><p>SEAT · 차장님 맞은편</p></div></div>') +
           "</section>";
       }
 
@@ -7932,6 +8303,7 @@
           btn.addEventListener("click", syncDays);
         });
         syncDays();
+        bindClearFormErrors(app);
       }
 
       function readPersonForm(prefix) {
@@ -8246,6 +8618,9 @@
         if (product === "full") {
           // 낼 금액은 기록 전에 계산한다(이미 낸 돈 차감 반영).
           recordCoursePayment(reading, "full", "", upgradePrice());
+          // 미리보기로 마지막 역까지 가 있었어도, 방금 열린 첫 챕터부터 보여준다.
+          state.paywall = false;
+          state.step = FREE_PAGES;
           unlockFullReading(reading);
         }
       }
@@ -8506,7 +8881,7 @@
           '<p class="sub" id="photocard-status" role="status" aria-live="polite"></p>' +
           '<div class="photocard-actions">' +
           '<button type="button" class="download-btn" id="download-card" aria-label="포토카드 이미지 저장하기">' +
-          icon("download", "icon-sm") + "포토카드 저장하기</button></div>" +
+          icon("download", "icon-sm") + '<span id="download-card-label">포토카드 저장하기</span></button></div>' +
           '<p class="sub" style="font-size:.75rem">저장이 안 되면 이미지를 길게 눌러 저장하세요. 결과 링크는 아래 공유하기로 보낼 수 있어요.</p></section>';
       }
 
@@ -9212,7 +9587,12 @@
           sentence += " " + next[0];
         }
         var limit = maxLen || 200;
-        if (sentence.length > limit) sentence = sentence.slice(0, limit).trim() + "…";
+        if (sentence.length > limit) {
+          var cut = sentence.slice(0, limit);
+          var lastSpace = cut.lastIndexOf(" ");
+          if (lastSpace > limit * 0.6) cut = cut.slice(0, lastSpace);
+          sentence = cut.replace(/[\s,·:;]+$/, "") + "…";
+        }
         return sentence;
       }
       function blurLinesHtml() {
@@ -9574,6 +9954,16 @@
         if (!reading) { go("home"); return; }
         if (reading.compat) renderCompatResult(reading);
         else renderSingleResult(reading);
+        // 다음 정차역 사진을 미리 받아, 넘겼을 때 빈 화면이 보이지 않게 한다.
+        var secs = reading.compat ? reading.sections : reading.result.sections;
+        var idx = state.step - 2;
+        preloadCityImages([
+          reading.cityMatch && reading.cityMatch[0] ? reading.cityMatch[0].city.city : "",
+          secs[idx] ? secs[idx].city : "",
+          secs[idx + 1] ? secs[idx + 1].city : "",
+          secs[idx + 2] ? secs[idx + 2].city : "",
+          "종착역"
+        ]);
         navCacheReading();
         navAfterResultRender();
       }
@@ -9624,7 +10014,7 @@
             "</section>" +
             '<div class="daymaster-figure">' + stationFigureHtml(dm.city, dm.latin, dm.city + "의 " + dm.nickname) + "</div>" +
             '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님 한마디</h3><p>' + esc(result.summary) + "</p></section>" +
+            '<h3 class="serif">차장님 한마디</h3><p>' + esc(tidySummaryText(result.summary)) + "</p></section>" +
             pastCheckHtml(deepOf(person.ctx).past, "past-" + (reading._navId || 0) + "-" + cat.id,
               "과거 세 장면, 맞는지 먼저 확인해요",
               "기억나는 대로 눌러보세요. 맞는지부터 확인할게요.") +
@@ -9733,7 +10123,7 @@
             (teaserParts.length ? teaserParts.join(". ") + ". " : "") +
             "두 사람의 과거 장면부터 맞춰봐요. " +
             "가장 조심할 해는 " + a.meta.name + "님이 " + badLuckOf(a.ctx).worst.year + "년, " + b.meta.name + "님이 " + badLuckOf(b.ctx).worst.year + "년이에요. 어떻게 지나가면 좋을지는 전체 풀이에서 알려줘요.";
-          if (reading.llmSummary) teaser = esc(reading.llmSummary);
+          if (reading.llmSummary) teaser = reading.llmSummary;
           page =
             '<section class="boarding fade-rise" style="margin-top:1rem">' +
               '<div class="bp-head"><span class="left">' + icon("users", "icon-sm") + esc(cat.label) + "</span>" +
@@ -9750,7 +10140,7 @@
             "</section>" +
             '<div class="grid-2" style="margin-top:1.5rem">' + personCard(a) + personCard(b) + "</div>" +
             '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님 한마디</h3><p>' + esc(teaser) + "</p></section>" +
+            '<h3 class="serif">차장님 한마디</h3><p>' + esc(tidySummaryText(teaser)) + "</p></section>" +
             pastCheckHtml([
               pastA ? Object.assign({}, pastA, { event: a.meta.name + "님 — " + pastA.event }) : null,
               pastB ? Object.assign({}, pastB, { event: b.meta.name + "님 — " + pastB.event }) : null
@@ -10124,7 +10514,10 @@
             if (status) status.textContent = "";
           }
           if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(done);
+            var finished = false;
+            var finishOnce = function () { if (!finished) { finished = true; done(); } };
+            document.fonts.ready.then(finishOnce, finishOnce);
+            setTimeout(finishOnce, 1500);
           } else done();
         };
         img.onerror = function () {
@@ -10138,28 +10531,84 @@
 
       function downloadPhotocard() {
         var canvas = document.getElementById("photocard");
-        if (!canvas) return;
-        if (canvas.dataset.ready !== "1") {
-          var status = document.getElementById("photocard-status");
-          if (status) status.textContent = "사진을 불러오는 중이에요. 잠시 뒤 다시 눌러주세요.";
-          return;
+        var btn = document.getElementById("download-card");
+        var label = document.getElementById("download-card-label");
+        var status = document.getElementById("photocard-status");
+        if (!canvas || (btn && btn.disabled)) return;
+        function setStatus(text) { if (status) status.textContent = text; }
+        function finish(ok, message) {
+          if (btn) btn.disabled = false;
+          if (label) label.textContent = ok ? "저장 완료" : "포토카드 저장하기";
+          setStatus(message);
+          if (ok) setTimeout(function () {
+            if (label && document.contains(label)) label.textContent = "포토카드 저장하기";
+          }, 3000);
         }
-        function save(url) {
+        if (btn) btn.disabled = true;
+        if (label) label.textContent = "저장하는 중…";
+        setStatus("포토카드 저장하는 중…");
+
+        function saveBlob(blob) {
+          var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
+          var canDownload = "download" in a;
           a.href = url;
-          a.download = "insaeng-noseon-photocard.png";
+          if (canDownload) a.download = "insaeng-noseon-photocard.png";
+          else { a.target = "_blank"; a.rel = "noopener"; }
           document.body.appendChild(a);
           a.click();
           a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          finish(true, canDownload
+            ? "포토카드를 저장했어요. 다운로드 폴더를 확인해주세요."
+            : "포토카드를 새 창으로 열었어요. 이미지를 길게 눌러 저장해주세요.");
         }
-        if (canvas.toBlob) {
-          canvas.toBlob(function (blob) {
-            if (blob) { var url = URL.createObjectURL(blob); save(url); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); }
-            else save(canvas.toDataURL("image/png"));
-          }, "image/png");
-        } else {
-          save(canvas.toDataURL("image/png"));
+        function saveCanvas() {
+          try {
+            if (canvas.toBlob) {
+              canvas.toBlob(function (blob) {
+                if (!blob) { finish(false, "저장하지 못했어요. 이미지를 길게 눌러 저장해주세요."); return; }
+                // 휴대폰에서는 파일 공유 시트가 사진 앱 저장까지 이어진다.
+                var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+                if (coarse && navigator.share && navigator.canShare && typeof File !== "undefined") {
+                  var file = new File([blob], "insaeng-noseon-photocard.png", { type: "image/png" });
+                  if (navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file], title: "인생노선 포토카드" }).then(function () {
+                      finish(true, "공유했어요. 사진 앱에 저장하려면 공유 메뉴에서 이미지 저장을 골라주세요.");
+                    }, function (err) {
+                      if (err && err.name === "AbortError") finish(false, "저장을 취소했어요.");
+                      else saveBlob(blob);
+                    });
+                    return;
+                  }
+                }
+                saveBlob(blob);
+              }, "image/png");
+            } else {
+              var a = document.createElement("a");
+              a.href = canvas.toDataURL("image/png");
+              a.download = "insaeng-noseon-photocard.png";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              finish(true, "포토카드를 저장했어요. 다운로드 폴더를 확인해주세요.");
+            }
+          } catch (e) {
+            finish(false, "저장하지 못했어요. 이미지를 길게 눌러 저장해주세요.");
+          }
         }
+        // 사진이 아직 안 붙었으면 잠깐 기다렸다가, 그래도 안 되면 지금 화면으로 저장한다.
+        if (canvas.dataset.ready === "1") { saveCanvas(); return; }
+        setStatus("도시 사진을 불러오는 중이에요. 준비되면 바로 저장할게요…");
+        var waited = 0;
+        var timer = setInterval(function () {
+          waited += 200;
+          if (!document.contains(canvas)) { clearInterval(timer); return; }
+          if (canvas.dataset.ready === "1" || waited >= 4000) {
+            clearInterval(timer);
+            saveCanvas();
+          }
+        }, 200);
       }
 
       loadEntitlementStore();
