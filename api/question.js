@@ -72,7 +72,10 @@ export default async function handler(req, res) {
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 1200,
+        // 1200이면 사고 토큰까지 겹쳐 JSON이 중간에 끊겨 파싱이 실패했다
+        // (라이브에서 502 {"error":"llm"} 재현). 답변 300~600자가
+        // 끝까지 나오도록 풀이 free 단계와 같은 수준으로 올린다.
+        max_tokens: 3000,
         temperature: 1,
         system: SYSTEM,
         messages: [{
@@ -86,10 +89,22 @@ export default async function handler(req, res) {
       console.error('anthropic error', r.status, data && data.error && data.error.type);
       return res.status(502).json({ error: 'llm' });
     }
-    const text = (data.content || []).map(c => c.text || '').join('');
-    const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
-    if (!json || typeof json.answer !== 'string' || !json.answer.trim()) return res.status(502).json({ error: 'llm' });
-    return res.status(200).json({ answer: json.answer.trim() });
+    if (data.stop_reason === 'max_tokens') console.error('question truncated at max_tokens');
+    const text = (data.content || []).map(c => c.text || '').join('').trim();
+    // JSON이 깨졌거나 끊겼어도 답변 본문은 건진다. 멀쩡한 답을 버리고
+    // 502를 내면 손님에게는 질문만 먹고 답이 안 온 것으로 보인다.
+    let answer = '';
+    try {
+      const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      if (json && typeof json.answer === 'string') answer = json.answer.trim();
+    } catch { /* 아래 폴백으로 */ }
+    if (!answer) {
+      const m = text.match(/"answer"\s*:\s*"([\s\S]*)/);
+      if (m) answer = m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/"\s*}?\s*$/, '').trim();
+    }
+    if (!answer && text && !text.startsWith('{')) answer = text;
+    if (!answer) return res.status(502).json({ error: 'llm' });
+    return res.status(200).json({ answer });
   } catch (e) {
     console.error('question failed', e && e.message);
     return res.status(502).json({ error: 'llm' });
