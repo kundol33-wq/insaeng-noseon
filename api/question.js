@@ -9,6 +9,7 @@ const DAILY_LLM_CAP = Number(process.env.DAILY_QUESTION_CAP) || 200;
 const hits = new Map();
 let globalDay = { key: '', count: 0 };
 
+// 성공한 호출만 쿼터를 쓴다. 실패하면 refundQuota로 되돌린다.
 function rateLimited(ip) {
   const now = Date.now();
   const arr = (hits.get(ip) || []).filter(t => now - t < 24 * 3600_000);
@@ -16,12 +17,22 @@ function rateLimited(ip) {
   const lastHour = arr.filter(t => now - t < 3600_000).length;
   if (lastMinute >= 3 || lastHour >= 12 || arr.length >= 30) {
     hits.set(ip, arr);
-    return true;
+    return 0;
   }
   arr.push(now);
   hits.set(ip, arr);
   while (hits.size > 5000) hits.delete(hits.keys().next().value);
-  return false;
+  return now;
+}
+
+function refundQuota(ip, ts) {
+  if (ts) {
+    const arr = hits.get(ip) || [];
+    const i = arr.indexOf(ts);
+    if (i >= 0) arr.splice(i, 1);
+    hits.set(ip, arr);
+  }
+  if (globalDay.count > 0) globalDay.count -= 1;
 }
 
 function globalCapReached() {
@@ -61,10 +72,14 @@ export default async function handler(req, res) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(500).json({ error: 'no key' });
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0]).trim() || 'unknown';
-  if (rateLimited(ip) || globalCapReached()) return res.status(429).json({ error: 'rate' });
+  const quotaTs = rateLimited(ip);
+  if (!quotaTs || globalCapReached()) {
+    if (quotaTs) refundQuota(ip, quotaTs);
+    return res.status(429).json({ error: 'rate' });
+  }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 90_000);
+  const timer = setTimeout(() => controller.abort(), 75_000) // 프론트 90초보다 짧게;
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -87,6 +102,7 @@ export default async function handler(req, res) {
     const data = await r.json().catch(() => null);
     if (!r.ok || !data) {
       console.error('anthropic error', r.status, data && data.error && data.error.type);
+      refundQuota(ip, quotaTs);
       return res.status(502).json({ error: 'llm' });
     }
     if (data.stop_reason === 'max_tokens') console.error('question truncated at max_tokens');
@@ -103,10 +119,11 @@ export default async function handler(req, res) {
       if (m) answer = m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/"\s*}?\s*$/, '').trim();
     }
     if (!answer && text && !text.startsWith('{')) answer = text;
-    if (!answer) return res.status(502).json({ error: 'llm' });
+    if (!answer) { refundQuota(ip, quotaTs); return res.status(502).json({ error: 'llm' }); }
     return res.status(200).json({ answer });
   } catch (e) {
     console.error('question failed', e && e.message);
+    refundQuota(ip, quotaTs);
     return res.status(502).json({ error: 'llm' });
   } finally {
     clearTimeout(timer);
