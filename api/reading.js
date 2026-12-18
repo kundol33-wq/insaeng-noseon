@@ -22,6 +22,7 @@ function evictOldest(map, max) {
 }
 
 // 제한에 걸린 요청은 카운트하지 않는다(차단 구간이 스스로 연장되지 않게).
+// 성공한 호출만 쿼터를 쓴다: 실패하면 refundQuota로 되돌려 재시도가 429에 막히지 않게 한다.
 function rateLimited(ip) {
   const now = Date.now();
   const arr = (hits.get(ip) || []).filter(t => now - t < 24 * 3600_000);
@@ -29,12 +30,12 @@ function rateLimited(ip) {
   const lastHour = arr.filter(t => now - t < 3600_000).length;
   if (lastMinute >= 3 || lastHour >= 12 || arr.length >= 30) {
     hits.set(ip, arr);
-    return true;
+    return 0;
   }
   arr.push(now);
   hits.set(ip, arr);
   evictOldest(hits, 5000);
-  return false;
+  return now;
 }
 
 function globalCapReached() {
@@ -43,6 +44,16 @@ function globalCapReached() {
   if (globalDay.count >= DAILY_LLM_CAP) return true;
   globalDay.count += 1;
   return false;
+}
+
+function refundQuota(ip, ts) {
+  if (ts) {
+    const arr = hits.get(ip) || [];
+    const i = arr.indexOf(ts);
+    if (i >= 0) arr.splice(i, 1);
+    hits.set(ip, arr);
+  }
+  if (globalDay.count > 0) globalDay.count -= 1;
 }
 
 // 허용된 필드만 남기고 형태를 검증한다. 형태가 다르면 LLM을 부르지 않는다.
@@ -113,10 +124,68 @@ const SYSTEM = `당신은 유럽 밤기차를 운행하는 사주 역술인 '차
 데이터의 stage와 output.format이 지정한 필드만 쓰세요. 지정되지 않은 필드(headline·summary·special·closing·lucky 등)는 만들지 마세요. 그만큼 출력이 짧아집니다.
 반드시 JSON 하나로만 응답하세요. 다른 텍스트 금지. JSON이 끝까지 완성되어야 합니다.`;
 
-async function generate(clean, key) {
-  const chapterCount = clean.course.chapters.length;
-  // 분량 규격(챕터 700~1000자)에 맞춘 상한. 과하게 잡으면 모델이 그만큼 채워 쓴다.
-  const maxTokens = clean.stage === 'free' ? 3000 : Math.min(14000, chapterCount * 1300 + 700);
+// 잘린 JSON 복구: 완성된 챕터 객체와 문자열 필드만 건진다.
+// max_tokens에서 끊기면 JSON.parse가 죽어 풀이 전체가 502가 됐다(QA v2 치명 1).
+function extractStringField(text, keyName) {
+  const m = text.match(new RegExp('"' + keyName + '"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"'));
+  if (!m) return '';
+  try { return JSON.parse('"' + m[1] + '"'); } catch { return m[1]; }
+}
+
+function salvageReading(text) {
+  const out = {};
+  for (const k of ['headline', 'summary', 'closing']) {
+    const v = extractStringField(text, k);
+    if (v) out[k] = v;
+  }
+  const chapters = [];
+  const arrStart = text.indexOf('"chapters"');
+  if (arrStart >= 0) {
+    let i = text.indexOf('[', arrStart);
+    if (i >= 0) {
+      i += 1;
+      while (i < text.length) {
+        while (i < text.length && /[\s,]/.test(text[i])) i += 1;
+        if (text[i] !== '{') break;
+        let depth = 0, inStr = false, esc = false, j = i;
+        for (; j < text.length; j += 1) {
+          const ch = text[j];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (ch === '\\') esc = true;
+            else if (ch === '"') inStr = false;
+          } else if (ch === '"') inStr = true;
+          else if (ch === '{') depth += 1;
+          else if (ch === '}') { depth -= 1; if (depth === 0) break; }
+        }
+        if (depth !== 0) break; // 끊긴 마지막 챕터는 버린다
+        try { chapters.push(JSON.parse(text.slice(i, j + 1))); } catch { break; }
+        i = j + 1;
+      }
+    }
+  }
+  if (chapters.length) out.chapters = chapters;
+  const luckyAt = text.indexOf('"lucky"');
+  if (luckyAt >= 0) {
+    const seg = text.slice(luckyAt);
+    const lucky = {};
+    for (const k of ['city', 'color', 'item', 'number', 'food']) {
+      const v = extractStringField(seg, k);
+      if (v) lucky[k] = v;
+    }
+    if (Object.keys(lucky).length) out.lucky = lucky;
+  }
+  return (out.chapters || out.headline || out.summary) ? out : null;
+}
+
+function parseReading(text) {
+  const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  try {
+    return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+  } catch { return salvageReading(t); }
+}
+
+async function callAnthropic(clean, key, maxTokens, extraInstruction) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 150_000);
   try {
@@ -129,7 +198,7 @@ async function generate(clean, key) {
         max_tokens: maxTokens,
         temperature: 1,
         system: SYSTEM,
-        messages: [{ role: 'user', content: '다음 만세력 데이터로 풀이를 써주세요. 챕터 수는 데이터의 chaptersHint를 따르세요.\n' + JSON.stringify(clean) }],
+        messages: [{ role: 'user', content: '다음 만세력 데이터로 풀이를 써주세요. 챕터 수는 데이터의 chaptersHint를 따르세요.' + (extraInstruction || '') + '\n' + JSON.stringify(clean) }],
       }),
     });
     const data = await r.json().catch(() => null);
@@ -139,10 +208,30 @@ async function generate(clean, key) {
     }
     if (data.stop_reason === 'max_tokens') console.error('anthropic truncated at max_tokens', maxTokens);
     const text = (data.content || []).map(c => c.text || '').join('');
-    return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+    return { json: parseReading(text), truncated: data.stop_reason === 'max_tokens' };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function generate(clean, key) {
+  const chapterCount = clean.course.chapters.length;
+  // 사고 토큰까지 겹치면 free 3000·full 챕터당 1300으로는 JSON이 끊겼다.
+  // 넉넉히 올리되, 분량은 프롬프트의 자수 규격이 잡는다.
+  const baseMax = clean.stage === 'free' ? 10000 : Math.min(32000, chapterCount * 2200 + 3000);
+  const first = await callAnthropic(clean, key, baseMax, '');
+  const got = first.json && Array.isArray(first.json.chapters) ? first.json.chapters.length : 0;
+  if (first.json && got >= chapterCount && !first.truncated) return first.json;
+  // 끊겼거나 챕터가 모자라면 한 번만, 상한을 올리고 분량을 줄여 재시도한다.
+  console.error('reading retry', { stage: clean.stage, got, want: chapterCount, truncated: first.truncated });
+  const second = await callAnthropic(
+    clean, key, Math.min(48000, Math.round(baseMax * 1.6)),
+    ' 지난 응답이 중간에 끊겼습니다. 챕터 본문은 각 600자 안팎으로 줄이고, JSON을 반드시 끝까지 완성하세요.'
+  );
+  const got2 = second.json && Array.isArray(second.json.chapters) ? second.json.chapters.length : 0;
+  if (second.json && got2 >= got) return second.json;
+  if (first.json) return first.json; // 복구된 부분이라도 버리지 않는다
+  throw new Error('llm');
 }
 
 export default async function handler(req, res) {
@@ -174,7 +263,11 @@ export default async function handler(req, res) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(500).json({ error: 'no key' });
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0]).trim() || 'unknown';
-  if (rateLimited(ip) || globalCapReached()) return res.status(429).json({ error: 'rate' });
+  const quotaTs = rateLimited(ip);
+  if (!quotaTs || globalCapReached()) {
+    if (quotaTs) refundQuota(ip, quotaTs);
+    return res.status(429).json({ error: 'rate' });
+  }
 
   const job = generate(clean, key);
   inflight.set(cacheKey, job);
@@ -184,6 +277,7 @@ export default async function handler(req, res) {
     evictOldest(cache, 500);
     return res.status(200).json(json);
   } catch (e) {
+    refundQuota(ip, quotaTs); // 실패한 호출은 쿼터를 쓰지 않는다
     console.error('reading failed', e && e.message);
     return res.status(502).json({ error: 'llm' });
   } finally {
