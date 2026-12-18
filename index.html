@@ -264,6 +264,8 @@
       .course-featured .label { font-size: 1.5rem; font-weight: 700; }
       .course-featured .desc { margin-top: 0.25rem; max-width: 24rem; font-size: 0.875rem; color: var(--cream-dim); }
       .price-row { margin-top: 0.625rem; display: flex; align-items: baseline; gap: 0.2rem 0.5rem; font-size: 0.875rem; font-weight: 600; flex-wrap: wrap; }
+      .price-row .nowrap { white-space: nowrap; }
+      .price-row .price-from { color: var(--gold-light); font-weight: 700; white-space: nowrap; }
       .course-card .price-row { font-size: 0.75rem; }
       .contains { margin-top: 0.1875rem; font-size: 0.75rem; color: #e9e0c8; word-break: keep-all; }
 
@@ -752,6 +754,22 @@
         font-weight: 700; color: var(--gold-light); background: rgba(232,201,106,0.08);
       }
       .taste-teaser-btn:hover { background: rgba(232,201,106,0.18); }
+      /* 맛보기 1,000원 — 무료 구간 끝에서 가장 먼저 보이는 금색 버튼.
+         전체 풀이(빨강)와 색이 달라 가벼운 첫 결제로 읽힌다 */
+      .taste-cta-btn {
+        margin-top: 1rem; width: 100%; border-radius: 0.75rem; min-height: 3.25rem;
+        background: var(--gold-light); color: var(--navy-deep);
+        padding: 0.875rem; font-size: 1.0625rem; font-weight: 700;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.3); transition: background 0.15s, transform 0.1s;
+      }
+      .taste-cta-btn:hover { background: #f4dc96; }
+      .taste-cta-btn:active { transform: scale(0.99); }
+      @media (prefers-reduced-motion: reduce) { .taste-cta-btn { transition: none; } .taste-cta-btn:active { transform: none; } }
+      /* 결제 화면 첫 카드인 맛보기 — 테두리와 버튼을 금색으로 채워 먼저 눈에 들어오게 */
+      .plan-option.taste { border-color: rgba(232,201,106,0.85); background: rgba(201,162,39,0.16); }
+      .plan-option.taste .taste-btn { background: var(--gold-light); border-color: transparent; color: var(--navy-deep); }
+      .plan-option.taste .taste-btn:hover { background: #f4dc96; }
+      .plan-option.taste .taste-btn:disabled { background: rgba(232,201,106,0.12); border-color: var(--gold-light); color: var(--gold-light); }
       .paywall-list-title { margin: 1.5rem 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--cream); text-align: left; }
       .free-end {
         margin-top: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream);
@@ -6570,14 +6588,14 @@
           var img = meta.image
             ? '<img src="' + meta.image + '" alt="" aria-hidden="true" width="960" height="600" decoding="async" /><div class="shade"></div>'
             : "";
-          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택">' +
+          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택, 맛보기 1,000원부터, 전체 풀이 ' + esc(meta.price) + '">' +
             img +
             '<span class="inner">' + icon(meta.icon) +
             '<span class="when">' + esc(WHEN[meta.id] || "") + "</span>" +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="route">' + esc(meta.route) + ' · <span class="latin">' + esc(meta.latin) + "</span></span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="price-row"><span>' + (meta.sections.length + 3) + "챕터 · 전체 풀이 " + esc(meta.price) + "</span></span>" +
+            '<span class="price-row"><span class="nowrap">' + (meta.sections.length + 3) + '챕터</span><span aria-hidden="true">·</span><span class="price-from">1,000원부터</span><span aria-hidden="true">·</span><span class="nowrap">전체 ' + esc(meta.price) + "</span></span>" +
             '<span class="contains">달별 시기표와 추가 질문 3회 포함</span>' +
             "</span></button>";
         }).join("");
@@ -6662,12 +6680,12 @@
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">전체 코스</h2></div>' +
-            '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택">' +
+            '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택, 맛보기 1,000원부터, 전체 풀이 ' + esc(featured.price) + '">' +
               '<img src="' + featured.image + '" alt="" aria-hidden="true" width="1440" height="900" decoding="async" /><span class="shade"></span>' +
               '<span class="inner"><span class="when">' + esc(WHEN[featured.id]) + '</span><span class="label serif">' + featured.label + "</span>" +
               '<span class="route">' + featured.route + ' · <span class="latin">' + featured.latin + "</span></span>" +
               '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span>' + (featured.sections.length + 3) + "챕터 · 전체 풀이 " + esc(featured.price) + '</span><span>달별 시기표와 추가 질문 3회 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
+              '<span class="price-row"><span class="nowrap">' + (featured.sections.length + 3) + '챕터</span><span aria-hidden="true">·</span><span class="price-from">1,000원부터</span><span aria-hidden="true">·</span><span class="nowrap">전체 ' + esc(featured.price) + '</span><span>달별 시기표와 추가 질문 3회 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
               "</span></button>" +
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
@@ -7892,6 +7910,22 @@
           return '<span style="width:' + w + '%"></span>';
         }).join("") + "</div>";
       }
+      /* 맛보기 버튼 — 아직 안 열었으면 금색 CTA로 맨 앞에, 이미 열었으면 상태 버튼으로 뒤에 둔다 */
+      function tasteActionable() {
+        return !state.paidTaste && !state.paidTimeline && !!timelinePrice();
+      }
+      function tasteButtonHtml() {
+        if (state.paidTaste) {
+          return '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="맛보기 핵심 한 줄 보러 가기">맛보기 열림</button>';
+        }
+        if (state.paidTimeline) {
+          return '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="핵심 한 줄 보러 가기">핵심 한 줄 열림 · 시기표 전체에 포함</button>';
+        }
+        if (!timelinePrice()) {
+          return '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">핵심 한 줄은 시기표 전체에 포함돼요</button>';
+        }
+        return '<button type="button" class="taste-cta-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 핵심 한 줄만 보기</button>';
+      }
       function unlockTeaserHtml(cat, lead, showMonthBtn, desire) {
         var credit = paidCredit();
         return '<section class="unlock unlock-teaser">' + icon("lock") +
@@ -7904,12 +7938,13 @@
               ? " 핵심 한 줄까지 열려 있어요."
               : " 핵심 한 줄만 먼저 보려면 맛보기 1,000원도 있어요.") +
           (credit ? "" : " 먼저 낸 돈은 차감돼요.") + "</p>" +
-          '<div class="price-row"><span >맛보기 1,000원</span><span aria-hidden="true">·</span><span >시기표 월별 2,000원</span><span aria-hidden="true">·</span><span >' +
+          '<div class="price-row"><span class="price-from">맛보기 1,000원</span><span aria-hidden="true">·</span><span class="nowrap">시기표 월별 2,000원</span><span aria-hidden="true">·</span><span class="nowrap">' +
           (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
           '</span><span aria-hidden="true">·</span><span >' +
           "전체 풀이" + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
           '<p class="plan-note">남은 챕터 · 시기표 모든 달 · 추가 질문 3회 · 대운 노선도와 럭키 티켓</p>' +
           creditBreakdownHtml() +
+          (tasteActionable() ? tasteButtonHtml() : "") +
           '<button type="button" class="unlock-btn" id="paywall-btn" data-open-paywall aria-label="전체 풀이 열기 화면으로 가기">' +
           upgradeButtonLabel(credit) + "</button>" +
           (state.paidTimeline
@@ -7917,13 +7952,7 @@
             : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (showMonthBtn === false || state.paidTimeline || !timelinePrice() ? "" :
             '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
-          (state.paidTaste
-            ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="맛보기 핵심 한 줄 보러 가기">맛보기 열림</button>'
-            : state.paidTimeline
-              ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="핵심 한 줄 보러 가기">핵심 한 줄 열림 · 시기표 전체에 포함</button>'
-              : !timelinePrice()
-                ? '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">핵심 한 줄은 시기표 전체에 포함돼요</button>'
-                : '<button type="button" class="taste-teaser-btn" data-open-paywall aria-label="1,000원 맛보기 상품 보러 가기">1,000원 맛보기로 한 줄만 보기</button>') +
+          (tasteActionable() ? "" : tasteButtonHtml()) +
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat, desire) {
@@ -8026,6 +8055,7 @@
               ? "핵심 한 줄은 열렸어요. 시기표는 월 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요."
               : "핵심 한 줄은 맛보기 1,000원, 시기표는 월 2,000원·전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 차감돼요.") +
           "</p>" +
+          (tasteActionable() ? tasteButtonHtml() : "") +
           "</div></article></div>" +
           (groups.length && !state.paidTimeline
             ? '<section class="timeline-all"><div><h4 class="serif">시기표 전체 열기</h4><p>' +
@@ -8060,12 +8090,9 @@
           desireLineHtml(desire, true) +
           '<p class="body">여기까지가 무료예요. ' + fullPriceIf() +
           (credit && upgradePrice() ? " (이미 낸 돈 차감)" : "") +
-          " 남은 " + remaining + "개 챕터와 시기표, 추가 질문 3회까지 한 번에 열려요. 시기만 따로 열 수도 있어요.</p>" +
-          '<p class="body" style="font-weight:700;color:#e8c96a">맛보기 1,000원 · 시기표 월별 2,000원 · ' +
-          (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
-          " · 전체 풀이 " +
-          (credit ? upgradePriceLabel() + " (이미 낸 돈 차감)" : won(PRICE_FULL)) + "</p>" +
+          " 남은 " + remaining + "개 챕터와 시기표, 추가 질문 3회까지 한 번에 열려요. 핵심 한 줄만 맛보기로 먼저 볼 수도 있어요.</p>" +
           creditBreakdownHtml() +
+          (tasteActionable() ? tasteButtonHtml() : "") +
           '<button type="button" class="unlock-btn" id="paywall-btn" aria-label="전체 풀이 열기 화면으로 가기">' +
           upgradeButtonLabel(credit) + "</button>" +
           (state.paidTimeline
@@ -8073,6 +8100,7 @@
             : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (state.paidTimeline || !timelinePrice() ? "" :
             '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
+          (tasteActionable() ? "" : tasteButtonHtml()) +
           "</section>";
       }
       function paywallHtml(cat, sections, isCompat, forecast, desire) {
@@ -8102,10 +8130,23 @@
         }).join("");
         return '<section class="unlock" style="margin-top:1rem">' + icon("lockOpen") +
           '<h3 class="serif">' + esc(desire && desire.top ? desire.top.when + ", 무슨 일이 겹칠까?" : "어디까지 열어볼까요?") + "</h3>" +
-          '<p class="lead">무슨 일이 있는지는 여기서부터 알려줘요. 먼저 낸 돈은 차감돼요.</p>' +
+          '<p class="lead">1,000원 맛보기부터, 원하는 만큼만 여세요. 먼저 낸 돈은 차감돼요.</p>' +
           desireCardHtml(desire) +
           '<div class="deliverables" aria-label="열면 받는 것">' + deliverables + "</div>" +
           '<div class="plan-options">' +
+          '<article class="plan-option taste"><span class="plan-badge">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "전부에 포함" : "가볍게 먼저") + "</span>" +
+          '<h4 class="serif">맛보기</h4>' +
+          '<p class="plan-desc">' + esc(desire && desire.top ? desire.halfLine + " 왜 그런지 한 줄로 알려줘요." : climax + " — 핵심만 한 줄로 알려줘요.") + "</p>" +
+          '<ul class="plan-points">' +
+          "<li>" + icon("check", "icon-sm") + "<span>왜 그 달인지 알려줘요</span></li>" +
+          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 나중에 차감돼요</span></li>" +
+          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
+          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "시기표 전체에 포함" : "핵심 한 줄만") + "</span></div>" +
+          (state.paidTaste
+            ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="맛보기 열림">맛보기 열림</button></article>'
+            : state.paidTimeline || !timelinePrice()
+              ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="핵심 한 줄은 시기표 전체에 포함">핵심 한 줄은 시기표 전체에 포함</button></article>'
+              : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
           '<article class="plan-option full"><span class="plan-badge">추천</span>' +
           '<h4 class="serif">' + esc(cat.label) + ' 전체 풀이</h4>' +
           '<p class="plan-desc">남은 챕터와 시기표 모든 달을 한 번에 열어요. ' + extras + "</p>" +
@@ -8160,19 +8201,6 @@
             : !timelinePrice()
               ? '<button type="button" class="taste-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">추가 결제 없이 시기표 전체 열기</button></article>'
               : '<button type="button" class="taste-btn" data-goto-timeline aria-label="월별 시기표 잠금 화면으로 가기">월별 시기표 보러 가기</button></article>') +
-          '<article class="plan-option taste"><span class="plan-badge">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "전부에 포함" : "가볍게 먼저") + "</span>" +
-          '<h4 class="serif">맛보기</h4>' +
-          '<p class="plan-desc">' + esc(desire && desire.top ? desire.halfLine + " 왜 그런지 한 줄로 알려줘요." : climax + " — 핵심만 한 줄로 알려줘요.") + "</p>" +
-          '<ul class="plan-points">' +
-          "<li>" + icon("check", "icon-sm") + "<span>왜 그 달인지 알려줘요</span></li>" +
-          "<li>" + icon("check", "icon-sm") + "<span>낸 1,000원은 나중에 차감돼요</span></li>" +
-          "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
-          '<div class="plan-price"><span class="amount">1,000원</span><span class="per">' + (state.paidTaste ? "결제 완료" : state.paidTimeline || !timelinePrice() ? "시기표 전체에 포함" : "핵심 한 줄만") + "</span></div>" +
-          (state.paidTaste
-            ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="맛보기 열림">맛보기 열림</button></article>'
-            : state.paidTimeline || !timelinePrice()
-              ? '<button type="button" class="taste-btn" id="taste-btn" disabled aria-label="핵심 한 줄은 시기표 전체에 포함">핵심 한 줄은 시기표 전체에 포함</button></article>'
-              : '<button type="button" class="taste-btn" id="taste-btn" aria-label="1,000원 결제하고 핵심 한 줄 열기">1,000원 결제하고 한 줄 열기</button></article>') +
           "</div>" +
           '<p class="plan-note">먼저 낸 돈은 차감돼요. 중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
@@ -8818,5 +8846,3 @@
 </script>
   </body>
 </html>
-
-<!-- deploy 2026-12-17 19:31 -->
