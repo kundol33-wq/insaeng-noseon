@@ -698,6 +698,30 @@
       .unlock-teaser .price-row .amount { font-size: 1.375rem; font-weight: 700; color: var(--gold-light); white-space: nowrap; }
       .payment-notice { margin: 0.875rem auto 0; max-width: 24rem; border-radius: 0.75rem; background: rgba(255,255,255,0.1); padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.65; color: #f2ead2; }
       .payment-notice[hidden] { display: none; }
+      /* 복원 코드 — 결제 기록을 이 브라우저에 묶는 토큰 표시 */
+      .restore-box {
+        margin: 1rem auto 0; max-width: 32rem; border-radius: 0.75rem;
+        background: rgba(255,255,255,0.08); padding: 0.75rem 1rem;
+        font-size: 0.8125rem; line-height: 1.65; color: #c9d2e8; text-align: left;
+      }
+      .restore-box p { margin: 0; }
+      .restore-box .restore-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.375rem; }
+      .restore-box code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9375rem; font-weight: 700;
+        letter-spacing: 0.06em; color: var(--gold-light); word-break: break-all;
+      }
+      .restore-copy {
+        border: 1px solid rgba(232,201,106,0.7); border-radius: 999px; padding: 0.375rem 0.75rem;
+        font-size: 0.8125rem; font-weight: 700; color: var(--gold-light); min-height: 2.75rem;
+      }
+      .tool-paywall { max-width: 32rem; margin-left: auto; margin-right: auto; }
+      .bundle-option.owned { border-color: rgba(232,201,106,0.85); background: rgba(201,162,39,0.14); cursor: default; }
+      .bundle-option.owned .box { background: var(--gold-light); border-color: var(--gold-light); color: var(--navy-deep); }
+      .bundle-start-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .bundle-start-btn {
+        border: 1.5px solid rgba(232,201,106,0.7); border-radius: 999px; padding: 0.625rem 1rem;
+        font-weight: 700; color: var(--gold-light); background: rgba(232,201,106,0.08); min-height: 2.75rem;
+      }
       /* 잠금 화면 상품 선택 — 맛보기 1,000원 / 월별 2,000원 / 시기표 전체 9,900원 / 전체 풀이 19,900원 */
       .plan-options { margin: 1.25rem auto 0; max-width: 54rem; display: grid; gap: 0.875rem; text-align: left; }
       @media (min-width: 640px) { .plan-options { grid-template-columns: 1fr 1fr; align-items: stretch; } }
@@ -5009,6 +5033,12 @@
            나머지 챕터(+closing, lucky) 생성을 요청해 잠긴 역에 채워 넣는다.
            결제하지 않은 방문자의 뒷부분은 아예 생성하지 않으므로 LLM 비용이 나가지 않는다.
          요청: { version, stage:"free"|"full",
+                 payment: full 단계 필수 결제 검증 파라미터
+                   {required, product, courseId, personKey, restoreToken,
+                    orderId, amountPaid, entitlement:{taste,months,timeline,full,bundle}}.
+                   서버는 orderId·restoreToken·금액을 자기 결제 기록과 대조하고,
+                   맞지 않으면 full 생성을 402로 거부해야 한다. 헤더로도
+                   X-Restore-Token·X-Order-Id를 함께 보낸다.
                  course:{id,label,latin,desc,chapters:[{title,city,latin,key}]},
                  person:{원국·오행·십신·격국·대운·세운·월운·MBTI·혈액형·도시 닮은 정도 근거},
                  partner:{...}|null, compat:{...}|null,
@@ -5146,6 +5176,11 @@
         return {
           version: 1,
           stage: isFree ? "free" : "full",
+          // full 단계는 결제 검증 파라미터 없이는 요청 자체를 만들지 않는다.
+          // (unlockFullReading이 결제 기록을 확인한 뒤에만 이 경로에 들어온다)
+          payment: isFree
+            ? { required: false, restoreToken: restoreToken() }
+            : paymentProofForReading(reading, "full"),
           // 시드는 입력값에서 결정적으로 만든다. 매번 바뀌는 값(랜덤 시드·요청 시각)을
           // 실으면 서버 캐시 키가 매번 달라져 같은 입력도 매번 새로 생성해 비용이 샌다.
           variationSeed: hashSeed([
@@ -5205,15 +5240,26 @@
 
       function requestLlmReading(payload) {
         return new Promise(function (resolve, reject) {
+          // 결제 검증 파라미터가 없는 full 요청은 보내지 않는다.
+          if (payload && payload.stage === "full" &&
+              !(payload.payment && payload.payment.required && payload.payment.orderId && payload.payment.restoreToken)) {
+            reject(new Error("full reading requires payment proof"));
+            return;
+          }
           var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
           var timer = setTimeout(function () {
             if (controller) controller.abort();
             reject(new Error("reading timeout"));
           }, READING_TIMEOUT_MS);
+          var headers = { "Content-Type": "application/json" };
+          if (payload && payload.stage === "full" && payload.payment) {
+            headers["X-Restore-Token"] = payload.payment.restoreToken;
+            headers["X-Order-Id"] = payload.payment.orderId;
+          }
           var options = {
             method: "POST",
             cache: "no-store",
-            headers: { "Content-Type": "application/json" },
+            headers: headers,
             body: JSON.stringify(payload)
           };
           if (controller) options.signal = controller.signal;
@@ -5437,7 +5483,9 @@
         busy: false,
         reunionPartner: false,
         bundleIds: [],
+        bundleOwnedIds: [],
         bundleOpened: false,
+        toolPaywall: null,
         taekil: null,
         nameResult: null,
         nameInput: "",
@@ -5501,6 +5549,7 @@
         cached.paidTimeline = !!(cached.paidTimeline || state.paidTimeline);
         cached.timelinePaid = Math.max(cached.timelinePaid || 0, state.timelinePaid || 0);
         cached.bundleOpened = !!state.bundleOpened;
+        cached.bundleOwnedIds = (state.bundleOwnedIds || []).slice();
         navReadings[state.reading._navId] = cached;
       }
       function navPush() {
@@ -5565,6 +5614,7 @@
               var unchanged = state.taekil && state.taekil.purpose === purposeEl.value &&
                 state.taekil.startValue === startEl.value && state.taekil.endValue === endEl.value;
               state.taekil = { purpose: purposeEl.value, startValue: startEl.value, endValue: endEl.value,
+                key: unchanged ? state.taekil.key : "",
                 days: unchanged ? state.taekil.days : [] };
             }
           } else if (state.view === "name") {
@@ -5590,6 +5640,7 @@
       }
       function restoreNav(snap) {
         closeShareConfirm();
+        if (snap.view !== "taekil" && snap.view !== "name") state.toolPaywall = null;
         // 뒤로/앞으로 화면이 바뀔 때도 이전 폼의 오류 배너를 남기지 않는다.
         state.formError = "";
         state.dailyError = "";
@@ -5609,6 +5660,7 @@
             state.paidTimeline = !!cached.paidTimeline;
             state.timelinePaid = cached.timelinePaid || 0;
             state.bundleOpened = !!cached.bundleOpened;
+            if (cached.bundleOwnedIds) state.bundleOwnedIds = cached.bundleOwnedIds.slice();
           }
           if (!state.reading) {
             state.view = "home";
@@ -5718,6 +5770,333 @@
           '<p class="total"><span>낼 금액</span><strong>' + upgradePriceLabel() + "</strong></p></div>";
       }
 
+      /* ================= 결제·열람 기록 (localStorage + 복원 토큰) =================
+         QA 1·2번 해결 구조.
+         - 코스별·단계별(맛보기/월별/시기표 전체/전체) 결제 기록과 택일·이름풀이·
+           골라담기 기록을 localStorage에 저장해 새로고침·재방문에도 유지한다.
+         - 기록 키는 코스 + 입력값 해시(personKey)라 같은 사람·같은 코스면 복원되고,
+           다른 사람·다른 코스로는 열리지 않는다.
+         - 복원 토큰(restoreToken)은 이 브라우저의 결제 기록을 묶는 식별자다.
+           PG 연동 시 서버는 주문번호(orderId) + 복원 토큰 + 금액을 자기 결제 기록과
+           대조해 검증해야 하며, 클라이언트 기록만으로 서버가 full 생성을 허용하면 안 된다.
+           다른 기기 복원은 서버 검증이 붙은 뒤에야 토큰으로 가능해진다(지금은 문의용 코드).
+         - 전체 풀이 본문은 결제 전에는 생성하지 않는다(sealLockedBodies).
+           잠긴 챕터는 제목·질문·근거 단서만 남기고 body를 비우며, DOM에도 넣지 않는다.
+           결제 확인 뒤에만 서버 full 생성을 요청하고, 실패한 챕터만 템플릿으로 채운다. */
+      var PRICE_TOOL = 3900;
+      var ENTITLEMENT_KEY = "insaeng-entitlements-v1";
+      var entitlementStore = null;
+
+      function randomCodeChars(len) {
+        var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        var out = "";
+        try {
+          var buf = new Uint8Array(len);
+          (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(buf) : null;
+          for (var i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
+          if (out.replace(/A/g, "").length) return out;
+        } catch (e) { /* 아래 폴백 */ }
+        for (var j = 0; j < len; j++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+        return out;
+      }
+      function newRestoreToken() {
+        return "IN-" + randomCodeChars(4) + "-" + randomCodeChars(4) + "-" + randomCodeChars(4);
+      }
+      function newOrderId() {
+        return "in_" + Date.now().toString(36) + "_" + randomCodeChars(8).toLowerCase();
+      }
+      function loadEntitlementStore() {
+        if (entitlementStore) return entitlementStore;
+        var parsed = null;
+        try {
+          var raw = localStorage.getItem(ENTITLEMENT_KEY);
+          if (raw) parsed = JSON.parse(raw);
+        } catch (e) { parsed = null; }
+        if (!parsed || typeof parsed !== "object" || parsed.version !== 1) {
+          parsed = { version: 1, restoreToken: newRestoreToken(), courses: {}, tools: {}, bundle: { courseIds: [], payments: [] } };
+        }
+        if (!parsed.restoreToken) parsed.restoreToken = newRestoreToken();
+        if (!parsed.courses) parsed.courses = {};
+        if (!parsed.tools) parsed.tools = {};
+        if (!parsed.bundle) parsed.bundle = { courseIds: [], payments: [] };
+        if (!Array.isArray(parsed.bundle.courseIds)) parsed.bundle.courseIds = [];
+        if (!Array.isArray(parsed.bundle.payments)) parsed.bundle.payments = [];
+        entitlementStore = parsed;
+        saveEntitlementStore();
+        return entitlementStore;
+      }
+      function saveEntitlementStore() {
+        if (!entitlementStore) return;
+        try { localStorage.setItem(ENTITLEMENT_KEY, JSON.stringify(entitlementStore)); }
+        catch (e) { /* 저장소가 막힌 환경에서는 이번 화면에서만 유지된다 */ }
+      }
+      function restoreToken() { return loadEntitlementStore().restoreToken; }
+      function syncBundleState() {
+        var store = loadEntitlementStore();
+        state.bundleOwnedIds = store.bundle.courseIds.slice();
+        state.bundleOpened = state.bundleOwnedIds.length > 0;
+        // 이미 산 코스는 새 선택 목록에서 뺀다.
+        state.bundleIds = (state.bundleIds || []).filter(function (id) {
+          return state.bundleOwnedIds.indexOf(id) < 0;
+        });
+      }
+      function isBundleOwned(courseId) {
+        return loadEntitlementStore().bundle.courseIds.indexOf(courseId) >= 0;
+      }
+      function personKeyForReading(reading) {
+        var seed = reading.compat
+          ? reading.a.meta.seedKey + "|" + reading.b.meta.seedKey
+          : reading.person.meta.seedKey + (reading.partner ? "|" + reading.partner.meta.seedKey : "");
+        return hashSeed(seed).toString(36);
+      }
+      function courseRecordKey(reading) {
+        return reading.category.id + ":" + personKeyForReading(reading);
+      }
+      function getCourseRecord(reading, create) {
+        var store = loadEntitlementStore();
+        var key = courseRecordKey(reading);
+        var rec = store.courses[key];
+        if (!rec && create) {
+          rec = { courseId: reading.category.id, personKey: personKeyForReading(reading),
+            taste: false, months: {}, timeline: false, timelinePaid: 0, full: false,
+            payments: [], cache: null, updatedAt: 0 };
+          store.courses[key] = rec;
+        }
+        return rec || null;
+      }
+      // 저장된 결제 기록을 화면 상태에 반영한다. 새로고침·재실행 복원의 핵심.
+      function applyEntitlementToState(reading) {
+        syncBundleState();
+        var rec = getCourseRecord(reading, false);
+        state.paidTaste = !!(rec && rec.taste);
+        state.unlockedMonths = rec && rec.months ? Object.assign({}, rec.months) : {};
+        state.paidTimeline = !!(rec && rec.timeline);
+        state.timelinePaid = rec && rec.timelinePaid ? rec.timelinePaid : 0;
+        state.unlocked = !!((rec && rec.full) || isBundleOwned(reading.category.id));
+        return rec;
+      }
+      function hasFullEntitlement(reading) {
+        var rec = getCourseRecord(reading, false);
+        return !!((rec && rec.full) || isBundleOwned(reading.category.id));
+      }
+      function lastPayment(rec, products) {
+        if (!rec || !Array.isArray(rec.payments)) return null;
+        for (var i = rec.payments.length - 1; i >= 0; i--) {
+          if (!products || products.indexOf(rec.payments[i].product) >= 0) return rec.payments[i];
+        }
+        return null;
+      }
+      // 결제 성공 기록. PG 연동 시에는 결제창 성공을 서버에서 검증한 뒤에만 호출한다.
+      // 이미 산 상품은 중복 기록하지 않는다(중복 결제 방지).
+      function recordCoursePayment(reading, product, detail, amount) {
+        var rec = getCourseRecord(reading, true);
+        var already =
+          (product === "taste" && rec.taste) ||
+          (product === "month" && detail && rec.months[detail]) ||
+          (product === "timeline" && rec.timeline) ||
+          (product === "full" && rec.full);
+        if (already) return lastPayment(rec, [product]);
+        var payment = { product: product, detail: detail || "", amount: Math.max(0, Math.round(amount || 0)),
+          orderId: newOrderId(), restoreToken: restoreToken(), at: Date.now() };
+        rec.payments.push(payment);
+        if (product === "taste") rec.taste = true;
+        if (product === "month" && detail) rec.months[detail] = true;
+        if (product === "timeline") { rec.timeline = true; rec.timelinePaid = payment.amount; }
+        if (product === "full") rec.full = true;
+        rec.updatedAt = Date.now();
+        saveEntitlementStore();
+        return payment;
+      }
+      // 서버 full 생성·추가 질문에 실어 보내는 결제 검증 파라미터.
+      // 서버는 orderId·restoreToken·amount·courseId·personKey를 자기 결제 기록과
+      // 대조하고, 맞지 않으면 402로 거부해야 한다(PG 연동 시 필수).
+      function paymentProofForReading(reading, product) {
+        var rec = getCourseRecord(reading, false);
+        var bundlePayment = null;
+        var store = loadEntitlementStore();
+        if (isBundleOwned(reading.category.id) && store.bundle.payments.length) {
+          bundlePayment = store.bundle.payments[store.bundle.payments.length - 1];
+        }
+        var payment = lastPayment(rec, ["full"]) || bundlePayment || lastPayment(rec, null);
+        return {
+          required: true,
+          product: product || "full",
+          courseId: reading.category.id,
+          personKey: personKeyForReading(reading),
+          restoreToken: restoreToken(),
+          orderId: payment ? payment.orderId : "",
+          amountPaid: payment ? payment.amount : 0,
+          entitlement: {
+            taste: !!(rec && rec.taste),
+            months: rec && rec.months ? Object.keys(rec.months).filter(function (k) { return rec.months[k]; }) : [],
+            timeline: !!(rec && rec.timeline),
+            full: !!(rec && rec.full),
+            bundle: isBundleOwned(reading.category.id)
+          }
+        };
+      }
+      /* ---------- 택일·이름풀이 결제 기록 ---------- */
+      function toolRecordKey(tool, rawKey) { return tool + ":" + hashSeed(String(rawKey)).toString(36); }
+      function isToolPaid(tool, rawKey) {
+        if (!rawKey) return false;
+        var rec = loadEntitlementStore().tools[toolRecordKey(tool, rawKey)];
+        return !!(rec && rec.paid);
+      }
+      function recordToolPayment(tool, rawKey, amount) {
+        var store = loadEntitlementStore();
+        var key = toolRecordKey(tool, rawKey);
+        var rec = store.tools[key];
+        if (rec && rec.paid) return rec.payment;
+        var payment = { product: tool, amount: Math.max(0, Math.round(amount || PRICE_TOOL)),
+          orderId: newOrderId(), restoreToken: restoreToken(), at: Date.now() };
+        store.tools[key] = { tool: tool, paid: true, payment: payment, updatedAt: Date.now() };
+        saveEntitlementStore();
+        return payment;
+      }
+      function recordBundlePayment(courseIds, total) {
+        var store = loadEntitlementStore();
+        var fresh = courseIds.filter(function (id) { return store.bundle.courseIds.indexOf(id) < 0; });
+        if (!fresh.length) return null;
+        var payment = { product: "bundle", courseIds: fresh.slice(),
+          amount: Math.max(0, Math.round(total || 0)),
+          orderId: newOrderId(), restoreToken: restoreToken(), at: Date.now() };
+        store.bundle.courseIds = store.bundle.courseIds.concat(fresh);
+        store.bundle.payments.push(payment);
+        saveEntitlementStore();
+        syncBundleState();
+        return payment;
+      }
+      /* ---------- 잠긴 본문 봉인·복원 ---------- */
+      function readingSections(reading) {
+        return reading.compat ? reading.sections : reading.result.sections;
+      }
+      // 결제 전에는 잠긴 챕터 본문을 아예 들고 있지 않는다.
+      // 제목·도시·근거 단서만 남겨 미리보기(질문·단서)는 그대로 보여준다.
+      function sealLockedBodies(reading) {
+        readingSections(reading).forEach(function (sec, i) {
+          if (i >= 1) { sec.body = ""; sec._sealed = true; }
+        });
+        if (!reading.compat && reading.result) {
+          reading.result.closing = "";
+          reading.result.lucky = { city: "", color: "", item: "", number: "", food: "" };
+        }
+        reading._sealed = true;
+      }
+      // 결제 확인 뒤에만 호출한다. LLM이 채우지 못한 챕터만 템플릿으로 채운다.
+      function materializeTemplateBodies(reading) {
+        var secs = readingSections(reading);
+        var fresh = null;
+        try {
+          fresh = reading.compat
+            ? compatSections(reading.a, reading.b, reading.compatData)
+            : generateReading(reading.category, reading.person.chart, reading.person.meta).sections;
+        } catch (e) { fresh = null; }
+        if (fresh) {
+          secs.forEach(function (sec, i) {
+            if (i >= 1 && !sec.body && fresh[i]) {
+              sec.body = fresh[i].body;
+              if (reading.partnerNote && ["reunionHeart", "reunionTiming", "reunionContact"].indexOf(sec.key) >= 0 &&
+                  sec.body.indexOf(reading.partnerNote.trim().slice(0, 20)) < 0) {
+                sec.body += reading.partnerNote;
+              }
+            }
+            if (sec.body) sec._sealed = false;
+          });
+        }
+        if (!reading.compat && reading.result && (!reading.result.closing || !reading.result.lucky.city)) {
+          try {
+            var freshResult = generateReading(reading.category, reading.person.chart, reading.person.meta);
+            if (!reading.result.closing) reading.result.closing = freshResult.closing;
+            if (!reading.result.lucky.city) reading.result.lucky = freshResult.lucky;
+          } catch (e2) { /* 럭키 티켓이 비어도 풀이 본문은 열린다 */ }
+        }
+        reading._sealed = false;
+      }
+      /* 전체 풀이를 연 뒤에는 본문을 기록에 캐시해, 새로고침해도 다시 결제하거나
+         LLM을 다시 사지 않고 그대로 열리게 한다. */
+      function saveReadingCache(reading) {
+        var rec = getCourseRecord(reading, true);
+        var secs = readingSections(reading);
+        rec.cache = {
+          headline: reading.compat ? reading.compatData.headline : reading.result.headline,
+          summary: reading.compat ? (reading.llmSummary || "") : reading.result.summary,
+          sections: secs.map(function (sec) {
+            return { title: sec.title, city: sec.city, latin: sec.latin, key: sec.key || null,
+              body: sec.body || "", evidence: sec.evidence || "" };
+          }),
+          closing: reading.compat ? "" : (reading.result.closing || ""),
+          lucky: reading.compat ? null : Object.assign({}, reading.result.lucky),
+          at: Date.now()
+        };
+        rec.updatedAt = Date.now();
+        saveEntitlementStore();
+      }
+      function applyReadingCache(reading) {
+        var rec = getCourseRecord(reading, false);
+        if (!rec || !rec.cache || !Array.isArray(rec.cache.sections)) return false;
+        var secs = readingSections(reading);
+        var applied = 0;
+        rec.cache.sections.forEach(function (cached, i) {
+          if (!secs[i] || !cached.body) return;
+          secs[i].body = cached.body;
+          if (cached.title) secs[i].title = cached.title;
+          if (cached.evidence) secs[i].evidence = cached.evidence;
+          secs[i]._sealed = false;
+          applied++;
+        });
+        if (applied < secs.length) return false;
+        if (reading.compat) {
+          if (rec.cache.headline) reading.compatData.headline = rec.cache.headline;
+          if (rec.cache.summary) reading.llmSummary = rec.cache.summary;
+        } else {
+          if (rec.cache.headline) reading.result.headline = rec.cache.headline;
+          if (rec.cache.summary) reading.result.summary = rec.cache.summary;
+          if (rec.cache.closing) reading.result.closing = rec.cache.closing;
+          if (rec.cache.lucky && rec.cache.lucky.city) reading.result.lucky = Object.assign({}, rec.cache.lucky);
+        }
+        reading._sealed = false;
+        reading.fullStageDone = true;
+        return true;
+      }
+      function restoreCodeHtml() {
+        return '<div class="restore-box"><p>결제 기록은 이 브라우저에 저장돼요. 새로고침해도 열린 풀이는 그대로 열려요.</p>' +
+          '<div class="restore-row"><span>복원 코드</span><code>' + esc(restoreToken()) + "</code>" +
+          '<button type="button" class="restore-copy" data-copy-restore aria-label="복원 코드 복사하기">복사</button></div>' +
+          "<p>문의할 때 이 코드를 알려주세요.</p></div>";
+      }
+      function bindRestoreButtons() {
+        app.querySelectorAll("[data-copy-restore]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            copyText(restoreToken()).then(function (ok) {
+              btn.textContent = ok ? "복사했어요" : "복사하지 못했어요";
+              setTimeout(function () { btn.textContent = "복사"; }, 2000);
+            });
+          });
+        });
+      }
+      /* 택일·이름풀이 결제 화면 — 코스와 같은 잠금 화면(.unlock)을 쓴다 */
+      function toolPaywallHtml() {
+        var pw = state.toolPaywall;
+        if (!pw) return "";
+        var points = (pw.points || []).map(function (point) {
+          return "<li>" + icon("check", "icon-sm") + "<span>" + esc(point) + "</span></li>";
+        }).join("");
+        return '<section class="unlock tool-paywall">' + icon("lockOpen") +
+          '<h3 class="serif">' + esc(pw.title) + "</h3>" +
+          '<p class="lead">' + esc(pw.desc) + "</p>" +
+          '<div class="plan-options" style="max-width:24rem"><article class="plan-option full">' +
+          '<span class="plan-badge">결제하고 열기</span>' +
+          '<h4 class="serif">' + esc(pw.title) + "</h4>" +
+          '<ul class="plan-points">' + points + "</ul>" +
+          '<div class="plan-price"><span class="amount">' + won(pw.price) + '</span><span class="per">한 번 결제</span></div>' +
+          '<button type="button" class="unlock-btn" id="tool-pay-btn" aria-label="' + won(pw.price) + " 결제하고 " + esc(pw.title) + ' 열기">' +
+          won(pw.price) + " 결제하고 열기</button></article></div>" +
+          restoreCodeHtml() +
+          '<p class="plan-note">중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
+          '<button type="button" class="paywall-back-btn" id="tool-paywall-back-btn" aria-label="입력 화면으로 돌아가기">뒤로 가기</button>' +
+          "</section>";
+      }
+
       function render() {
         if (state.view === "home") renderHome();
         else if (state.view === "form") renderForm();
@@ -5734,6 +6113,7 @@
           if (!keepFormError) { state.formError = ""; state.dailyError = ""; }
         }
         closeShareConfirm();
+        if (view !== state.view) state.toolPaywall = null;
         state.view = view;
         render();
         if (navReady) navPush();
@@ -6252,7 +6632,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력한 정보는 풀이를 만드는 데만 써요. 풀이는 잠깐 보관될 수 있어요. 공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div></footer>";
       }
@@ -6314,14 +6694,55 @@
         }
         return days.sort(function (a, b) { return b.rawScore - a.rawScore || a.year - b.year || a.month - b.month || a.day - b.day; }).slice(0, 3);
       }
+      function taekilKeyFor(input, purposeValue, startValue, endValue) {
+        var person = buildPerson(input);
+        var seed = person.error ? JSON.stringify(input) : person.meta.seedKey;
+        return seed + "|" + purposeValue + "|" + startValue + "|" + endValue;
+      }
+      function openTaekilResult() {
+        var pending = state.taekil;
+        var person = buildPerson(state.input);
+        if (person.error) { state.formError = person.error; renderTaekil(); return; }
+        person.ctx = analyze(person.chart, person.meta);
+        var sp = pending.startValue.split("-").map(Number), ep = pending.endValue.split("-").map(Number);
+        state.taekil = { purpose: pending.purpose, startValue: pending.startValue, endValue: pending.endValue,
+          key: pending.key,
+          days: taekilDays(person, pending.purpose,
+            { year: sp[0], month: sp[1], day: sp[2] }, { year: ep[0], month: ep[1], day: ep[2] }) };
+        renderTaekil();
+        var resultEl = document.getElementById("taekil-result");
+        if (resultEl) resultEl.scrollIntoView({ block: "start" });
+      }
       function renderTaekil() {
+        if (state.toolPaywall && state.toolPaywall.tool === "taekil") {
+          app.innerHTML =
+            '<main class="wrap-narrow">' +
+            '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
+            '<div class="form-head"><p class="latin">Seoul → Calendar</p>' +
+            '<h2 class="serif">택일</h2><p class="desc">결제하면 길일 3일을 바로 열어줘요.</p></div>' +
+            toolPaywallHtml() + siteFooter() + "</main>";
+          document.getElementById("back-btn").addEventListener("click", function () { state.toolPaywall = null; navBackToHome(); });
+          document.getElementById("tool-paywall-back-btn").addEventListener("click", function () {
+            state.toolPaywall = null; renderTaekil();
+          });
+          document.getElementById("tool-pay-btn").addEventListener("click", function () {
+            // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+            recordToolPayment("taekil", state.toolPaywall.key, PRICE_TOOL);
+            state.toolPaywall = null;
+            openTaekilResult();
+          });
+          bindRestoreButtons();
+          return;
+        }
         var today = kstToday();
         function dateValue(offset) {
           var t = new Date(Date.UTC(today.year, today.month - 1, today.day + offset));
           return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0");
         }
         var resultHtml = "";
-        if (state.taekil && state.taekil.days && state.taekil.days.length) {
+        // 결제 기록이 있는 입력만 결과를 보여준다(결제 전 본문은 DOM에 넣지 않는다).
+        if (state.taekil && state.taekil.days && state.taekil.days.length &&
+            isToolPaid("taekil", state.taekil.key)) {
           resultHtml = '<div class="tool-result" id="taekil-result">' + state.taekil.days.map(function (d, i) {
             return '<article class="tool-result-card"><h3 class="serif">' + (i + 1) + "순위 · " +
               d.year + "년 " + d.month + "월 " + d.day + "일 (" + d.weekday + ") " + d.pillar.ko + "일 · " + d.score + "점</h3>" +
@@ -6349,7 +6770,7 @@
           '<input class="input" type="date" id="taekil-end" value="' + (state.taekil ? state.taekil.endValue : dateValue(60)) + '" aria-label="희망 기간 종료일" />' +
           "</div></div></div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
-          '<button type="button" class="submit-btn" id="taekil-btn" aria-label="길일 찾기">' + icon("calendar") + "길일 찾기</button>" +
+          '<button type="button" class="submit-btn" id="taekil-btn" aria-label="길일 찾기, 3,900원 결제 화면으로 가기">' + icon("calendar") + "길일 찾기 · 3,900원</button>" +
           resultHtml +
           siteFooter() + "</main>";
         bindPersonForm("p1", state.input);
@@ -6387,24 +6808,37 @@
             keepDraft("기간은 최대 1년까지 볼 수 있어요."); return;
           }
           state.formError = "";
+          var taekilKey = taekilKeyFor(r1.input, purposeValue, startValue, endValue);
           state.taekil = { purpose: purposeValue,
-            startValue: startValue, endValue: endValue,
-            days: taekilDays(person, purposeValue, start, end) };
+            startValue: startValue, endValue: endValue, key: taekilKey, days: [] };
+          if (isToolPaid("taekil", taekilKey)) {
+            // 이미 결제한 입력은 다시 결제하지 않고 바로 연다.
+            openTaekilResult();
+            return;
+          }
+          // 결과는 결제 화면을 거친 뒤에만 계산해 보여준다.
+          state.toolPaywall = { tool: "taekil", key: taekilKey, title: "택일", price: PRICE_TOOL,
+            desc: TAEKIL_PURPOSES[purposeValue].label + " · " + startValue + "부터 " + endValue + "까지, 길일 3일을 골라줘요.",
+            points: ["길일 3일과 추천 시간대", "왜 좋은 날인지 근거까지", "결제 기록은 새로고침해도 유지돼요"] };
           renderTaekil();
-          var resultEl = document.getElementById("taekil-result");
-          if (resultEl) resultEl.scrollIntoView({ block: "start" });
+          window.scrollTo({ top: 0, behavior: "instant" });
         });
       }
 
       /* ---------- 이름풀이 (한글 획수 기준) ---------- */
-      function analyzeName(name) {
+      function validateName(name) {
         var raw = String(name || "").trim();
         if (!raw) return { error: "이름을 넣어주세요. 성까지 포함해 한글 2~5자예요." };
         if (/[^가-힣]/.test(raw)) {
           return { error: "한글 이름만 볼 수 있어요. 성까지 포함해 2~5자로 넣어주세요." };
         }
-        var clean = raw;
-        if (clean.length < 2 || clean.length > 5) return { error: "이름은 성까지 포함해 한글 2~5자로 넣어주세요." };
+        if (raw.length < 2 || raw.length > 5) return { error: "이름은 성까지 포함해 한글 2~5자로 넣어주세요." };
+        return { clean: raw };
+      }
+      function analyzeName(name) {
+        var checked = validateName(name);
+        if (checked.error) return checked;
+        var clean = checked.clean;
         var initialStrokes = [2,4,2,3,6,5,4,4,8,2,4,1,3,6,4,3,4,4,3];
         var medialStrokes = [2,3,3,4,2,3,3,4,2,4,5,3,3,2,4,5,3,3,1,2,1];
         var finalStrokes = [0,2,4,4,2,5,5,3,5,7,9,9,7,9,9,8,4,4,6,2,4,1,3,4,3,4,4,3];
@@ -6450,9 +6884,31 @@
         return { name: clean, chars: chars, grids: grids, pairs: pairs, score: score, surnameLength: surnameLength };
       }
       function renderNameTool() {
+        if (state.toolPaywall && state.toolPaywall.tool === "name") {
+          app.innerHTML =
+            '<main class="wrap-narrow">' +
+            '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
+            '<div class="form-head"><p class="latin">Seoul → Name</p>' +
+            '<h2 class="serif">이름풀이</h2><p class="desc">결제하면 이름 풀이를 바로 열어줘요.</p></div>' +
+            toolPaywallHtml() + siteFooter() + "</main>";
+          document.getElementById("back-btn").addEventListener("click", function () { state.toolPaywall = null; navBackToHome(); });
+          document.getElementById("tool-paywall-back-btn").addEventListener("click", function () {
+            state.toolPaywall = null; renderNameTool();
+          });
+          document.getElementById("tool-pay-btn").addEventListener("click", function () {
+            // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+            recordToolPayment("name", state.toolPaywall.key, PRICE_TOOL);
+            state.toolPaywall = null;
+            state.nameResult = analyzeName(state.nameInput);
+            renderNameTool();
+          });
+          bindRestoreButtons();
+          return;
+        }
         var r = state.nameResult;
         var resultHtml = "";
-        if (r && !r.error) {
+        // 결제 기록이 있는 이름만 결과를 보여준다.
+        if (r && !r.error && isToolPaid("name", r.name)) {
           resultHtml = '<div class="tool-result"><article class="tool-result-card">' +
             '<h3 class="serif">' + esc(r.name) + " · " + r.score + "점</h3>" +
             "<p>" + r.chars.map(function (c) { return "<strong>" + c.ch + "</strong> " + c.strokes + "획 · " + c.element; }).join(" · ") + "</p>" +
@@ -6479,20 +6935,35 @@
           '<p class="field-hint">성까지 포함해 한글 2~5자만 넣어주세요.</p></div>' +
           "</div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
-          '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기">' + icon("pen") + "이름 풀이하기</button>" +
+          '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기, 3,900원 결제 화면으로 가기">' + icon("pen") + "이름 풀이하기 · 3,900원</button>" +
           resultHtml +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         function submitName() {
           state.nameInput = document.getElementById("name-input").value;
-          var result = analyzeName(state.nameInput);
-          if (result.error) { state.formError = result.error; state.nameResult = null; }
-          else { state.formError = ""; state.nameResult = result; }
-          renderNameTool();
-          if (result.error) {
+          // 결제 전에는 형식만 확인한다. 풀이 본문은 결제 뒤에만 계산한다.
+          var checked = validateName(state.nameInput);
+          if (checked.error) {
+            state.formError = checked.error; state.nameResult = null;
+            renderNameTool();
             var input = document.getElementById("name-input");
             if (input) input.focus();
+            return;
           }
+          state.formError = "";
+          state.nameInput = checked.clean;
+          if (isToolPaid("name", checked.clean)) {
+            // 이미 결제한 이름은 다시 결제하지 않고 바로 연다.
+            state.nameResult = analyzeName(checked.clean);
+            renderNameTool();
+            return;
+          }
+          state.nameResult = null;
+          state.toolPaywall = { tool: "name", key: checked.clean, title: "이름풀이", price: PRICE_TOOL,
+            desc: checked.clean + " 이름의 획수와 오행 배합을 봐줘요.",
+            points: ["원격·형격·이격·정격 수리 풀이", "글자별 획수와 오행 배합", "결제 기록은 새로고침해도 유지돼요"] };
+          renderNameTool();
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
         document.getElementById("name-btn").addEventListener("click", submitName);
         document.getElementById("name-input").addEventListener("keydown", function (e) {
@@ -6507,16 +6978,25 @@
         return { rate: rate, base: base, total: Math.round(base * (1 - rate)), saved: base - Math.round(base * (1 - rate)) };
       }
       function renderBundle() {
+        syncBundleState();
         var selected = state.bundleIds;
+        var owned = state.bundleOwnedIds;
         var price = bundlePrice(selected.length);
         var options = ALL_CATEGORIES.map(function (meta) {
+          var isOwned = owned.indexOf(meta.id) >= 0;
           var on = selected.indexOf(meta.id) >= 0;
-          return '<button type="button" class="bundle-option' + (on ? " on" : "") + '" data-bundle="' + meta.id +
-            '" aria-pressed="' + on + '" aria-label="' + esc(meta.label) + (on ? " 선택 해제" : " 선택") + '">' +
+          return '<button type="button" class="bundle-option' + (isOwned ? " owned" : on ? " on" : "") +
+            '" data-bundle="' + meta.id + '"' + (isOwned ? " disabled" : "") +
+            ' aria-pressed="' + (isOwned || on) + '" aria-label="' + esc(meta.label) +
+            (isOwned ? " 이미 열림" : on ? " 선택 해제" : " 선택") + '">' +
             '<span class="box">' + icon("check", "icon-sm") + "</span>" +
-            '<span><span class="bt">' + esc(meta.label) + '</span><br /><span class="bd">' +
+            '<span><span class="bt">' + esc(meta.label) + (isOwned ? " · 열림" : "") + '</span><br /><span class="bd">' +
             esc(meta.route) + " · " + (meta.sections.length + 3) + "챕터 · 전체 풀이 " + esc(meta.price) + "</span></span></button>";
         }).join("");
+        var ownedLabels = owned.map(function (id) {
+          var meta = ALL_CATEGORIES.filter(function (c) { return c.id === id; })[0];
+          return meta ? meta.label : id;
+        });
         app.innerHTML =
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
@@ -6524,41 +7004,60 @@
           '<h2 class="serif">골라담기</h2><p class="desc">2개 20%, 3개 이상 30% 할인돼요.</p></div>' +
           '<div class="bundle-options">' + options + "</div>" +
           '<section class="bundle-summary" aria-label="번들 가격">' +
-          "<p><span>선택한 코스</span><span>" + selected.length + "개</span></p>" +
+          (owned.length ? "<p><span>이미 열린 코스</span><span>" + esc(ownedLabels.join(" · ")) + "</span></p>" : "") +
+          "<p><span>새로 고른 코스</span><span>" + selected.length + "개</span></p>" +
           "<p><span>합계</span><span>" + won(price.base) + "</span></p>" +
           (price.rate ? "<p><span>할인 " + Math.round(price.rate * 100) + "%</span><span>-" + won(price.saved) + "</span></p>" : "") +
           '<p class="total"><span>결제 금액</span><strong>' + won(price.total) + "</strong></p>" +
           (selected.length >= 2 ? "<p style=\"margin-top:.625rem;color:var(--cream-dim)\">코스당 " + won(Math.round(price.total / selected.length)) + " · 추가 질문 3회씩 포함</p>" : "") +
           (selected.length === 1 ? "<p style=\"margin-top:.625rem;color:var(--cream-dim)\">하나 더 고르면 20% 할인돼요.</p>" : "") +
           "</section>" +
-          (state.bundleOpened && selected.length
-            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">코스가 열렸어요. 첫 코스부터 시작하세요. 나머지는 결과 화면 끝에서 열 수 있어요.</p>'
+          (owned.length
+            ? '<p class="payment-notice wide" role="status" style="margin-top:1rem">열린 코스는 새로고침해도 그대로 열려요. 아래에서 바로 시작하세요.</p>' +
+              '<div class="bundle-start-row">' + owned.map(function (id) {
+                var meta = ALL_CATEGORIES.filter(function (c) { return c.id === id; })[0];
+                return '<button type="button" class="bundle-start-btn" data-bundle-start="' + id +
+                  '" aria-label="' + esc(meta ? meta.label : id) + ' 시작하기">' +
+                  esc(meta ? meta.label : id) + " 시작하기</button>";
+              }).join("") + "</div>"
             : "") +
           '<button type="button" class="submit-btn" id="bundle-btn" ' + (selected.length >= 2 ? "" : "disabled ") +
-          'aria-label="' + (state.bundleOpened && selected.length >= 2 ? "첫 코스 시작하기" : "결제하고 열기") + '">' + icon("ticket") +
-          (selected.length === 0 ? "코스를 2개 이상 골라주세요"
+          'aria-label="' + (selected.length >= 2 ? won(price.total) + " 결제하고 열기" : "코스를 2개 이상 골라주세요") + '">' + icon("ticket") +
+          (selected.length === 0 ? (owned.length ? "더 담을 코스를 2개 이상 골라주세요" : "코스를 2개 이상 골라주세요")
             : selected.length === 1 ? "하나만 더 고르면 20% 할인"
-            : state.bundleOpened ? "첫 코스 시작하기"
             : won(price.total) + " 결제하고 열기") + "</button>" +
+          restoreCodeHtml() +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
         app.querySelectorAll("[data-bundle]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var id = btn.getAttribute("data-bundle");
+            if (isBundleOwned(id)) return; // 이미 산 코스는 선택을 바꿀 수 없다
             var idx = state.bundleIds.indexOf(id);
             if (idx >= 0) state.bundleIds.splice(idx, 1);
             else state.bundleIds.push(id);
-            state.bundleOpened = false;
             renderBundle();
+          });
+        });
+        app.querySelectorAll("[data-bundle-start]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var meta = ALL_CATEGORIES.filter(function (c) { return c.id === btn.getAttribute("data-bundle-start"); })[0];
+            if (meta) { state.category = meta; state.formError = ""; go("form"); }
           });
         });
         var bundleBtn = document.getElementById("bundle-btn");
         if (bundleBtn) bundleBtn.addEventListener("click", function () {
           if (state.bundleIds.length < 2) return;
-          state.bundleOpened = true;
-          var first = ALL_CATEGORIES.filter(function (c) { return c.id === state.bundleIds[0]; })[0];
+          // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+          var total = bundlePrice(state.bundleIds.length).total;
+          var firstId = state.bundleIds[0];
+          recordBundlePayment(state.bundleIds.slice(), total);
+          state.bundleIds = [];
+          var first = ALL_CATEGORIES.filter(function (c) { return c.id === firstId; })[0];
           if (first) { state.category = first; state.formError = ""; go("form"); }
+          else renderBundle();
         });
+        bindRestoreButtons();
       }
 
       /* ---------- 홈 ---------- */
@@ -6623,7 +7122,7 @@
           ["풀이는 어떻게 진행되나요?", "과거 확인부터 시작해서 한 챕터씩 읽어요. 한 번에 다 보여주지 않아요."],
           ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 맛보기 1,000원, 달별 시기표는 월 2,000원, 전체는 9,900원이에요."],
           ["액운 해와 개운법도 알려주나요?", "네. 앞으로 10년 중 조심할 해와, 그때 어떻게 지나가면 좋을지 알려줘요."],
-          ["풀이를 다시 볼 수 있나요?", "네. 결과 링크를 저장해두면 다시 열 수 있어요. 다만 풀이 문장은 열 때마다 조금 달라질 수 있어요."],
+          ["풀이를 다시 볼 수 있나요?", "네. 결제한 풀이는 이 브라우저에 기록돼 새로고침해도 그대로 열려요. 같은 입력으로 다시 들어오면 다시 결제하지 않아요. 결과 링크를 저장해두면 바로 열 수도 있어요."],
           ["추가 질문은 어떻게 하나요?", "전체 풀이를 열면 3번까지 물어볼 수 있어요."],
           ["골라담기는 뭔가요?", "코스 2개는 20%, 3개 이상은 30% 할인돼요."],
           ["택일과 이름풀이도 있나요?", "네. 둘 다 3,900원이에요. 택일은 좋은 날짜 3일을, 이름풀이는 이름 획수로 운세를 봐줘요."],
@@ -7019,9 +7518,11 @@
                 sec.body += partnerNote;
               }
             });
+            result._partnerNote = partnerNote;
           }
           runReading(cat, {
             compat: false, category: cat, person: personA, partner: partner, result: result,
+            partnerNote: result._partnerNote || "",
             cityMatch: matchCities(personA.ctx),
             special: specialText(personA.ctx),
             forecast: forecastEvents(personA.ctx),
@@ -7067,18 +7568,23 @@
         if (state.busy) return;
         state.busy = true;
         state.reading = reading;
-        state.unlocked = false;
-        state.unlockedMonths = {};
-        state.paidTaste = false;
-        state.paidTimeline = false;
-        state.timelinePaid = 0;
+        // 잠긴 챕터 본문은 결제 전에는 들고 있지 않는다(DOM·메모리 모두 비운다).
+        sealLockedBodies(reading);
+        // 저장된 결제 기록 복원: 새로고침·재실행해도 산 단계는 그대로 열린다.
+        applyEntitlementToState(reading);
         state.paywall = false;
         state.step = initialStep || 0;
         reading._navId = ++navReadingSeq;
-        navCacheReading();
-        var navEpochAtStart = navEpoch;
         reading.fullStageDone = false;
         reading.fullStageLoading = false;
+        navCacheReading();
+        var navEpochAtStart = navEpoch;
+        // 전체 풀이를 이미 샀고 본문 캐시가 있으면 LLM을 다시 사지 않고 바로 연다.
+        if (state.unlocked && applyReadingCache(reading)) {
+          state.busy = false;
+          go("result");
+          return;
+        }
         var stopLoading = startLoading(cat, "free");
         var started = Date.now();
         var payload = null;
@@ -7096,7 +7602,13 @@
             state.busy = false;
             stopLoading();
             if (navEpoch !== navEpochAtStart) return; // 로딩 중 뒤로 간 승객을 결과로 끌고 오지 않는다
-            if (state.bundleOpened && state.bundleIds.indexOf(cat.id) >= 0) state.unlocked = true;
+            if (state.unlocked) {
+              // 골라담기·복원된 전체 풀이: 캐시가 없으면 템플릿 본문을 지금 채운다.
+              // (직접 전체 결제할 때만 서버 full 생성을 요청한다)
+              materializeTemplateBodies(reading);
+              reading.fullStageDone = true;
+              saveReadingCache(reading);
+            }
             go("result");
           }, wait);
         });
@@ -7105,7 +7617,7 @@
       /* 결제 연동 지점 — PG(카드·카카오페이 등) 결제창은 여기서 연다.
          가격 구조: 맛보기 1,000원(결정적 시기 핵심 한 줄) /
          시기표 월별 2,000원(궁금한 달만) / 시기표 전체 9,900원(모든 달 + 핵심 한 줄) /
-         전체 풀이 19,900원(전체 페이지 전문 + 모든 달).
+         전체 풀이 19,900원(전체 페이지 전문 + 모든 달) / 택일·이름풀이 각 3,900원.
          차감 규칙: 먼저 낸 돈은 위 단계 가격에서 그대로 차감한다.
          시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
          전체 낼 금액 = max(0, 19,900 - 지금까지 낸 돈 합계).
@@ -7114,55 +7626,83 @@
          "timeline"(시기표 전체) | "full".
          PG 연동 시 결제창 금액은 taste 1,000원 / month 2,000원 /
          timeline timelinePrice() / full upgradePrice() 로 열고, 결제 성공을
-         서버에서 검증한 뒤에만 recordPaymentSuccess(reading, product, detail)를
-         호출해 해당 상품을 연다.
+         서버에서 검증한 뒤에만 recordCoursePayment로 기록해 해당 상품을 연다.
          차감액은 서버가 자기 결제 기록으로 다시 계산해 금액을 검증해야 한다.
-         클라이언트 state.paidTaste·unlockedMonths·paidTimeline은 화면 표시용이라
-         조작될 수 있어 서버 검증 근거로 쓰면 안 된다. 맛보기·월별·시기표 전체 결제로 전체 풀이
-         (unlockFullReading)를 열면 안 되고, 서버 /api/reading의 stage:"full"도
-         결제 검증 없이는 뒷부분 생성을 거부해야 한다.
+         클라이언트 기록(localStorage)은 화면 복원용이라 조작될 수 있어 서버 검증
+         근거로 쓰면 안 된다. 서버 /api/reading의 stage:"full"은 payment의
+         orderId·restoreToken·amountPaid를 자기 결제 기록과 대조하고, 맞지 않으면
+         뒷부분 생성을 거부해야 한다.
          PG 연동 전 임시 동작(2026-12-16 사용자 요청): 결제 버튼을 누르면
-         결제창 없이 해당 상품을 바로 연다. 연동할 때는 startPayment에서
+         결제창 없이 해당 상품을 바로 열고 기록한다. 연동할 때는 startPayment에서
          결제창을 열고, 성공을 검증한 뒤에만 recordPaymentSuccess를 호출하도록
          되돌린다. */
       function recordPaymentSuccess(reading, product, detail) {
         if (product === "taste") {
+          recordCoursePayment(reading, "taste", "", PRICE_TASTE);
           state.paidTaste = true;
           // 핵심 한 줄은 마지막 정차역(시기표) 페이지에 있으니 그쪽으로 데려간다.
-          var secs = reading.compat ? reading.sections : reading.result.sections;
+          var secs = readingSections(reading);
           state.paywall = false;
           state.step = 2 + secs.length;
+          navCacheReading();
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
           return;
         }
-        if (product === "month" && detail) { state.unlockedMonths[detail] = true; renderResult(); return; }
+        if (product === "month" && detail) {
+          recordCoursePayment(reading, "month", detail, PRICE_MONTH);
+          state.unlockedMonths[detail] = true;
+          navCacheReading();
+          renderResult();
+          return;
+        }
         if (product === "timeline") {
           // 실제로 낸 금액을 기록해 전체 업그레이드 차감에 그대로 반영한다.
-          if (!state.paidTimeline) { state.timelinePaid = timelinePrice(); state.paidTimeline = true; }
-          var timelineSecs = reading.compat ? reading.sections : reading.result.sections;
+          var timelineAmount = timelinePrice();
+          recordCoursePayment(reading, "timeline", "", timelineAmount);
+          if (!state.paidTimeline) { state.timelinePaid = timelineAmount; state.paidTimeline = true; }
+          var timelineSecs = readingSections(reading);
           state.paywall = false;
           state.step = 2 + timelineSecs.length;
+          navCacheReading();
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
           return;
         }
-        if (product === "full") unlockFullReading(reading);
+        if (product === "full") {
+          // 낼 금액은 기록 전에 계산한다(이미 낸 돈 차감 반영).
+          recordCoursePayment(reading, "full", "", upgradePrice());
+          unlockFullReading(reading);
+        }
       }
       function startPayment(reading, product, detail) {
         // PG 연동 전이라 버튼 클릭 즉시 연다. 맛보기·월별·시기표 전체로 연 기록은
-        // 그대로 남아 위 단계 업그레이드 가격에서 차감된다.
+        // localStorage에 남아 새로고침해도 유지되고 위 단계 가격에서 차감된다.
         recordPaymentSuccess(reading, product, detail);
       }
 
-      // 2단계(full): 결제 성공이 확인된 뒤에만 나머지 챕터
-      // 생성을 요청한다. 같은 밤기차 로딩 화면을 재사용하고, 실패하면 템플릿 풀이로
-      // 그대로 열어준다. 한 번 시도한 뒤에는 다시 요청하지 않아 중복 비용을 막는다.
+      // 2단계(full): 결제 기록이 확인된 뒤에만 나머지 챕터 생성을 요청한다.
+      // 결제 기록이 없으면 요청하지 않고 결제 화면으로 돌려보낸다.
+      // 같은 밤기차 로딩 화면을 재사용하고, 실패하면 템플릿 풀이로 채워 연다.
+      // 한 번 연 본문은 캐시해 새로고침해도 다시 요청하지 않는다.
       function unlockFullReading(reading) {
-        if (state.busy || state.unlocked || reading.fullStageLoading) return;
-        if (reading.fullStageDone) {
+        if (state.busy || reading.fullStageLoading) return;
+        if (!hasFullEntitlement(reading)) {
+          state.paywall = true;
+          renderResult();
+          window.scrollTo({ top: 0, behavior: "instant" });
+          return;
+        }
+        if (state.unlocked && reading.fullStageDone) {
+          state.paywall = false;
+          renderResult();
+          window.scrollTo({ top: 0, behavior: "instant" });
+          return;
+        }
+        if (applyReadingCache(reading)) {
           state.unlocked = true;
           state.paywall = false;
+          navCacheReading();
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
           return;
@@ -7182,10 +7722,14 @@
           var wait = Math.max(0, 1000 - (Date.now() - started));
           setTimeout(function () {
             reading.fullStageLoading = false;
+            // LLM이 채우지 못한 챕터만 템플릿으로 채운다(결제 확인 뒤에만 생성).
+            materializeTemplateBodies(reading);
             reading.fullStageDone = true;
             state.unlocked = true;
             state.paywall = false;
+            saveReadingCache(reading);
             stopLoading();
+            navCacheReading();
             renderResult();
             window.scrollTo({ top: 0, behavior: "instant" });
           }, wait);
@@ -7771,7 +8315,9 @@
             partner: reading.compat ? personPayload(reading.b) : null,
             question: question,
             course: reading.category.id,
-            courseLabel: reading.category.label
+            courseLabel: reading.category.label,
+            // 추가 질문은 전체 풀이 구매자만 쓸 수 있어 결제 검증 파라미터를 함께 보낸다.
+            payment: paymentProofForReading(reading, "full")
           };
         } catch (e) { payload = { payload: {}, question: question, course: reading.category.id }; }
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -8208,6 +8754,7 @@
           '<ul class="paywall-list">' + locked +
           "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 · 시기표</div>' +
           '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 달마다 할 일과 피할 일까지 알려줘요.</div></div></li></ul>" +
+          restoreCodeHtml() +
           '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="뒤로 가기">뒤로 가기</button>' +
           "</section>";
       }
@@ -8332,7 +8879,7 @@
             photocardHtml();
         } else if (step < 2 + sections.length) {
           var idx = step - 2;
-          page = isLockedStep(step)
+          page = (isLockedStep(step) || (idx >= 1 && !sections[idx].body))
             ? lockedChapterHtml(sections[idx], idx, sections.length, cat, desire)
             : chapterHtml(sections[idx], idx, sections.length,
                 sections[idx].key === "energyGraph" ? daeunGraphHtml(person) : "") +
@@ -8455,7 +9002,7 @@
             photocardHtml();
         } else if (step < 2 + sections.length) {
           var idx = step - 2;
-          page = isLockedStep(step)
+          page = (isLockedStep(step) || (idx >= 1 && !sections[idx].body))
             ? lockedChapterHtml(sections[idx], idx, sections.length, cat, desire)
             : chapterHtml(sections[idx], idx, sections.length) +
               (step === FREE_PAGES - 1 && !state.unlocked ? freeEndNoticeHtml(cat, sections, desire) : "");
@@ -8504,6 +9051,7 @@
 
       function bindResultCommon(reading) {
         bindPastChecks();
+        bindRestoreButtons();
         app.querySelectorAll("[data-share]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             if (btn.getAttribute("data-share") === "kakao") {
@@ -8841,6 +9389,8 @@
         }
       }
 
+      loadEntitlementStore();
+      syncBundleState();
       if (!restoreFromUrl()) render();
       navInit();
 </script>
