@@ -693,6 +693,7 @@
       .chapter-head .station { margin: 0; font-size: 0.75rem; color: var(--dim); }
       .chapter-body { position: relative; padding: 1rem 1.25rem; }
       .chapter-body p { margin: 0; font-size: 1rem; line-height: 1.85; white-space: pre-line; }
+      .chapter-body p.conductor-line { margin: 0 0 1.125rem; padding: 0.125rem 0 0.125rem 0.875rem; border-left: 2px solid rgba(201,162,39,0.55); color: var(--dim); font-size: 0.9375rem; line-height: 1.7; word-break: keep-all; }
 
       /* 정차역 도시 그림 — 챕터마다 그 도시 풍경으로 바뀐다 */
       .station-figure { position: relative; margin: 0; overflow: hidden; border-radius: 1rem; background: linear-gradient(115deg, #14264c, #1b3260 55%, var(--navy-deep)); }
@@ -9583,8 +9584,7 @@
           '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p>" +
           (section.evidence ? '<p class="station" style="margin-top:.125rem">근거 · ' + esc(section.evidence) + "</p>" : "") +
           "</div></div>" +
-          '<p class="station" style="margin-top:.5rem">' + esc(conductorLine(i, totalChapters)) + "</p>" +
-          '<div class="chapter-body"><p>' + esc(section.body) + "</p>" + (visualHtml || "") + "</div></article></div>";
+          '<div class="chapter-body"><p class="conductor-line">' + esc(conductorLine(i, totalChapters)) + "</p><p>" + esc(section.body) + "</p>" + (visualHtml || "") + "</div></article></div>";
       }
 
       var DOMAIN_LABEL = { money: "재물", work: "직업", love: "연애", caution: "주의", luck: "귀인", health: "건강" };
