@@ -208,6 +208,7 @@
         box-shadow: 0 18px 40px rgba(3,7,20,0.5); color: var(--cream);
       }
       .home-cta-bar.show { display: flex; animation: cta-bar-in 0.3s ease both; }
+      .wrap-home { padding-bottom: 6.5rem; }
       @keyframes cta-bar-in { from { opacity: 0; transform: translate(-50%, 1rem); } to { opacity: 1; transform: translate(-50%, 0); } }
       .home-cta-bar .txt { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--cream-dim); }
       .home-cta-bar .txt strong { display: block; font-size: 0.9375rem; color: var(--cream); }
@@ -1432,7 +1433,7 @@
 
       /* ================= 풀이 콘텐츠 은행 ================= */
       var DAY_MASTER = {
-        갑목: { city: "베를린", latin: "Berlin", nickname: "린덴 가로수의 큰 나무", trait: "곧게 자라 하늘을 향해 뻗는 추진력과 리더십",
+        갑목: { city: "베를린", latin: "Berlin", nickname: "린덴 가로수 큰 나무", trait: "곧게 자라 하늘을 향해 뻗는 추진력과 리더십",
           core: "자, 승객님은 곧게 뻗은 큰 나무예요. 방향 하나 정해지면 뒤도 안 돌아보고 위로만 가요. 자존심이랑 명분이 엔진이라, '왜 해야 하는지' 납득만 되면 누구보다 멀리 가요. 반대로 납득이 안 되면요? 꿈쩍도 안 해요. 그게 승객님이에요.",
           strength: "추진력과 리더십, 큰 그림을 보는 눈",
           shadow: "한 번 정한 방향을 바꾸는 데 시간이 오래 걸려요. 꺾이느니 부러지는 쪽을 택할 때가 많거든요. 그 고집, 본인도 알죠?",
@@ -1459,8 +1460,8 @@
           work: "무대 앞에 서는 일, 알리고 설득하는 일, 시작을 여는 역할이 맞아요. 뒤에서 조용히 정리만 하는 자리에 오래 두면 승객님 빛이 죽어요.",
           health: "심장과 혈압, 눈의 피로, 과열되는 생활 리듬",
           scene: "모임에 들어서는 순간 공기 온도가 2도쯤 오르는 장면" },
-        정화: { city: "파리", latin: "Paris", nickname: "카페 테이블의 촛불", trait: "가까이 있는 사람을 따뜻하게 비추는 섬세함",
-          core: "승객님은 카페 테이블의 촛불이에요. 크진 않아요. 근데 가까이 있는 사람을 따뜻하게 비춰요. 은은한데 오래 가요. 승객님 진가는 오래 본 사람만 알아요.",
+        정화: { city: "파리", latin: "Paris", nickname: "카페 테이블 촛불", trait: "가까이 있는 사람을 따뜻하게 비추는 섬세함",
+          core: "승객님은 카페 테이블 촛불이에요. 크진 않아요. 근데 가까이 있는 사람을 따뜻하게 비춰요. 은은한데 오래 가요. 승객님 진가는 오래 본 사람만 알아요.",
           strength: "섬세함과 배려, 한 가지에 몰입하는 집중력",
           shadow: "걱정이 많고 예민해질 때가 있어요. 속으로 태우다 혼자 지쳐요. 남 챙기느라 정작 본인은 방전되는 거, 그거 그만해야 돼요.",
           love: "조용히 챙기고 기억해주는 연애를 해요. 상대 작은 변화도 놓치지 않죠. 근데 그만큼 서운함도 오래 가요. 말 안 하면 상대는 몰라요.",
@@ -1468,8 +1469,8 @@
           work: "전문성을 깊게 파는 일, 사람을 돌보고 가르치는 일이 맞아요. 얕고 넓게 벌이는 일보다 깊게 파는 일이 승객님 돈이 돼요.",
           health: "심장과 수면, 예민한 신경계",
           scene: "상대가 무심코 한 말을 몇 달 뒤에 기억해 챙겨주는 장면" },
-        무토: { city: "인터라켄", latin: "Interlaken", nickname: "알프스의 산장", trait: "흔들리지 않는 무게감과 포용력",
-          core: "승객님은 알프스의 산장이에요. 묵직하고 안 흔들려요. 사람들이 힘들 때 기대어 쉬는 존재죠. 그 무게감이 신뢰를 만들어요. 대신 한 번 굳으면 웬만해선 안 움직여요.",
+        무토: { city: "인터라켄", latin: "Interlaken", nickname: "알프스 산장", trait: "흔들리지 않는 무게감과 포용력",
+          core: "승객님은 알프스 산장이에요. 묵직하고 안 흔들려요. 사람들이 힘들 때 기대어 쉬는 존재죠. 그 무게감이 신뢰를 만들어요. 대신 한 번 굳으면 웬만해선 안 움직여요.",
           strength: "포용력과 안정감, 끝까지 지키는 책임감",
           shadow: "변화에 느리고 고집이 셀 때가 있어요. 속내를 안 드러내서 답답해 보일 수도 있죠. 승객님 침묵이 상대한테는 벽으로 느껴져요.",
           love: "말보다 행동으로 지키는 연애를 해요. 한 번 마음 주면 쉽게 안 변해요. 표현이 적다고 마음이 적은 게 아니에요. 근데 상대는 그걸 모를 수 있어요.",
@@ -1477,8 +1478,8 @@
           work: "조직 중심을 잡는 일, 관리·운영·자산 관련 일이 맞아요. 가볍게 이리저리 옮겨 다니는 자리보다 한자리에서 무게 잡는 게 승객님 방식이에요.",
           health: "위장과 소화, 체중과 대사 리듬",
           scene: "다들 흔들릴 때 혼자 차분히 앉아 상황을 정리하는 장면" },
-        기토: { city: "토스카나", latin: "Toscana", nickname: "포도밭의 흙", trait: "조용히 길러내고 수확하는 실속",
-          core: "승객님은 포도밭의 흙이에요. 조용히 길러내고 수확해요. 겉으로 드러내지 않고 준비해서 결과로 보여줘요. 실속 있는 사람이에요. 근데 그 실속, 남 챙기는 데만 쓰고 본인 몫은 뒤로 미루죠?",
+        기토: { city: "토스카나", latin: "Toscana", nickname: "포도밭 흙", trait: "조용히 길러내고 수확하는 실속",
+          core: "승객님은 포도밭 흙이에요. 조용히 길러내고 수확해요. 겉으로 드러내지 않고 준비해서 결과로 보여줘요. 실속 있는 사람이에요. 근데 그 실속, 남 챙기는 데만 쓰고 본인 몫은 뒤로 미루죠?",
           strength: "실속과 꼼꼼함, 사람을 길러내는 힘",
           shadow: "걱정이랑 계산이 많아서 시작이 늦어져요. 자기 몫 챙기는 데는 인색해요. 준비가 끝나야 시작하는데, 준비는 영원히 안 끝나요.",
           love: "챙겨주고 먹여주는 현실적인 다정함이 있어요. 표현보다 생활의 안정으로 사랑을 증명해요. 말로 확인받고 싶은 상대랑은 답답할 수 있어요.",
@@ -1486,8 +1487,8 @@
           work: "실무·재무·운영처럼 디테일이랑 꾸준함이 필요한 일이 맞아요. 화려한 무대보다 뒤에서 판을 굴리는 자리가 승객님 실력이 나오는 자리예요.",
           health: "비위와 소화, 과로가 쌓이는 패턴",
           scene: "남들이 모르는 사이에 통장이랑 일정을 빈틈없이 정리해두는 장면" },
-        경금: { city: "피오르드", latin: "Fjord", nickname: "절벽의 바위", trait: "단호한 결단과 의리",
-          core: "자, 승객님은 절벽의 바위예요. 단호하고 의리 있어요. 옳고 그름이 분명하고, 한 번 맺은 인연은 끝까지 지켜요. 대신 말이 직설적이라 상처 주는 거, 본인도 알면서 못 고치죠?",
+        경금: { city: "피오르드", latin: "Fjord", nickname: "절벽 바위", trait: "단호한 결단과 의리",
+          core: "자, 승객님은 절벽 바위예요. 단호하고 의리 있어요. 옳고 그름이 분명하고, 한 번 맺은 인연은 끝까지 지켜요. 대신 말이 직설적이라 상처 주는 거, 본인도 알면서 못 고치죠?",
           strength: "결단력과 의리, 밀어붙이는 힘",
           shadow: "말이 직설적이라 상처를 줄 수 있어요. 감정 드러내는 데도 서툴죠. 승객님은 맞는 말 하고도 미움받는 타입이에요.",
           love: "표현은 투박해요. 대신 행동으로 증명해요. 내 사람한테는 한없이 약해져요. 그 약한 모습, 아무한테나 안 보여주죠.",
@@ -1495,8 +1496,8 @@
           work: "결정이랑 실행이 필요한 일, 기술·금융·개혁이 필요한 현장이 맞아요. 애매하게 질질 끄는 조직에 있으면 승객님이 먼저 폭발해요.",
           health: "폐와 대장, 피부와 호흡기",
           scene: "어려운 결정을 앞두고 혼자 칼을 갈듯 마음을 다잡는 장면" },
-        신금: { city: "빈", latin: "Wien", nickname: "보석 세공사의 다이아몬드", trait: "예리한 감각과 완성도를 향한 집착",
-          core: "승객님은 보석 세공사의 다이아몬드예요. 예리하고 완성도에 집착해요. 작은 흠도 놓치지 않는 눈, 그게 재능이에요. 근데 그 눈이 본인한테 향하면 제일 잔인해져요.",
+        신금: { city: "빈", latin: "Wien", nickname: "보석 세공사 다이아몬드", trait: "예리한 감각과 완성도를 향한 집착",
+          core: "승객님은 보석 세공사 다이아몬드예요. 예리하고 완성도에 집착해요. 작은 흠도 놓치지 않는 눈, 그게 재능이에요. 근데 그 눈이 본인한테 향하면 제일 잔인해져요.",
           strength: "정밀함과 미적 감각, 자존심에서 나오는 완성도",
           shadow: "예민하고 까다로워서 스스로를 몰아붙여요. 상처도 오래 간직하죠. 승객님은 남이 뭐라 하기 전에 본인이 먼저 본인을 깎아요.",
           love: "쉽게 마음 안 열어요. 근데 열면 깊고 섬세해요. 대우받는 느낌이 중요해요. 함부로 대하는 사람한테는 바로 문 닫죠.",
@@ -1513,8 +1514,8 @@
           work: "전략, 무역, 기획처럼 흐름이랑 판을 읽는 일이 맞아요. 좁은 칸막이 안에 가둬두면 승객님 능력이 반으로 줄어요.",
           health: "신장과 방광, 수분 대사와 허리",
           scene: "막힌 길 앞에서 조급해하지 않고 다른 물길을 찾아내는 장면" },
-        계수: { city: "베네치아", latin: "Venezia", nickname: "운하의 새벽 안개", trait: "스며드는 감수성과 직관",
-          core: "승객님은 운하의 새벽 안개예요. 스며드는 감수성이랑 직관이 있어요. 조용한데 속은 깊고, 사람 마음 읽는 감각이 남달라요. 근데 그 감각 때문에 혼자 상처받는 일도 많죠?",
+        계수: { city: "베네치아", latin: "Venezia", nickname: "운하 새벽 안개", trait: "스며드는 감수성과 직관",
+          core: "승객님은 운하 새벽 안개예요. 스며드는 감수성이랑 직관이 있어요. 조용한데 속은 깊고, 사람 마음 읽는 감각이 남달라요. 근데 그 감각 때문에 혼자 상처받는 일도 많죠?",
           strength: "직관과 공감, 섬세한 상상력",
           shadow: "생각이 많아서 우울해지기 쉬워요. 결정을 미루다 기회를 놓칠 수도 있죠. 승객님은 머릿속에서 이미 열 번쯤 살아보고 지쳐요.",
           love: "감정의 결을 맞추는 깊은 연애를 해요. 말 안 해도 알아주길 바라는 마음이 커요. 그 기대가 서운함으로 바뀌는 거, 조심해야 돼요.",
@@ -3934,8 +3935,8 @@
         토스카나: { role: "포도밭의 수확자", era: "르네상스 토스카나",
           story: "승객님은 토스카나 포도밭의 수확자예요. 계절 기다리며 땅 가꾸고 때가 되면 풍성한 수확 거두죠. 조용히 길러내 결과로 보여주는 실속이 승객님 포도주예요.",
           motto: "기다림이 수확을 만든다" },
-        인터라켄: { role: "알프스의 산장지기", era: "알프스 산악 마을",
-          story: "승객님은 알프스의 산장지기예요. 눈보라 속 여행자들이 기대어 쉬는 존재이고 어떤 날씨에도 등불 켜두죠. 흔들리지 않는 무게감이랑 포용력이 승객님 산장이에요.",
+        인터라켄: { role: "알프스 산장지기", era: "알프스 산악 마을",
+          story: "승객님은 알프스 산장지기예요. 눈보라 속 여행자들이 기대어 쉬는 존재이고 어떤 날씨에도 등불 켜두죠. 흔들리지 않는 무게감이랑 포용력이 승객님 산장이에요.",
           motto: "등불은 꺼지지 않는다" }
       };
 
@@ -7655,7 +7656,7 @@
           '<main class="wrap-narrow">' +
           '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
           '<div class="form-head"><p class="latin">Seoul → Name</p>' +
-          '<h2 class="serif">이름풀이</h2><p class="desc">이름 획수로 운세를 봐줘요. 3,900원.</p></div>' +
+          '<h2 class="serif">이름풀이</h2><p class="desc">' + (r && !r.error && isToolPaid("name", r.name) ? "결제 완료된 이름이에요." : "이름 획수로 운세를 봐줘요. 3,900원.") + '</p></div>' +
           '<section class="boarding"><div class="bp-head"><span class="left">' + icon("pen", "icon-sm") + "NAME</span>" +
           '<span class="latin">인생노선 · Euro Night Express</span></div><div class="bp-body">' +
           '<div><label class="field-label" for="name-input">NAME · 이름 (성 포함)</label>' +
@@ -7664,7 +7665,7 @@
           '<p class="field-hint">성까지 포함해 한글 2~5자만 넣어주세요.</p></div>' +
           "</div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
-          '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기, 3,900원 결제 화면으로 가기">' + icon("pen") + (state.nameResult ? "결제 완료 · 다시 보기" : "이름 풀이하기 · 3,900원") + "</button>" +
+          '<button type="button" class="submit-btn" id="name-btn" aria-label="' + (r && !r.error && isToolPaid("name", r.name) ? "결제 완료, 이름 풀이 다시 보기" : "이름 풀이하기, 3,900원 결제 화면으로 가기") + '">' + icon("pen") + (r && !r.error && isToolPaid("name", r.name) ? "결제 완료 · 다시 보기" : "이름 풀이하기 · 3,900원") + "</button>" +
           resultHtml +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
@@ -7817,14 +7818,16 @@
         var courses = document.getElementById("courses");
         if (!bar || !courses || !("IntersectionObserver" in window)) return;
         if (homeCtaObserver) homeCtaObserver.disconnect();
+        var pastCourses = false, endVisible = false;
+        function syncBar(){ bar.classList.toggle("show", pastCourses && !endVisible); }
         homeCtaObserver = new IntersectionObserver(function (entries) {
           var e = entries[0];
-          // 코스 섹션을 아래로 지나쳤을 때만 고정 CTA를 띄운다 (히어로·코스에서는 중복이라 숨김)
-          bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
+          pastCourses = !e.isIntersecting && e.boundingClientRect.top < 0;
+          syncBar();
         }, { threshold: 0 });
         homeCtaObserver.observe(courses);
-        var endEls = app.querySelectorAll(".faq, .footer");
-        if (endEls.length) { var endObs = new IntersectionObserver(function(es){ var vis = es.some(function(e){return e.isIntersecting;}); if (vis) bar.classList.remove("show"); }, {threshold:0}); endEls.forEach(function(el){endObs.observe(el);}); }
+        var endEls = app.querySelectorAll(".faq, .footer, #daily, .daily");
+        if (endEls.length) { var endObs = new IntersectionObserver(function(es){ endVisible = es.some(function(e){return e.isIntersecting;}) || Array.prototype.some.call(endEls,function(el){var r=el.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0;}); syncBar(); }, {threshold:0}); endEls.forEach(function(el){endObs.observe(el);}); }
       }
 
       /* ---------- 하나만 물어보기 ---------- */
@@ -8119,7 +8122,7 @@
         app.innerHTML =
           '<main class="wrap-home">' +
           '<section class="hero">' +
-            '<img src="assets/img-697b09112d2312b9.webp" srcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w, assets/img-39cbdd09bfd18b86.webp 3840w" sizes="100vw" alt="밤기차 역" width="3840" height="2160" fetchpriority="high" decoding="async" />' +
+            '<img src="assets/img-697b09112d2312b9.webp" srcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w, assets/img-39cbdd09bfd18b86.webp 3840w" sizes="100vw" alt="" aria-hidden="true" width="3840" height="2160" fetchpriority="high" decoding="async" />' +
             '<div class="hero-grad"></div>' +
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
@@ -8822,7 +8825,7 @@
           : "풀이를 쓰는 중이에요. 잠깐만 기다려주세요.";
         app.innerHTML =
           '<div class="loading"><p class="latin">Seoul → ' + esc(cat.latin) + " · Night Express</p>" +
-          '<div class="train-window"><img src="assets/img-697b09112d2312b9.webp" srcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w" sizes="100vw" onerror="this.onerror=null;this.src=\'assets/img-a07c28cf1018bb88.webp\'" alt="밤기차 역" width="960" height="540" decoding="async" /></div>' +
+          '<div class="train-window"><img src="assets/img-697b09112d2312b9.webp" srcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w" sizes="100vw" onerror="this.onerror=null;this.src=\'assets/img-a07c28cf1018bb88.webp\'" alt="" aria-hidden="true" width="960" height="540" decoding="async" /></div>' +
           '<div class="track-line" aria-hidden="true"></div>' +
           '<p class="msg serif" id="loading-msg" role="status">' + LOADING_MESSAGES[0] + "</p>" +
           '<p class="sub" id="loading-sub">' + subText + "</p></div>";
