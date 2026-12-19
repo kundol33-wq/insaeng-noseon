@@ -8049,7 +8049,7 @@
             '<span class="inner">' + icon(meta.icon) +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="contains">무료로 먼저 맞춰보기</span>' +
+            
             "</span></button>";
         }
         var SITUATIONS = [
@@ -8062,7 +8062,7 @@
         var situationHtml = SITUATIONS.map(function (group) {
           var cards = group[1].map(function (id) { return courseCardHtml(courseById(id)); }).join("");
           return '<div class="situation">' +
-            '<div class="situation-head"><h3 class="serif">' + esc(group[0]) + '</h3><span>운세 ' + group[1].length + '개</span></div>' +
+            '<div class="situation-head"><h3 class="serif">' + esc(group[0]) + '</h3></div>' +
             '<div class="course-grid situation-grid">' + cards + "</div></div>";
         }).join("");
         var popularHtml = ["total", "newyear", "love", "compat", "money"].map(function (id, i) {
@@ -8152,7 +8152,7 @@
 
 
           '<section class="section" id="courses">' +
-            '<div class="section-head"><h2 class="serif">이럴 땐 이거</h2><p class="desc">무료로 먼저 맞춰봐요</p></div>' +
+            '<div class="section-head"><h2 class="serif">이럴 땐 이거</h2></div>' +
             situationHtml +
           "</section>" +
 
