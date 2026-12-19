@@ -214,7 +214,7 @@
       .home-cta-bar .txt strong { display: block; font-size: 0.9375rem; color: var(--cream); }
       .home-cta-bar .btn-accent { flex-shrink: 0; white-space: nowrap; }
       @media (prefers-reduced-motion: reduce) { .home-cta-bar.show { animation: none; } }
-      .section { padding: 2.5rem 1.25rem 0; scroll-margin-top: 1rem; }
+      .section { padding: 2.5rem 1.25rem 0; scroll-margin-top: 1rem; scroll-margin-bottom: 7rem; }
       .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
       .section-head h2, .section > h2 { margin: 0; font-size: 1.5rem; font-weight: 700; word-break: keep-all; }
       .section-head .note { font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
@@ -1127,7 +1127,7 @@
         .included { padding: 2rem; }
         .included h2 { font-size: 1.75rem; }
         .faq { grid-template-columns: 1fr 1fr; align-items: start; }
-        .reviews { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .reviews { grid-template-columns: repeat(6, 1fr); gap: 1rem; } .reviews .review { grid-column: span 2; } .reviews .review:nth-child(4), .reviews .review:nth-child(5) { grid-column: span 3; }
         .footer { padding: 4rem 3rem 0; }
         .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem calc(8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .bp-body { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; padding: 2rem; }
@@ -7154,8 +7154,11 @@
             '<a class="btn-accent" href="#courses" aria-label="여행 코스 고르러 가기">' + icon("train", "icon-sm") + '내 사주 보러 가기</a></div>' +
             "</div>";
         } else {
-          resultHtml = '<div class="daily-result daily-result-empty"><p style="margin:0;font-size:.9375rem;line-height:1.7;color:#6b6a5e">' +
-            "생년월일을 고르면 바로 나와요.</p></div>";
+          resultHtml = '<div class="daily-result daily-result-empty"><div>' +
+            '<p class="daily-headline" style="margin-top:0">생년월일을 고르면 바로 나와요.</p>' +
+            '<p class="daily-relation">오늘 점수, 재물·연애·건강 흐름, 행운의 색과 숫자까지 한 번에 봐줘요.</p>' +
+            '<div class="daily-lucky"><span>오늘 점수</span><span>재물 흐름</span><span>연애 흐름</span><span>건강 흐름</span><span>행운의 색·숫자</span></div>' +
+            "</div></div>";
         }
 
         return resultHtml;
@@ -7347,7 +7350,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력한 정보는 풀이를 만드는 데만 써요. 풀이는 잠깐 보관될 수 있어요. 공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원, 질문 1회 3,900원·3회 9,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 가격은 결제 화면에서 확인할 수 있고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div></footer>";
       }
@@ -7846,7 +7849,7 @@
         }
         return '<section class="section" id="solo-ask">' +
           '<div class="section-head"><h2 class="serif">하나만 물어보기</h2>' +
-          '<span class="note">1회 3,900원 · 3회 9,900원</span></div>' +
+          '<span class="note">궁금한 거 하나만</span></div>' +
           personFormHtml("solo", "", state.soloInput || state.input, { minimal: true, compact: true }) +
           '<textarea class="solo-question" id="solo-question" maxlength="300" rows="3" ' +
           'placeholder="질문" aria-label="질문"' + (state.soloBusy ? ' disabled' : '') + '>' + esc(state.soloBusy ? "" : (state.soloQuestion || "")) + "</textarea>" +
@@ -7856,8 +7859,8 @@
               [1, 3].map(function (n) {
                 return '<button type="button" class="solo-plan' + (state.soloPlan === n ? " on" : "") +
                   '" data-solo-plan="' + n + '" aria-pressed="' + (state.soloPlan === n) +
-                  '" aria-label="' + n + "회 " + won(SOLO_PLANS[n]) + '"><span class="t">' + n + "회</span>" +
-                  '<span class="p">' + won(SOLO_PLANS[n]) + "</span></button>";
+                  '" aria-label="' + n + '회 선택"><span class="t">' + n + "회</span>" +
+                  '<span class="p">' + (n === 1 ? "한 번만" : "세 번") + "</span></button>";
               }).join("") + "</div>") +
           '<p class="solo-error" id="solo-error" role="alert" style="margin-top:.75rem" hidden></p>' +
           '<button type="button" class="solo-submit" id="solo-submit" ' + (state.soloBusy ? "disabled " : "") +
@@ -8088,16 +8091,16 @@
           ["태어난 시간을 모르는데 풀이가 되나요?", "네. 시간 없이도 성격과 큰 흐름은 볼 수 있어요. 시간까지 알면 더 정확해져요."],
           ["음력 생일도 되나요?", "네. 음력으로 넣으면 알아서 바꿔서 계산해요. 윤달이면 체크만 해주세요."],
           ["MBTI와 혈액형은 왜 입력하나요?", "넣으면 사주와 겹치는 부분까지 봐줘서 풀이가 더 입체적이 돼요. 안 넣어도 괜찮아요."],
-          ["어디까지 무료예요?", "과거 확인, 닮은 도시, 첫 챕터까지 무료예요. 나머지는 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원이에요. 먼저 낸 돈은 차감돼요."],
-          ["먼저 낸 돈은 어떻게 돼요?", "그대로 차감돼요. 예를 들어 3,000원을 먼저 냈으면 전체 풀이는 16,900원만 내면 돼요."],
+          ["어디까지 무료예요?", "과거 확인, 닮은 도시, 첫 챕터까지 무료예요. 나머지는 궁금한 만큼만 열면 돼요. 먼저 낸 돈은 차감돼요."],
+          ["먼저 낸 돈은 어떻게 돼요?", "그대로 차감돼요. 먼저 연 만큼 빼고 내면 돼요."],
           ["풀이는 얼마나 길어요?", "종합 사주는 14챕터, 다른 코스는 11~12챕터예요. 한 챕터씩 넘기면서 읽어요."],
           ["풀이는 어떻게 진행되나요?", "과거 확인부터 시작해서 한 챕터씩 읽어요. 한 번에 다 보여주지 않아요."],
-          ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 맛보기 1,000원, 달별 시기표는 한 달 2,000원, 전체는 9,900원이에요."],
+          ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 그 달만 열면 돼요."],
           ["액운 해와 개운법도 알려주나요?", "네. 앞으로 10년 중 조심할 해와, 그때 어떻게 지나가면 좋을지 알려줘요."],
           ["풀이를 다시 볼 수 있나요?", "네. 결제한 풀이는 이 브라우저에 기록돼 새로고침해도 그대로 열려요. 같은 입력으로 다시 들어오면 다시 결제하지 않아요. 결과 링크를 저장해두면 바로 열 수도 있어요."],
           ["추가 질문은 어떻게 하나요?", "전체 풀이를 열면 3번까지 물어볼 수 있어요."],
-          ["골라담기는 뭔가요?", "코스 2개는 20%, 3개 이상은 30% 할인돼요."],
-          ["택일과 이름풀이도 있나요?", "네. 둘 다 3,900원이에요. 택일은 좋은 날짜 3일을, 이름풀이는 이름 획수로 운세를 봐줘요."],
+          ["골라담기는 뭔가요?", "코스를 묶어서 한 번에 여는 거예요."],
+          ["택일과 이름풀이도 있나요?", "네. 택일은 좋은 날짜 3일을, 이름풀이는 이름 획수로 운세를 봐줘요."],
           ["오늘의 운세는 어떻게 보나요?", "생년월일만 넣으면 무료로 볼 수 있어요. 매일 자정에 바뀌어요."]
         ].map(function (f) {
           return "<details><summary>" + f[0] + icon("chevron", "icon-sm") + "</summary><p>" + f[1] + "</p></details>";
@@ -8163,20 +8166,20 @@
             '<h2 class="serif">열면 뭐가 나오나요</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
-            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
+            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 궁금한 만큼만 여세요. 먼저 낸 돈은 차감돼요.</p>' +
             '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
           "</div></section>" +
 
           soloAskSectionHtml() +
 
-          '<section class="section"><div class="section-head"><h2 class="serif">택일·이름풀이·골라담기</h2></div>' +
+          '<section class="section"><div class="section-head"><h2 class="serif">이름풀이·택일·골라담기</h2></div>' +
             '<div class="tool-grid">' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
               '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요</span></button>' +
             '<button type="button" class="tool-card" data-tool="taekil" aria-label="택일 보러 가기">' + icon("calendar") +
               '<span class="t serif">택일</span><span class="d">이사·결혼·개업, 좋은 날짜 3일 골라줘요</span></button>' +
             '<button type="button" class="tool-card" data-tool="bundle" aria-label="골라담기 보러 가기">' + icon("ticket") +
-              '<span class="t serif">골라담기</span><span class="d">2개 20% · 3개 이상 30% 할인</span></button>' +
+              '<span class="t serif">골라담기</span><span class="d">코스 묶어서 한 번에</span></button>' +
             "</div></section>" +
 
 
