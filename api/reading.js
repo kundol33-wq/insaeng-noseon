@@ -211,7 +211,7 @@ async function callAnthropic(clean, key, maxTokens, extraInstruction) {
     });
     const data = await r.json().catch(() => null);
     if (!r.ok || !data) {
-      console.error('anthropic error', r.status, data && data.error && data.error.type);
+      console.error('anthropic error', r.status, data && data.error && data.error.type, data && data.error && String(data.error.message||'').slice(0,300));
       throw new Error('llm');
     }
     if (data.stop_reason === 'max_tokens') console.error('anthropic truncated at max_tokens', maxTokens);
