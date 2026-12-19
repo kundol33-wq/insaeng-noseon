@@ -105,7 +105,7 @@ export default async function handler(req, res) {
     });
     const data = await r.json().catch(() => null);
     if (!r.ok || !data) {
-      console.error('anthropic error', r.status, data && data.error && data.error.type);
+      console.error('anthropic error', r.status, data && data.error && data.error.type, data && data.error && String(data.error.message||'').slice(0,300));
       refundQuota(ip, quotaTs);
       return res.status(502).json({ error: 'llm' });
     }
