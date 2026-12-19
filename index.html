@@ -8085,7 +8085,7 @@
             '<div class="hero-text">' +
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">올해, 당신 노선은<br />어디서 꺾일까</h1>' +
-              '<p class="sub">생년월일시로 과거 세 장면부터 맞춰봐요.</p>' +
+              '<p class="sub">돈이 새는 달, 자리가 바뀌는 달. 과거 세 장면부터 맞춰봐요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses">' + icon("train", "icon-sm") + "무료로 맞춰보기</a></div>" +
             "</div>" +
           "</section>" +
@@ -8101,12 +8101,9 @@
                   '<li><span class="n">2</span><span class="txt"><strong>가장 중요한 달</strong> — 언제인지 먼저 알려줘요</span></li>' +
                   '<li><span class="n">3</span><span class="txt"><strong>궁금한 챕터</strong> — 답이 필요할 때만 여세요</span></li>' +
                 "</ol>" +
-                '<figure class="trust-quote"><blockquote>“늘 같은 패턴으로 연애가 끝나는 이유를 풀어주는데, 찔리는 말이 많아서 웃으면서 읽었어요.”</blockquote>' +
-                '<figcaption>예시 후기 · 20대 승객, 연애운</figcaption></figure>' +
                 '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르기</a></div>" +
               "</div></div></section>" +
 
-          soloAskSectionHtml() +
 
           '<section class="section" id="courses">' +
             '<div class="section-head"><h2 class="serif">전체 코스</h2></div>' +
@@ -8120,6 +8117,16 @@
             '<div class="course-grid">' + courseCards + "</div>" +
           "</section>" +
 
+          '<section class="section"><div class="included">' +
+            '<h2 class="serif">열면 뭐가 나오나요</h2>' +
+            "<ul>" + included + "</ul>" +
+            '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
+            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
+            '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
+          "</div></section>" +
+
+          soloAskSectionHtml() +
+
           '<section class="section"><div class="section-head"><h2 class="serif">택일·이름풀이·골라담기</h2></div>' +
             '<div class="tool-grid">' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
@@ -8130,13 +8137,6 @@
               '<span class="t serif">골라담기</span><span class="d">2개 20% · 3개 이상 30% 할인</span></button>' +
             "</div></section>" +
 
-          '<section class="section"><div class="included">' +
-            '<h2 class="serif">열면 뭐가 나오나요</h2>' +
-            "<ul>" + included + "</ul>" +
-            '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
-            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
-            '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
-          "</div></section>" +
 
           '<section class="section"><div class="section-head"><h2 class="serif">먼저 다녀온 승객들</h2></div>' +
             '<div class="reviews">' + reviews + "</div></section>" +
