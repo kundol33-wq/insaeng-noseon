@@ -221,7 +221,7 @@
       .badge-note { border-radius: 999px; background: var(--surface); padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
 
       /* lazy 이미지가 도착하기 전에도 빈 박스로 보이지 않게 밤하늘 그라데이션 스켈레톤을 깐다 */
-      img[loading="lazy"], .station-figure img {
+      img[loading="lazy"], .station-figure img, .hero > img, .train-window img {
         background:
           radial-gradient(24rem 12rem at 78% 18%, rgba(232,201,106,0.28), transparent 62%),
           linear-gradient(115deg, #14264c 0%, #1b3260 38%, #2c4470 52%, #1b3260 66%, #0d1a36 100%);
@@ -289,7 +289,11 @@
       .course-card .latin { font-size: 1rem; line-height: 1; }
       .course-card .label { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
       .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; word-break: keep-all; }
-      .situation { margin-top: 2rem; }
+      .situation { margin-top: 2rem; width:100%; }
+      .situation-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:.5rem; scrollbar-width:thin; }
+      .situation-grid .course-card { flex:0 0 min(78vw,20rem); scroll-snap-align:start; width:auto; }
+      @media (min-width:1024px){ .situation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible} .situation-grid .course-card{flex:none;width:100%} .situation-grid .course-card:last-child{grid-column:auto} }
+      .course-card{width:100%} .popular-list{width:100%} .chat-q{background:var(--navy);color:var(--cream);border-radius:1rem;padding:.875rem 1rem;margin:1rem 0 .5rem;font-weight:700} .paywall-blur{filter:blur(3px);opacity:.65;user-select:none} .anchor-price{text-decoration:line-through;opacity:.7;margin-right:.5rem}
       .situation:first-of-type { margin-top: 1rem; }
       .situation-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
       .situation-head h3 { margin: 0; font-size: 1.25rem; font-weight: 700; word-break: keep-all; }
@@ -795,7 +799,7 @@
         border: 1.5px solid rgba(232,201,106,0.7); border-radius: 999px; padding: 0.625rem 1rem;
         font-weight: 700; color: var(--gold-light); background: rgba(232,201,106,0.08); min-height: 2.75rem;
       }
-      /* 잠금 화면 상품 선택 — 맛보기 1,000원 / 월별 2,000원 / 시기표 전체 9,900원 / 전체 풀이 19,900원 */
+      /* 잠금 화면 상품 선택 — 맛보기 1,000원 / 한 달 2,000원 / 시기표 전체 9,900원 / 전체 풀이 19,900원 */
       .plan-options { margin: 1.25rem auto 0; max-width: 54rem; display: grid; gap: 0.875rem; text-align: left; }
       @media (min-width: 640px) { .plan-options { grid-template-columns: 1fr 1fr; align-items: stretch; } }
       .plan-option {
@@ -907,7 +911,7 @@
         box-shadow: 0 10px 24px rgba(0,0,0,0.3); transition: transform 0.1s;
       }
       .timeline-all-btn:active { transform: scale(0.99); }
-      /* 시기표 월별 잠금 — 달마다 2,000원, 시기표 전체 9,900원·전체 풀이 19,900원은 모든 달 포함 */
+      /* 시기표 한 달씩 잠금 — 달마다 2,000원, 시기표 전체 9,900원·전체 풀이 19,900원은 모든 달 포함 */
       .month-locks { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
       @media (min-width: 720px) { .month-locks { grid-template-columns: 1fr 1fr; } }
       .month-lock {
@@ -1733,7 +1737,7 @@
       function stationFigureHtml(city, latin, signKo) {
         var info = cityImageFor(city);
         return '<figure class="station-figure">' +
-          '<img src="' + info.src + '" alt="' + esc(info.alt) + '" width="1680" height="1050" loading="eager" fetchpriority="high" decoding="async" />' +
+          '<img src="' + info.src + '" alt="' + esc(info.alt) + '" width="1680" height="1050" loading="eager" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src=\'assets/img-a07c28cf1018bb88.webp\'" />' +
           '<span class="shade-b" aria-hidden="true"></span>' +
           '<figcaption class="sign">' +
             (latin ? '<span class="latin">' + esc(latin) + "</span>" : "") +
@@ -4039,7 +4043,7 @@
 
       function compatSections(a, b, compat) {
         var ca = a.chart, cb = b.chart;
-        var nameA = a.meta.name || "첫 번째 승객님", nameB = b.meta.name || "두 번째 승객님";
+        var nameA = a.meta.name || "첫 번째 분", nameB = b.meta.name || "두 번째 분";
         var dmA = a.ctx.dm, dmB = b.ctx.dm;
         var rng = mulberry32(hashSeed(a.meta.seedKey + "|" + b.meta.seedKey));
         function pick(arr) { return arr[Math.floor(rng() * arr.length)]; }
@@ -5144,7 +5148,7 @@
       }
       // 챕터당 700~1000자로 길게 쓰므로 생성 시간이 길어진다. 짧은 타임아웃에 걸려
       // 템플릿 풀이로 폴백되지 않게 넉넉히 잡는다(내용의 깊이가 속도보다 우선).
-      var READING_TIMEOUT_MS = 150000;
+      var READING_TIMEOUT_MS = 240000;
 
       function pillarPayload(p) {
         if (!p) return null;
@@ -5328,7 +5332,7 @@
         };
       }
 
-      function requestLlmReading(payload) {
+      function requestLlmReadingOnce(payload) {
         return new Promise(function (resolve, reject) {
           // 결제 검증 파라미터가 없는 full 요청은 보내지 않는다.
           if (payload && payload.stage === "full" &&
@@ -5372,6 +5376,7 @@
         });
       }
 
+      function requestLlmReading(payload){ return requestLlmReadingOnce(payload).catch(function(e){ if(/429|400|403/.test(String(e&&e.message))) throw e; return new Promise(function(r){setTimeout(r,1500);}).then(function(){return requestLlmReadingOnce(payload);}); }); }
       // 응답 본문(JSON / 코드펜스 감싼 JSON / 앞뒤 설명 붙은 JSON / 평문)을 최대한 해석한다.
       function parseReadingText(text) {
         if (!text || !String(text).trim()) return null;
@@ -5402,6 +5407,7 @@
         return "";
       }
 
+      function withNim(n){n=String(n||'');return /님$/.test(n)?n:n+'님';}
       function cleanBody(text) {
         var banned = "봐" + "봐요";
         return String(text || "")
@@ -5464,6 +5470,10 @@
       // 모자란 역은 템플릿 풀이가 그대로 남는다(폴백).
       function applyLlmReading(reading, data, stage) {
         var r = extractReading(data);
+        if (r) { var _txt=JSON.stringify(r); var _allowed=[]; [reading.person,reading.a,reading.b,reading.partner].forEach(function(pp){if(pp&&pp.chart){_allowed.push(pp.chart.dayMaster);_allowed.push(pp.chart.dayPillar.ko);}});
+          var _bad=false; var _masters=["갑목","을목","병화","정화","무토","기토","경금","신금","임수","계수"];
+          _masters.forEach(function(m){ if(_allowed.indexOf(m)<0 && new RegExp(m+"\\s*(일간|일주)|일간[은는이가]?\\s*"+m).test(_txt)) _bad=true; });
+          if(_bad) return null; }
         if (!r) return null;
         var isFree = stage !== "full";
         var target = reading.compat ? reading.sections : reading.result.sections;
@@ -5480,8 +5490,7 @@
 
         chapters.forEach(function (ch, i) {
           var idx = i + chapterOffset;
-          var body = typeof ch === "string" ? cleanBody(ch)
-            : cleanBody(pickString(ch, ["body", "text", "content", "description", "reading", "paragraphs"]));
+          var body = tidySummaryText(typeof ch === "string" ? cleanBody(ch) : cleanBody(pickString(ch, ["body", "text", "content", "description", "reading", "paragraphs"])));
           if (!body || body.length < 10) return; // 빈 챕터만 건너뛰고 나머지는 살린다
           if (!target[idx]) {
             var base = target[target.length - 1] || {};
@@ -5496,7 +5505,7 @@
             if (title) target[idx].title = cleanBody(title);
             if (city) target[idx].city = city;
             if (latin) target[idx].latin = latin;
-            if (evidence) target[idx].evidence = cleanBody(evidence);
+            if (evidence) target[idx].evidence = tidySummaryText(cleanBody(evidence));
           }
           applied++;
           chaptersApplied++;
@@ -5514,7 +5523,7 @@
         } else {
           if (headline) { reading.result.headline = cleanBody(headline); applied++; }
           if (summary) { reading.result.summary = tidySummaryText(cleanBody(summary)); applied++; }
-          if (closing) { reading.result.closing = cleanBody(closing); applied++; }
+          if (closing) { reading.result.closing = tidySummaryText(cleanBody(closing)); applied++; }
           var lucky = (!isFree && r.lucky && typeof r.lucky === "object") ? r.lucky : r;
           (isFree ? [] : ["city", "color", "item", "number", "food"]).forEach(function (k) {
             var v = pickString(lucky, ["lucky" + k.charAt(0).toUpperCase() + k.slice(1), k]);
@@ -5686,7 +5695,7 @@
       function navUrlFor(snap) {
         // 결과 화면에 들어갔다는 이유만으로 이름·생년월일시 파라미터를
         // 주소창과 히스토리에 기록하지 않는다. 공유 링크는 공유 버튼으로만 만든다.
-        return location.pathname;
+        return location.pathname + (snap && snap.view === 'home' && location.hash ? location.hash : '');
       }
       function navCacheReading() {
         if (!state.reading) return;
@@ -5704,6 +5713,7 @@
         cached.bundleOpened = !!state.bundleOpened;
         cached.bundleOwnedIds = (state.bundleOwnedIds || []).slice();
         navReadings[state.reading._navId] = cached;
+        try { sessionStorage.setItem('insaeng-last', JSON.stringify({cat:state.category.id, step:state.step, input:state.input, partnerInput:state.partnerInput, reunion:state.reunionPartner})); } catch(e) {}
       }
       function navPush() {
         if (!navReady) return;
@@ -5859,7 +5869,7 @@
         go("home");
       }
 
-      /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 월별 2,000원 / 시기표 전체 9,900원 /
+      /* 가격·차감 규칙: 맛보기 1,000원 / 시기표 한 달 2,000원 / 시기표 전체 9,900원 /
          전체 풀이 19,900원. 아래 단계에서 먼저 낸 돈은 위 단계 가격에서 그대로
          차감한다. 시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
          전체 낼 금액 = max(0, 19,900 - 지금까지 낸 돈 합계).
@@ -6463,7 +6473,7 @@
           }),
           closing: reading.compat ? "" : (reading.result.closing || ""),
           lucky: reading.compat ? null : Object.assign({}, reading.result.lucky),
-          source: "llm",
+          source: "llm", version: 2, fingerprint: readingFingerprint(reading),
           complete: true,
           at: Date.now()
         };
@@ -6471,11 +6481,12 @@
         saveEntitlementStore();
         return true;
       }
+      function readingFingerprint(reading){ return [reading.category.id, reading.compat?reading.a.meta.identityKey+'|'+reading.b.meta.identityKey:reading.person.meta.identityKey, reading.partner?reading.partner.meta.identityKey:'', reading.compat?reading.a.meta.name+'|'+reading.b.meta.name:(reading.person.meta.name||''), reading.compat?'':(reading.person.input?reading.person.input.minute:'')].join('|'); }
       function applyReadingCache(reading) {
         var rec = getCourseRecord(reading, false);
         if (!rec || !rec.cache || !Array.isArray(rec.cache.sections)) return false;
         // 출처 표시가 없는 옛 캐시는 템플릿일 수 있어 맞춤 풀이를 다시 요청한다.
-        if (rec.cache.source !== "llm" || !rec.cache.complete) return false;
+        if (rec.cache.source !== "llm" || !rec.cache.complete || rec.cache.version !== 2 || rec.cache.fingerprint !== readingFingerprint(reading)) return false; if (rec.cache.sections.length < readingSections(reading).length) return false;
         var secs = readingSections(reading);
         var applied = 0;
         rec.cache.sections.forEach(function (cached, i) {
@@ -6704,7 +6715,7 @@
         return '<section class="unlock tool-paywall">' + icon("lockOpen") +
           '<h3 class="serif">' + esc(pw.title) + "</h3>" +
           '<p class="lead">' + esc(pw.desc) + "</p>" +
-          '<div class="plan-options" style="max-width:24rem"><article class="plan-option full">' +
+          '<div class="plan-options" style="max-width:32rem;width:100%;grid-template-columns:1fr"><article class="plan-option full">' +
           '<span class="plan-badge">결제하고 열기</span>' +
           '<h4 class="serif">' + esc(pw.title) + "</h4>" +
           '<ul class="plan-points">' + points + "</ul>" +
@@ -7335,7 +7346,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><p>입력한 정보는 풀이를 만드는 데만 써요. 풀이는 잠깐 보관될 수 있어요. 공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p></div>" +
-            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원, 질문 1회 3,900원·3회 9,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
+            "<div><h3>이용·환불 안내</h3><p>과거 확인과 첫 챕터는 무료예요. 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원, 택일·이름풀이 각 3,900원, 질문 1회 3,900원·3회 9,900원이고, 먼저 낸 돈은 차감돼요. 결제 기록은 이 브라우저에 저장돼 새로고침해도 열려요. 중복 결제나 오류가 있으면 메일로 알려주세요. 확인 후 환불해드려요. 건강 풀이는 병원 진료를 대신하지 않아요.</p></div>" +
             '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div></footer>";
       }
@@ -7426,7 +7437,7 @@
           app.innerHTML =
             '<main class="wrap-narrow">' +
             '<button type="button" class="back-btn" id="back-btn" aria-label="처음으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "홈으로</button>" +
-            '<div class="form-head"><p class="latin">Seoul → Calendar</p>' +
+            '<div class="chat-q">차장님이 하나씩 물어볼게요. 먼저 생년월일시부터요.</div><div class="form-head"><p class="latin">Seoul → Calendar</p>' +
             '<h2 class="serif">택일</h2><p class="desc">결제하면 길일 3일을 바로 열어줘요.</p></div>' +
             toolPaywallHtml() + siteFooter() + "</main>";
           document.getElementById("back-btn").addEventListener("click", function () { state.toolPaywall = null; navBackToHome(); });
@@ -7478,7 +7489,7 @@
           '<input class="input" type="date" id="taekil-end" value="' + (state.taekil ? state.taekil.endValue : dateValue(60)) + '" aria-label="희망 기간 종료일" />' +
           "</div></div></div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
-          '<button type="button" class="submit-btn" id="taekil-btn" aria-label="길일 찾기, 3,900원 결제 화면으로 가기">' + icon("calendar") + "길일 찾기 · 3,900원</button>" +
+          '<button type="button" class="submit-btn" id="taekil-btn" aria-label="길일 찾기, 3,900원 결제 화면으로 가기">' + icon("calendar") + (state.taekil ? "결제 완료 · 다시 보기" : "길일 찾기 · 3,900원") + "</button>" +
           resultHtml +
           siteFooter() + "</main>";
         bindPersonForm("p1", state.input);
@@ -7653,7 +7664,7 @@
           '<p class="field-hint">성까지 포함해 한글 2~5자만 넣어주세요.</p></div>' +
           "</div></section>" +
           (state.formError ? '<p class="form-error" role="alert" style="margin-top:1rem">' + esc(state.formError) + "</p>" : "") +
-          '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기, 3,900원 결제 화면으로 가기">' + icon("pen") + "이름 풀이하기 · 3,900원</button>" +
+          '<button type="button" class="submit-btn" id="name-btn" aria-label="이름 풀이하기, 3,900원 결제 화면으로 가기">' + icon("pen") + (state.nameResult ? "결제 완료 · 다시 보기" : "이름 풀이하기 · 3,900원") + "</button>" +
           resultHtml +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
@@ -7812,6 +7823,8 @@
           bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0);
         }, { threshold: 0 });
         homeCtaObserver.observe(courses);
+        var endEls = app.querySelectorAll(".faq, .footer");
+        if (endEls.length) { var endObs = new IntersectionObserver(function(es){ var vis = es.some(function(e){return e.isIntersecting;}); if (vis) bar.classList.remove("show"); }, {threshold:0}); endEls.forEach(function(el){endObs.observe(el);}); }
       }
 
       /* ---------- 하나만 물어보기 ---------- */
@@ -7819,7 +7832,9 @@
       function soloStore() { return loadEntitlementStore().soloAsk; }
       function soloAskSectionHtml() {
         var solo = soloStore();
-        var log = solo.qa.map(function (item) {
+        var _soloKey = ""; try { var _si = state.soloInput || state.input; if (_si && _si.year) { var _sp = buildPerson(_si); if (!_sp.error) _soloKey = hashSeed(_sp.meta.identityKey).toString(36); } } catch(e) {}
+        var _seenQ = {};
+        var log = solo.qa.filter(function(item){ return item.personKey && _soloKey && item.personKey === _soloKey; }).filter(function(item){ var k=item.q+"|"+item.a; if(_seenQ[k]) return false; _seenQ[k]=1; return true; }).map(function (item) {
           return '<div class="ask-q">' + esc(item.q) + '</div><div class="ask-a">' + esc(item.a) + "</div>";
         }).join("");
         if (state.soloBusy && state.soloQuestion) {
@@ -7831,7 +7846,7 @@
           '<span class="note">1회 3,900원 · 3회 9,900원</span></div>' +
           personFormHtml("solo", "", state.soloInput || state.input, { minimal: true, compact: true }) +
           '<textarea class="solo-question" id="solo-question" maxlength="300" rows="3" ' +
-          'placeholder="질문" aria-label="질문">' + esc(state.soloQuestion || "") + "</textarea>" +
+          'placeholder="질문" aria-label="질문"' + (state.soloBusy ? ' disabled' : '') + '>' + esc(state.soloBusy ? "" : (state.soloQuestion || "")) + "</textarea>" +
           (solo.credits > 0
             ? '<p class="solo-remain">남은 질문 ' + solo.credits + "회</p>"
             : '<div class="solo-plans" role="group" aria-label="질문 횟수">' +
@@ -7871,7 +7886,6 @@
           return null;
         }
         state.soloInput = r.input;
-        state.input = r.input;
         if (question.length < 5) { soloShowError("질문 적어주세요"); if (qEl) qEl.focus(); return null; }
         var person = buildPerson(r.input);
         if (person.error) { soloShowError("생년월일 확인해주세요"); return null; }
@@ -7902,7 +7916,7 @@
           if (answer) {
             var store = loadEntitlementStore();
             store.soloAsk.credits = Math.max(0, store.soloAsk.credits - 1);
-            store.soloAsk.qa.push({ q: valid.question, a: tidySummaryText(cleanBody(answer)), at: Date.now() });
+            store.soloAsk.qa.push({ q: valid.question, a: tidySummaryText(cleanBody(answer)), at: Date.now(), personKey: hashSeed(valid.person.meta.identityKey).toString(36) });
             store.soloAsk.qa = store.soloAsk.qa.slice(-10);
             saveEntitlementStore();
             state.soloQuestion = "";
@@ -8029,7 +8043,7 @@
             '<span class="inner">' + icon(meta.icon) +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
-            '<span class="contains">' + (meta.sections.length + 3) + '챕터 · 달별 시기표 포함</span>' +
+            '<span class="contains">무료로 먼저 맞춰보기</span>' +
             "</span></button>";
         }
         var SITUATIONS = [
@@ -8071,11 +8085,11 @@
           ["태어난 시간을 모르는데 풀이가 되나요?", "네. 시간 없이도 성격과 큰 흐름은 볼 수 있어요. 시간까지 알면 더 정확해져요."],
           ["음력 생일도 되나요?", "네. 음력으로 넣으면 알아서 바꿔서 계산해요. 윤달이면 체크만 해주세요."],
           ["MBTI와 혈액형은 왜 입력하나요?", "넣으면 사주와 겹치는 부분까지 봐줘서 풀이가 더 입체적이 돼요. 안 넣어도 괜찮아요."],
-          ["어디까지 무료예요?", "과거 확인, 닮은 도시, 첫 챕터까지 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이에요. 먼저 낸 돈은 차감돼요."],
+          ["어디까지 무료예요?", "과거 확인, 닮은 도시, 첫 챕터까지 무료예요. 나머지는 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원이에요. 먼저 낸 돈은 차감돼요."],
           ["먼저 낸 돈은 어떻게 돼요?", "그대로 차감돼요. 예를 들어 3,000원을 먼저 냈으면 전체 풀이는 16,900원만 내면 돼요."],
           ["풀이는 얼마나 길어요?", "종합 사주는 14챕터, 다른 코스는 11~12챕터예요. 한 챕터씩 넘기면서 읽어요."],
           ["풀이는 어떻게 진행되나요?", "과거 확인부터 시작해서 한 챕터씩 읽어요. 한 번에 다 보여주지 않아요."],
-          ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 맛보기 1,000원, 달별 시기표는 월 2,000원, 전체는 9,900원이에요."],
+          ["가장 중요한 달은 어떻게 보나요?", "언제인지는 무료로 알려줘요. 무슨 일이 있는지까지 보려면 맛보기 1,000원, 달별 시기표는 한 달 2,000원, 전체는 9,900원이에요."],
           ["액운 해와 개운법도 알려주나요?", "네. 앞으로 10년 중 조심할 해와, 그때 어떻게 지나가면 좋을지 알려줘요."],
           ["풀이를 다시 볼 수 있나요?", "네. 결제한 풀이는 이 브라우저에 기록돼 새로고침해도 그대로 열려요. 같은 입력으로 다시 들어오면 다시 결제하지 않아요. 결과 링크를 저장해두면 바로 열 수도 있어요."],
           ["추가 질문은 어떻게 하나요?", "전체 풀이를 열면 3번까지 물어볼 수 있어요."],
@@ -8127,17 +8141,18 @@
                   '<li><span class="n">2</span><span class="txt"><strong>가장 중요한 달</strong> — 언제인지 먼저 알려줘요</span></li>' +
                   '<li><span class="n">3</span><span class="txt"><strong>궁금한 챕터</strong> — 답이 필요할 때만 여세요</span></li>' +
                 "</ol>" +
+                (function(){ try{ var _last=JSON.parse(sessionStorage.getItem('insaeng-last')||'null'); return _last&&_last.input?'<div class="trust-cta"><button type="button" class="btn-accent" id="resume-btn">이어보기</button></div>':''; }catch(e){return '';} })() +
                 '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "이럴 땐 이거</a></div>" +
               "</div></div></section>" +
 
 
           '<section class="section" id="courses">' +
-            '<div class="section-head"><h2 class="serif">이럴 땐 이거</h2><p class="desc">맛보기 1,000원부터 · 전체 19,900원</p></div>' +
+            '<div class="section-head"><h2 class="serif">이럴 땐 이거</h2><p class="desc">무료로 먼저 맞춰봐요</p></div>' +
             situationHtml +
           "</section>" +
 
           '<section class="section">' +
-            '<div class="section-head"><h2 class="serif">많이 찾는 코스</h2></div>' +
+            '<div class="section-head"><h2 class="serif">이번 주 많이 찾는 코스</h2><p class="desc">남들은 뭘 봤을까</p></div>' +
             '<div class="popular-list">' + popularHtml + "</div>" +
           "</section>" +
 
@@ -8145,7 +8160,7 @@
             '<h2 class="serif">열면 뭐가 나오나요</h2>' +
             "<ul>" + included + "</ul>" +
             '<div class="anchor"><span class="anchor-title">과거가 맞으면, 그다음이 궁금해져요</span>' +
-            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
+            '<p class="small">과거 확인과 첫 챕터는 무료예요. 나머지는 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.</p>' +
             '<a class="btn-accent" href="#courses" aria-label="코스 고르러 가기" style="margin-top:.25rem">' + icon("train", "icon-sm") + '무료로 맞춰보기</a></div>' +
           "</div></section>" +
 
@@ -8154,9 +8169,9 @@
           '<section class="section"><div class="section-head"><h2 class="serif">택일·이름풀이·골라담기</h2></div>' +
             '<div class="tool-grid">' +
             '<button type="button" class="tool-card" data-tool="name" aria-label="이름풀이 보러 가기">' + icon("pen") +
-              '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요 · 3,900원</span></button>' +
+              '<span class="t serif">이름풀이</span><span class="d">이름 획수로 운세 봐줘요</span></button>' +
             '<button type="button" class="tool-card" data-tool="taekil" aria-label="택일 보러 가기">' + icon("calendar") +
-              '<span class="t serif">택일</span><span class="d">이사·결혼·개업, 좋은 날짜 3일 골라줘요 · 3,900원</span></button>' +
+              '<span class="t serif">택일</span><span class="d">이사·결혼·개업, 좋은 날짜 3일 골라줘요</span></button>' +
             '<button type="button" class="tool-card" data-tool="bundle" aria-label="골라담기 보러 가기">' + icon("ticket") +
               '<span class="t serif">골라담기</span><span class="d">2개 20% · 3개 이상 30% 할인</span></button>' +
             "</div></section>" +
@@ -8177,6 +8192,9 @@
           "</main>";
 
         bindHomeCtaBar();
+        var resumeBtn = document.getElementById("resume-btn");
+        if (resumeBtn) resumeBtn.addEventListener("click", function(){ try{ var last=JSON.parse(sessionStorage.getItem('insaeng-last')); var cat=ALL_CATEGORIES.filter(function(c){return c.id===last.cat;})[0]||ALL_CATEGORIES[0]; state.category=cat; state.input=last.input; state.partnerInput=last.partnerInput; state.reunionPartner=!!last.reunion; beginReading(cat,last.input,last.partnerInput,last.step||0); }catch(e){} });
+        if (location.hash === "#courses") { var cs=document.getElementById("courses"); if(cs) setTimeout(function(){cs.scrollIntoView();},50); }
         app.querySelectorAll("[data-tool]").forEach(function (btn) {
           btn.addEventListener("click", function () { go(btn.getAttribute("data-tool")); });
         });
@@ -8381,7 +8399,7 @@
           '<button type="button" class="submit-btn" id="submit-btn" aria-label="풀이 시작하기">' + icon("train") +
           "과거부터 맞춰보기" + "</button>" +
           '<p class="form-note">입춘과 절기 기준으로 계산해요. 입력 정보는 풀이에만 써요.<br />' +
-          '<strong style="color:var(--accent)">과거 확인과 첫 챕터는 무료</strong>예요. 나머지는 맛보기 1,000원, 시기표 월 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.<br />' +
+          '<strong style="color:var(--accent)">과거 확인과 첫 챕터는 무료</strong>예요. 나머지는 맛보기 1,000원, 시기표 한 달 2,000원·전체 9,900원, 전체 풀이 19,900원이고, 먼저 낸 돈은 차감돼요.<br />' +
           '공유 링크에는 입력 정보가 담기니, 보여주고 싶은 사람에게만 보내주세요.</p>' +
           siteFooter() +
           "</main>";
@@ -8449,8 +8467,8 @@
         if (cat.id === "compat") {
           var personB = buildPerson(inputB);
           if (personB.error) return { error: personB.error, field: "b" };
-          if (!personA.meta.name) personA.meta.name = "첫 번째 승객님";
-          if (!personB.meta.name) personB.meta.name = "두 번째 승객님";
+          if (!personA.meta.name) personA.meta.name = "첫 번째 분";
+          if (!personB.meta.name) personB.meta.name = "두 번째 분";
           personA.ctx = analyze(personA.chart, personA.meta);
           personB.ctx = analyze(personB.chart, personB.meta);
           var compat = compatAnalysis(personA, personB);
@@ -8586,7 +8604,7 @@
 
       /* 결제 연동 지점 — PG(카드·카카오페이 등) 결제창은 여기서 연다.
          가격 구조: 맛보기 1,000원(결정적 시기 핵심 한 줄) /
-         시기표 월별 2,000원(궁금한 달만) / 시기표 전체 9,900원(모든 달 + 핵심 한 줄) /
+         시기표 한 달 2,000원(궁금한 달만) / 시기표 전체 9,900원(모든 달 + 핵심 한 줄) /
          전체 풀이 19,900원(전체 페이지 전문 + 모든 달) / 택일·이름풀이 각 3,900원.
          차감 규칙: 먼저 낸 돈은 위 단계 가격에서 그대로 차감한다.
          시기표 전체 결제액 = max(0, 9,900 - (맛보기+월별 합계)),
@@ -8800,11 +8818,11 @@
       function startLoading(cat, stage) {
         var idx = 0;
         var subText = stage === "full"
-          ? "전체 풀이를 여는 중이에요. 길게 쓰는 중이라 1~2분 걸릴 수 있어요. 잠깐만 기다려주세요."
+          ? "전체 풀이를 여는 중이에요. 길게 쓰는 중이라 최대 2분 30초 걸릴 수 있어요. 잠깐만 기다려주세요."
           : "풀이를 쓰는 중이에요. 잠깐만 기다려주세요.";
         app.innerHTML =
           '<div class="loading"><p class="latin">Seoul → ' + esc(cat.latin) + " · Night Express</p>" +
-          '<div class="train-window"><img src="assets/img-697b09112d2312b9.webp" alt="황혼의 푸른 유리 아치 천장과 금빛 조명 아래 승강장에 기차가 서 있는 안트베르펜 중앙역 실사진" width="960" height="540" decoding="async" /></div>' +
+          '<div class="train-window"><img src="assets/img-697b09112d2312b9.webp" srcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w" sizes="100vw" onerror="this.onerror=null;this.src=\'assets/img-a07c28cf1018bb88.webp\'" alt="황혼의 푸른 유리 아치 천장과 금빛 조명 아래 승강장에 기차가 서 있는 안트베르펜 중앙역 실사진" width="960" height="540" decoding="async" /></div>' +
           '<div class="track-line" aria-hidden="true"></div>' +
           '<p class="msg serif" id="loading-msg" role="status">' + LOADING_MESSAGES[0] + "</p>" +
           '<p class="sub" id="loading-sub">' + subText + "</p></div>";
@@ -8813,13 +8831,13 @@
           idx = (idx + 1) % LOADING_MESSAGES.length;
           var el = document.getElementById("loading-msg");
           if (el) el.textContent = LOADING_MESSAGES[idx];
-          var secs = Math.round((Date.now() - loadStarted) / 1000);
-          var sub = document.getElementById("loading-sub");
-          if (sub && secs >= 15) {
-            sub.textContent = "차장님이 길게 쓰고 있어요. " + secs + "초째예요. 창을 닫지 말고 조금만 기다려주세요.";
-          }
         }, 2400);
-        return function () { clearInterval(timer); };
+        var secTimer = setInterval(function(){
+          var secs = Math.floor((Date.now() - loadStarted) / 1000);
+          var sub = document.getElementById("loading-sub");
+          if (sub && secs >= 10) sub.textContent = "차장님이 길게 쓰고 있어요. " + secs + "초째예요. 창을 닫지 말고 조금만 기다려주세요.";
+        }, 1000);
+        return function () { clearInterval(timer); clearInterval(secTimer); };
       }
 
       /* ---------- 결과 공통 조각 ---------- */
@@ -9229,7 +9247,7 @@
         if (step <= 0 && !canNext) return "";
         var nextLabel = "다음 역으로", nextIcon = "arrowRight";
         if (!state.unlocked && step === FREE_PAGES - 1) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
-        else if (isLockedStep(step)) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
+        else if (isLockedStep(step) && !(state.paidTimeline && step + 1 === total - 1)) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
         return '<nav class="step-nav" aria-label="정차역 이동">' +
           (step > 0
             ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="지난 역으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "지난 역으로</button>"
@@ -9254,7 +9272,7 @@
           return '<div class="energy-row' + (x.current ? " current" : "") + '">' +
             '<span class="age">' + x.daeun.startAge + "~" + x.daeun.endAge + "세</span>" +
             '<span class="track"><span class="fill" style="display:block;width:' + x.score + '%"></span></span>' +
-            '<span class="score">' + x.daeun.pillar.ko + " · " + x.score + "점" + (x.current ? " · 지금" : "") + "</span></div>";
+            '<span class="score">' + x.daeun.pillar.ko + " " + x.daeun.pillar.tenGodStem + " · " + x.score + "점" + (x.current ? " · 지금" : "") + "</span></div>";
         }).join("");
         return '<section class="card"><h3 class="serif">인생 에너지 그래프</h3>' +
           '<p class="element-note">대운마다 용신 ' + person.chart.supportElement + " 높은 구간에는 벌리고, 낮은 구간에는 지키세요.</p>" +
@@ -9679,7 +9697,7 @@
               ? " 핵심 한 줄까지 열려 있어요."
               : " 핵심 한 줄만 먼저 보려면 맛보기 1,000원도 있어요.") +
           (credit ? "" : " 먼저 낸 돈은 차감돼요.") + "</p>" +
-          '<div class="price-row"><span class="price-from">맛보기 1,000원</span><span aria-hidden="true">·</span><span class="nowrap">시기표 월별 2,000원</span><span aria-hidden="true">·</span><span class="nowrap">' +
+          '<div class="price-row"><span class="price-from">맛보기 1,000원</span><span aria-hidden="true">·</span><span class="nowrap">시기표 한 달 2,000원</span><span aria-hidden="true">·</span><span class="nowrap">' +
           (state.paidTimeline ? "시기표 전체 열림" : timelinePrice() ? "시기표 전체 " + timelinePriceLabel() : "시기표 전체 추가 결제 없이") +
           '</span><span aria-hidden="true">·</span><span >' +
           "전체 풀이" + '</span><span class="amount">' + upgradePriceLabel() + "</span></div>" +
@@ -9692,13 +9710,13 @@
             ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림</button>'
             : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (showMonthBtn === false || state.paidTimeline || !timelinePrice() ? "" :
-            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
+            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 한 달씩 잠금 화면으로 가기">한 달씩 시기표 보기 · 한 달 2,000원</button>') +
           (tasteActionable() ? "" : tasteButtonHtml()) +
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat, desire) {
         var arc = storyArc(i, totalChapters);
-        var remaining = totalChapters - i;
+        var remaining = totalChapters - i + 1;
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
           '<div class="chapter-head">' +
@@ -9716,7 +9734,7 @@
           (paidCredit() && upgradePrice() ? " (이미 낸 돈 차감)" : "") + " 남은 챕터 답이 전부 열려요.</p>" +
           "</div></article></div>" +
           unlockTeaserHtml(cat, "'" + chapterQuestion(section) + "'부터 남은 " + remaining + "개 챕터와 시기표까지 " + fullPriceIn() + " 한 번에 열려요." +
-          (state.paidTimeline ? " 시기표 전체는 이미 열려 있어요." : " 시기만 보려면 월 2,000원으로 한 달씩 열 수도 있어요."),
+          (state.paidTimeline ? " 시기표 전체는 이미 열려 있어요." : " 시기만 보려면 한 달 2,000원으로 한 달씩 열 수도 있어요."),
             true, desire);
       }
       function lockedTimelineHtml(cat, isCompat, forecast, desire) {
@@ -9793,8 +9811,8 @@
           (state.paidTimeline
             ? "시기표 전체가 열렸어요. 낸 돈은 전체 풀이를 열 때 차감돼요."
             : state.paidTaste
-              ? "핵심 한 줄은 열렸어요. 시기표는 월 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요."
-              : "핵심 한 줄은 맛보기 1,000원, 시기표는 월 2,000원·전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 차감돼요.") +
+              ? "핵심 한 줄은 열렸어요. 시기표는 한 달 2,000원으로 한 달씩, 또는 전체 " + timelinePricePhrase() + " 열 수 있어요."
+              : "핵심 한 줄은 맛보기 1,000원, 시기표는 한 달 2,000원·전체 " + timelinePricePhrase() + " 열 수 있어요. 먼저 낸 돈은 차감돼요.") +
           "</p>" +
           (tasteActionable() ? tasteButtonHtml() : "") +
           "</div></article></div>" +
@@ -9822,7 +9840,7 @@
             false, desire);
       }
       function freeEndNoticeHtml(cat, sections, desire) {
-        var remaining = sections.length - 1;
+        var remaining = sections.length;
         var totalPages = sections.length + 3;
         var credit = paidCredit();
         var nextSection = sections[1];
@@ -9840,7 +9858,7 @@
             ? '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="열린 시기표 전체 보러 가기">시기표 전체 열림</button>'
             : '<button type="button" class="taste-teaser-btn" data-timeline-pay aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + (baseCredit() && timelinePrice() ? " (이미 낸 돈 차감)" : "") + "</button>") +
           (state.paidTimeline || !timelinePrice() ? "" :
-            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 월별 잠금 화면으로 가기">월별 시기표 보기 · 월 2,000원</button>') +
+            '<button type="button" class="taste-teaser-btn" data-goto-timeline aria-label="시기표 한 달씩 잠금 화면으로 가기">한 달씩 시기표 보기 · 한 달 2,000원</button>') +
           (tasteActionable() ? "" : tasteButtonHtml()) +
           "</section>";
       }
@@ -9900,7 +9918,7 @@
             : "먼저 낸 돈은 여기서 차감돼요") + "</span></li>" +
           "<li>" + icon("check", "icon-sm") + "<span>" + (isCompat ? "두 사람의 시기표와 풀이 전체 복사" : "대운 노선도 · 럭키 티켓 · 풀이 전체 복사") + "</span></li></ul>" +
           creditBreakdownHtml() +
-          '<div class="plan-price"><span class="amount">' + upgradePriceLabel() + '</span><span class="per">' + (!upgradePrice() ? "추가 결제 없음" : credit ? "낼 금액" : "전체 풀이") + "</span></div>" +
+          '<div class="plan-price"><span class="anchor-price">19,900원</span><span class="amount">' + upgradePriceLabel() + '</span><span class="per">' + (!upgradePrice() ? "추가 결제 없음" : credit ? "낼 금액" : "전체 풀이") + "</span></div>" +
           '<button type="button" class="unlock-btn" id="unlock-btn" aria-label="' + (!upgradePrice() ? "추가 결제 없이 전체 풀이 열기" : upgradePriceLabel() + " 결제하고 전체 풀이 열기") + '">' +
           (!upgradePrice() ? "추가 결제 없이 전체 열기" : upgradePriceLabel() + (credit ? " 결제하고 전부 열기" : " 결제하고 전체 열기")) + "</button></article>" +
           '<article class="plan-option timeline"><span class="plan-badge">' + (state.paidTimeline ? "결제 완료" : "시기표만") + "</span>" +
@@ -9919,14 +9937,14 @@
           "<li>" + icon("check", "icon-sm") + "<span>낸 돈은 전체 풀이를 열 때 차감돼요</span></li>" +
           "<li>" + icon("lock", "icon-sm") + "<span>남은 챕터는 안 열려요</span></li></ul>" +
           '<div class="plan-price"><span class="amount">' +
-          (state.paidTimeline ? won(Math.max(PRICE_TIMELINE, baseCredit())) : timelinePriceLabel()) +
+          (state.paidTimeline ? won(state.timelinePaid || PRICE_TIMELINE) : timelinePriceLabel()) +
           '</span><span class="per">' +
           (state.paidTimeline ? "결제 완료" : baseCredit() ? "낼 금액" : "모든 달") + "</span></div>" +
           (state.paidTimeline
             ? '<button type="button" class="taste-btn" id="timeline-btn" disabled aria-label="시기표 전체 열림">시기표 전체 열림</button></article>'
             : '<button type="button" class="taste-btn" id="timeline-btn" aria-label="' + timelineButtonLabel() + '">' + timelineButtonLabel() + "</button></article>") +
           '<article class="plan-option month"><span class="plan-badge">' + (state.paidTimeline ? "전부에 포함" : "궁금한 달만") + "</span>" +
-          '<h4 class="serif">월별 시기표</h4>' +
+          '<h4 class="serif">한 달씩 시기표</h4>' +
           '<p class="plan-desc">궁금한 달만 골라 열어요.' +
           (monthCount ? " 시기표에는 " + monthCount + "개 달이 있어요." : "") +
           (openedMonths ? " 이미 " + openedMonths + "개 달을 열었고, 낸 " + won(openedMonths * PRICE_MONTH) + "은 차감돼요." : "") +
@@ -9941,12 +9959,12 @@
             ? '<button type="button" class="taste-btn" data-goto-timeline aria-label="열린 시기표 보러 가기">열린 시기표 보러 가기</button></article>'
             : !timelinePrice()
               ? '<button type="button" class="taste-btn" data-timeline-pay aria-label="추가 결제 없이 시기표 전체 열기">추가 결제 없이 시기표 전체 열기</button></article>'
-              : '<button type="button" class="taste-btn" data-goto-timeline aria-label="월별 시기표 잠금 화면으로 가기">월별 시기표 보러 가기</button></article>') +
+              : '<button type="button" class="taste-btn" data-goto-timeline aria-label="한 달씩 시기표 잠금 화면으로 가기">한 달씩 시기표 보러 가기</button></article>') +
           "</div>" +
           '<p class="plan-note">먼저 낸 돈은 차감돼요. 중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           '<p class="paywall-list-title">전체 풀이를 열면 받는 답들 · ' + upgradePriceLabel() + (credit ? " (이미 낸 돈 차감)" : "") + "</p>" +
-          '<ul class="paywall-list">' + locked +
+          '<p class="plan-note">예시 후기 · 찔리는 말이 많아서 웃으면서 읽었어요.</p><ul class="paywall-list">' + locked.replace(/class="d"/g,'class="d paywall-blur"') +
           "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 · 시기표</div>' +
           '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 달마다 할 일과 피할 일까지 알려줘요.</div></div></li></ul>" +
           restoreCodeHtml() +
@@ -9961,7 +9979,7 @@
           var past = result.currentDaeunIndex >= 0 && i < result.currentDaeunIndex;
           return "<li>" +
             '<span class="daeun-dot' + (current ? " current" : past ? " past" : "") + '"></span>' +
-            '<span class="daeun-age' + (current ? " current" : "") + '">' + d.startAge + "~" + d.endAge + "세</span>" +
+            '<span class="daeun-age' + (current ? " current" : "") + '">' + "만 " + d.startAge + "~" + d.endAge + "세</span>" +
             '<span class="daeun-pillar serif' + (current ? " current" : "") + '">' + d.pillar.ko +
             ' <span class="hj">' + d.pillar.hanja + "</span></span>" +
             '<span class="daeun-tg">' + d.pillar.tenGodStem + " 대운</span>" +
