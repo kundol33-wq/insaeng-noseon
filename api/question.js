@@ -83,7 +83,7 @@ export default async function handler(req, res) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 75_000) // 프론트 90초보다 짧게;
+  const timer = setTimeout(() => controller.abort(), 60_000) // 프론트 90초보다 짧게;
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -94,12 +94,12 @@ export default async function handler(req, res) {
         // 1200이면 사고 토큰까지 겹쳐 JSON이 중간에 끊겨 파싱이 실패했다
         // (라이브에서 502 {"error":"llm"} 재현). 답변 300~600자가
         // 끝까지 나오도록 풀이 free 단계와 같은 수준으로 올린다.
-        max_tokens: 3000,
-        temperature: 1,
+        max_tokens: 6000,
+        temperature: 0.7,
         system: SYSTEM,
         messages: [{
           role: 'user',
-          content: '코스: ' + course + '\n만세력 데이터: ' + JSON.stringify(payload) + '\n손님 질문: ' + question,
+          content: '일간·일주는 데이터 값을 그대로 쓰고 재계산하지 마라.\n코스: ' + course + '\n만세력 데이터: ' + JSON.stringify(payload) + '\n손님 질문: ' + question,
         }],
       }),
     });
@@ -124,6 +124,7 @@ export default async function handler(req, res) {
     }
     if (!answer && text && !text.startsWith('{')) answer = text;
     if (!answer) { refundQuota(ip, quotaTs); return res.status(502).json({ error: 'llm' }); }
+    if (!/[.!?。…]["'”’)]?$/.test(answer)) { const i=Math.max(answer.lastIndexOf('. '),answer.lastIndexOf('요. ')); if(i>=80) answer=answer.slice(0,i+1); }
     return res.status(200).json({ answer });
   } catch (e) {
     console.error('question failed', e && e.message);
