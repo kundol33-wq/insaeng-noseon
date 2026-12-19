@@ -8131,11 +8131,11 @@
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">올해, 당신 노선은<br />어디서 꺾일까</h1>' +
               '<p class="sub">돈이 새는 달, 자리가 바뀌는 달. 과거 세 장면부터 맞춰봐요.</p>' +
-              '<p class="sub">뭘 볼지 모르겠으면 차장이 골라줘요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses">' + icon("train", "icon-sm") + "무료로 맞춰보기</a></div>" +
             "</div>" +
           "</section>" +
 
+          (function(){ try{ var _last=JSON.parse(sessionStorage.getItem('insaeng-last')||'null'); return _last&&_last.input?'<div class="section" style="padding-top:1rem;padding-bottom:0"><button type="button" id="resume-btn" style="background:none;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:999px;padding:.45rem 1rem;font-size:.9rem;cursor:pointer">보던 풀이 이어보기</button></div>':''; }catch(e){return '';} })() +
           '<section class="section" id="trust">' +
             '<div class="section-head"><h2 class="serif">차장이 골라줘요</h2></div>' +
             '<div class="trust">' +
@@ -8147,7 +8147,6 @@
                   '<li><span class="n">2</span><span class="txt"><strong>가장 중요한 달</strong> — 언제인지 먼저 알려줘요</span></li>' +
                   '<li><span class="n">3</span><span class="txt"><strong>궁금한 챕터</strong> — 답이 필요할 때만 여세요</span></li>' +
                 "</ol>" +
-                (function(){ try{ var _last=JSON.parse(sessionStorage.getItem('insaeng-last')||'null'); return _last&&_last.input?'<div class="trust-cta"><button type="button" class="btn-accent" id="resume-btn">이어보기</button></div>':''; }catch(e){return '';} })() +
                 '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "이럴 땐 이거</a></div>" +
               "</div></div></section>" +
 
