@@ -217,6 +217,7 @@
       .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
       .section-head h2, .section > h2 { margin: 0; font-size: 1.5rem; font-weight: 700; word-break: keep-all; }
       .section-head .note { font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
+      .section-head .desc { margin: 0; font-size: 0.875rem; color: var(--dim); text-align: right; word-break: keep-all; }
       .badge-note { border-radius: 999px; background: var(--surface); padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600; color: var(--dim); }
 
       /* lazy 이미지가 도착하기 전에도 빈 박스로 보이지 않게 밤하늘 그라데이션 스켈레톤을 깐다 */
@@ -288,6 +289,17 @@
       .course-card .latin { font-size: 1rem; line-height: 1; }
       .course-card .label { margin-top: 0.25rem; font-size: 1.375rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
       .course-card .desc { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; color: #fdf6e3; word-break: keep-all; }
+      .situation { margin-top: 2rem; }
+      .situation:first-of-type { margin-top: 1rem; }
+      .situation-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+      .situation-head h3 { margin: 0; font-size: 1.25rem; font-weight: 700; word-break: keep-all; }
+      .situation-head span { flex-shrink: 0; font-size: 0.8125rem; color: var(--dim); }
+      .popular-list { margin-top: 1rem; display: grid; gap: 0.5rem; }
+      .popular-row { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; padding: 0.875rem 1rem; border: 1px solid var(--border); border-radius: 0.875rem; background: var(--navy); color: var(--cream); }
+      .popular-row .rank { flex-shrink: 0; width: 1.75rem; font-size: 1.125rem; font-weight: 800; color: var(--gold-light); text-align: center; }
+      .popular-row .p-label { font-weight: 700; word-break: keep-all; }
+      .popular-row .p-desc { display: block; margin-top: 0.125rem; font-size: 0.875rem; color: var(--cream-dim); word-break: keep-all; }
+      .popular-row .icon-sm { margin-left: auto; flex-shrink: 0; color: var(--gold-light); }
 
 
       .included { border: 1px solid var(--border); border-radius: 1rem; background: var(--navy); color: var(--cream); padding: 1.25rem; box-shadow: 0 12px 28px rgba(13,26,54,0.3); }
@@ -1104,8 +1116,8 @@
         .course-featured .label { font-size: 2rem; }
         .course-featured .desc { font-size: 0.9375rem; }
         .course-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-        .course-grid .course-card:last-child { grid-column: span 3; }
-        .course-grid .course-card:last-child .inner { min-height: 9.5rem; }
+        .course-grid:not(.situation-grid) .course-card:last-child { grid-column: span 3; }
+        .course-grid:not(.situation-grid) .course-card:last-child .inner { min-height: 9.5rem; }
         .course-card .inner { min-height: 11.5rem; padding: 1.25rem; }
         .included { padding: 2rem; }
         .included h2 { font-size: 1.75rem; }
@@ -8005,26 +8017,41 @@
       }
 
       function renderHome() {
-        var WHEN = {
-          total: "방향이 막막할 때", love: "그 사람 생각날 때",
-          reunion: "연락하고 싶을 때", money: "돈이 안 모일 때",
-          work: "그만둘까 싶을 때", health: "몸이 자꾸 처질 때",
-          newyear: "내년이 궁금할 때", compat: "이 사람과 갈까 싶을 때"
-        };
-        var featured = CATEGORIES[0];
-        var rest = ALL_CATEGORIES.slice(1);
-        var courseCards = rest.map(function (meta) {
+        function courseById(id) {
+          return ALL_CATEGORIES.filter(function (c) { return c.id === id; })[0];
+        }
+        function courseCardHtml(meta) {
           var img = meta.image
             ? '<img src="' + meta.image + '" alt="" aria-hidden="true" width="960" height="600" loading="lazy" fetchpriority="low" decoding="async" /><div class="shade"></div>'
             : "";
-          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택, 맛보기 1,000원부터, 전체 풀이 ' + esc(meta.price) + '">' +
+          return '<button type="button" class="course-card" style="background-color:' + meta.color + '" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택">' +
             img +
             '<span class="inner">' + icon(meta.icon) +
-            '<span class="when">' + esc(WHEN[meta.id] || "") + "</span>" +
             '<span class="label serif">' + esc(meta.label) + "</span>" +
             '<span class="desc">' + esc(meta.desc) + "</span>" +
             '<span class="contains">' + (meta.sections.length + 3) + '챕터 · 달별 시기표 포함</span>' +
             "</span></button>";
+        }
+        var SITUATIONS = [
+          ["헤어지고 잠 안 올 때", ["reunion", "love", "compat"]],
+          ["돈 걱정될 때", ["money", "work", "newyear"]],
+          ["방향 막막할 때", ["total", "newyear", "work"]],
+          ["결혼 고민될 때", ["compat", "love", "total"]],
+          ["몸이 자꾸 처질 때", ["health", "total", "newyear"]]
+        ];
+        var situationHtml = SITUATIONS.map(function (group) {
+          var cards = group[1].map(function (id) { return courseCardHtml(courseById(id)); }).join("");
+          return '<div class="situation">' +
+            '<div class="situation-head"><h3 class="serif">' + esc(group[0]) + '</h3><span>운세 ' + group[1].length + '개</span></div>' +
+            '<div class="course-grid situation-grid">' + cards + "</div></div>";
+        }).join("");
+        var popularHtml = ["total", "newyear", "love", "compat", "money"].map(function (id, i) {
+          var meta = courseById(id);
+          return '<button type="button" class="popular-row" data-course="' + meta.id + '" aria-label="' + esc(meta.label) + ' 선택">' +
+            '<span class="rank">' + (i + 1) + '</span>' +
+            '<span><span class="p-label">' + esc(meta.label) + '</span>' +
+            '<span class="p-desc">' + esc(meta.desc) + "</span></span>" +
+            icon("arrowRight", "icon-sm") + "</button>";
         }).join("");
 
         var included = [
@@ -8084,12 +8111,13 @@
               '<p class="latin">Euro Night Express · Life Route</p>' +
               '<h1 class="serif">올해, 당신 노선은<br />어디서 꺾일까</h1>' +
               '<p class="sub">돈이 새는 달, 자리가 바뀌는 달. 과거 세 장면부터 맞춰봐요.</p>' +
+              '<p class="sub">뭘 볼지 모르겠으면 차장이 골라줘요.</p>' +
               '<div class="hero-cta"><a class="btn-accent" href="#courses">' + icon("train", "icon-sm") + "무료로 맞춰보기</a></div>" +
             "</div>" +
           "</section>" +
 
           '<section class="section" id="trust">' +
-            '<div class="section-head"><h2 class="serif">먼저 맞춰보고 결정하세요</h2></div>' +
+            '<div class="section-head"><h2 class="serif">차장이 골라줘요</h2></div>' +
             '<div class="trust">' +
               '<div class="trust-body">' +
                 '<h3 class="serif">좋은 말만 하지 않아요</h3>' +
@@ -8099,19 +8127,18 @@
                   '<li><span class="n">2</span><span class="txt"><strong>가장 중요한 달</strong> — 언제인지 먼저 알려줘요</span></li>' +
                   '<li><span class="n">3</span><span class="txt"><strong>궁금한 챕터</strong> — 답이 필요할 때만 여세요</span></li>' +
                 "</ol>" +
-                '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "코스 고르기</a></div>" +
+                '<div class="trust-cta"><a class="btn-accent" href="#courses" aria-label="코스 고르러 가기">' + icon("train", "icon-sm") + "이럴 땐 이거</a></div>" +
               "</div></div></section>" +
 
 
           '<section class="section" id="courses">' +
-            '<div class="section-head"><h2 class="serif">전체 코스</h2><p class="desc">맛보기 1,000원부터 · 전체 19,900원</p></div>' +
-            '<button type="button" class="course-featured" data-course="' + featured.id + '" aria-label="' + esc(featured.label) + ' 선택, 맛보기 1,000원부터, 전체 풀이 ' + esc(featured.price) + '">' +
-              '<img src="' + featured.image + '" alt="" aria-hidden="true" width="1440" height="900" loading="lazy" fetchpriority="low" decoding="async" /><span class="shade"></span>' +
-              '<span class="inner"><span class="when">' + esc(WHEN[featured.id]) + '</span><span class="label serif">' + featured.label + "</span>" +
-              '<span class="desc">' + featured.desc + "</span>" +
-              '<span class="price-row"><span class="nowrap">' + (featured.sections.length + 3) + '챕터</span><span aria-hidden="true">·</span><span>달별 시기표와 추가 질문 3회 포함</span>' + icon("arrowRight", "icon-sm") + "</span>" +
-              "</span></button>" +
-            '<div class="course-grid">' + courseCards + "</div>" +
+            '<div class="section-head"><h2 class="serif">이럴 땐 이거</h2><p class="desc">맛보기 1,000원부터 · 전체 19,900원</p></div>' +
+            situationHtml +
+          "</section>" +
+
+          '<section class="section">' +
+            '<div class="section-head"><h2 class="serif">많이 찾는 코스</h2></div>' +
+            '<div class="popular-list">' + popularHtml + "</div>" +
           "</section>" +
 
           '<section class="section"><div class="included">' +
