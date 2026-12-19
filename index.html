@@ -5239,7 +5239,7 @@
         var isFree = stage !== "full";
         var targetSections = isFree ? cat.sections.slice(0, 1) : cat.sections.slice(1);
         var chapterCount = targetSections.length;
-        var chapterGuideBase = "각 챕터 body는 공백 포함 600~900자, 3문단으로 써라. 짧게 압축하지 마라. 챕터마다 빠짐없이 담아라: ① 이 사람 원국에서만 나오는 구체 근거 최소 2개(일간·월지 십신·격국·오행 과부족·합충형·신살·12운성·공망 중 해당 챕터와 관련된 것, 글자 이름까지 짚어라) ② 그 근거가 실제 생활에서 드러나는 장면과 반복 패턴(승객님이 '맞아, 나 그래' 할 만큼 구체적으로) ";
+        var chapterGuideBase = "스토리는 승차→과거 역 확인→갈림길→결정적 달→도착 순서다. 챕터는 갈림길 구간이니, 앞 챕터에서 던진 질문을 뒤 챕터에서 받아 이어라. 챕터 첫 문장은 차장 안내처럼 짧게 시작하되 매번 다르게 써라(예: '앉으세요', '여기서 갈려요', '속도 줄일게요' 중 하나만, 같은 시작 반복 금지). '봐봐요', '딱 잘라', '솔직히', '이건 확실해요' 금지. 각 챕터 body는 공백 포함 600~900자, 3문단으로 써라. 짧게 압축하지 마라. 챕터마다 빠짐없이 담아라: ① 이 사람 원국에서만 나오는 구체 근거 최소 2개(일간·월지 십신·격국·오행 과부족·합충형·신살·12운성·공망 중 해당 챕터와 관련된 것, 글자 이름까지 짚어라) ② 그 근거가 실제 생활에서 드러나는 장면과 반복 패턴(승객님이 '맞아, 나 그래' 할 만큼 구체적으로) ";
         var chapterGuide = isFree
           ? chapterGuideBase + "③ 첫 챕터는 진단까지만 써라. 결정적 달의 내용·그 달에 할 것·피할 것은 절대 공개하지 마라. teaser.halfLine의 달과 주제만 한 번 언급하고, 답은 잠금 뒤에 있다고 예고하라. 행동 조언은 오늘 확인할 수 있는 작은 관찰 하나까지만 허용한다. 일반론·뻔한 위로·같은 말 반복으로 분량을 채우지 마라. 근거 없는 단정도 하지 마라. evidence는 60자 이내 한 줄로 핵심 근거를 요약하라. 챕터 제목·도시·latin은 course.chapters에 주어진 값을 그대로 써라."
           : chapterGuideBase + "③ 관련 시기(person.forecast에서 챕터 영역과 맞는 달을 골라 연도·월과 절기 기간(period)을 그대로 쓰고, 겹친 근거(signals)를 짚어라. forecast에 없는 달을 지어내지 마라. 좋은 달과 조심할 달을 나눠라) ④ 그 달에 할 것(action)과 피할 것(avoid)을 한 쌍으로, 날짜·금액·문서·연락처럼 바로 실행할 수 있게 구체적으로 제시하라. key가 gaewun으로 시작하는 챕터(액운 해와 개운법)는 person.badLuck의 worstYear·secondYear·samjaeYears·cautionMonths·remedies를 그대로 근거로 써라. 액운 해 연도를 바꾸거나 새 액운 해를 지어내지 마라. 그 해 조심할 것(avoid)과 개운 행동(remedies.actions)을 각각 최소 3개씩 구체적으로 제시하라. 궁합의 조심할 해 챕터는 person.badLuck와 partner.badLuck를 둘 다 써라. 일반론·뻔한 위로·같은 말 반복으로 분량을 채우지 마라. 근거 없는 단정도 하지 마라. evidence는 60자 이내 한 줄로 핵심 근거를 요약하라. 챕터 제목·도시·latin은 course.chapters에 주어진 값을 그대로 써라.";
@@ -9193,19 +9193,19 @@
         }
         return '<div class="progress-wrap" role="group" aria-label="진행 상황">' +
           '<div class="progress-meta"><span class="now">' + esc(label) + "</span>" +
-          '<span class="count">' + (step + 1) + " / " + total + " 챕터</span></div>" +
+          '<span class="count">' + (step + 1) + " / " + total + " 정차역</span></div>" +
           '<div class="progress-track"><div class="progress-fill" style="width:' + Math.round(((step + 1) / total) * 100) + '%"></div></div>' +
           '<div class="progress-dots" aria-hidden="true">' + dots + "</div></div>";
       }
 
       function stepNavHtml(step, total, canNext) {
         if (step <= 0 && !canNext) return "";
-        var nextLabel = "다음으로", nextIcon = "arrowRight";
+        var nextLabel = "다음 역으로", nextIcon = "arrowRight";
         if (!state.unlocked && step === FREE_PAGES - 1) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
-        else if (isLockedStep(step)) { nextLabel = "다음 미리보기"; nextIcon = "lock"; }
+        else if (isLockedStep(step)) { nextLabel = "다음 역 미리보기"; nextIcon = "lock"; }
         return '<nav class="step-nav" aria-label="정차역 이동">' +
           (step > 0
-            ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="이전으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "이전으로</button>"
+            ? '<button type="button" class="prev-btn" id="prev-btn" aria-label="지난 역으로 돌아가기">' + icon("arrowLeft", "icon-sm") + "지난 역으로</button>"
             : "") +
           (canNext
             ? '<button type="button" class="next-btn" id="next-btn" aria-label="' + nextLabel + '">' + nextLabel + icon(nextIcon, "icon-sm") + "</button>"
@@ -9497,9 +9497,34 @@
         }
         attempt(false);
       }
+      /* 스토리 아크: 승차 → 과거 역 확인 → 갈림길 → 결정적 달 → 도착.
+         챕터는 갈림길 구간이고, 마지막 챕터 뒤 시기표가 도착역이다. */
+      function storyArc(i, totalChapters) {
+        var total = totalChapters || 1;
+        if (i >= total - 1) return "도착 앞";
+        var r = total <= 1 ? 1 : i / (total - 1);
+        if (r < 0.2) return "갈림길 입구";
+        if (r < 0.45) return "갈림길";
+        if (r < 0.7) return "노선이 갈리는 구간";
+        return "결정적 달 앞";
+      }
+      var CONDUCTOR_LINES = [
+        "앉으세요. 여기서부터는 천천히 봐야 해요.",
+        "창밖 보지 말고 이 역만 보세요. 지금 중요한 건 여기예요.",
+        "차표 한 번 더 확인할게요. 지나온 길이 맞아야 앞길도 맞아요.",
+        "여기서 노선이 갈려요. 어느 쪽으로 갈지는 뒤에서 정해요.",
+        "속도 줄이는 구간이에요. 서두르면 놓치는 게 생겨요.",
+        "다음 역이 가까워요. 내리기 전에 챙길 것부터 보세요.",
+        "거의 다 왔어요. 마지막으로 확인할 것만 남았어요."
+      ];
+      function conductorLine(i, totalChapters) {
+        var total = totalChapters || 1;
+        var idx = total <= 1 ? CONDUCTOR_LINES.length - 1
+          : Math.min(CONDUCTOR_LINES.length - 1, Math.floor(i / total * CONDUCTOR_LINES.length));
+        return CONDUCTOR_LINES[idx];
+      }
       function chapterHtml(section, i, totalChapters, visualHtml) {
-        var arcLabels = ["출발역", "첫 번째 갈림길", "창밖이 바뀌는 구간", "환승역", "노선이 깊어지는 구간", "종착역 앞", "종착역 앞"];
-        var arc = i === (totalChapters || 0) - 1 ? "종착역 앞" : arcLabels[Math.min(i, arcLabels.length - 1)];
+        var arc = storyArc(i, totalChapters);
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
           '<div class="chapter-head">' +
@@ -9508,6 +9533,7 @@
           '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p>" +
           (section.evidence ? '<p class="station" style="margin-top:.125rem">근거 · ' + esc(section.evidence) + "</p>" : "") +
           "</div></div>" +
+          '<p class="station" style="margin-top:.5rem">' + esc(conductorLine(i, totalChapters)) + "</p>" +
           '<div class="chapter-body"><p>' + esc(section.body) + "</p>" + (visualHtml || "") + "</div></article></div>";
       }
 
@@ -9546,9 +9572,9 @@
               : "") +
             "</span></li>";
         }).join("");
-        return '<section class="result-section"><h3 class="serif">' + icon("ticket") + "가장 중요한 시기</h3>" +
+        return '<section class="result-section"><h3 class="serif">' + icon("ticket") + "도착역 · 결정적 달</h3>" +
           stationFigureHtml("종착역", "The Decisive Moment", "마지막 정차역") +
-          '<p class="sub">신호가 겹치는 달만 골랐어요. 기간까지 적어뒀으니 달력에 표시해두세요.</p>' +
+          '<p class="sub">여기서 내릴 준비 하세요. 신호 겹치는 달만 골랐어요.</p>' +
           (top
             ? '<div class="climax-callout"><p class="latin">The Decisive Moment</p>' +
               '<p class="when serif">' + esc(top.when) + " · " + domainLabel[top.domain] + "의 정점</p>" +
@@ -9644,8 +9670,7 @@
           "</section>";
       }
       function lockedChapterHtml(section, i, totalChapters, cat, desire) {
-        var arcLabels = ["출발역", "첫 번째 갈림길", "창밖이 바뀌는 구간", "환승역", "노선이 깊어지는 구간", "종착역 앞", "종착역 앞"];
-        var arc = i === (totalChapters || 0) - 1 ? "종착역 앞" : arcLabels[Math.min(i, arcLabels.length - 1)];
+        var arc = storyArc(i, totalChapters);
         var remaining = totalChapters - i;
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
@@ -9979,9 +10004,9 @@
         if (state.step > maxStep) state.step = maxStep;
         if (state.step < 0) state.step = 0;
         var step = state.step;
-        var labels = ["시작", "내 사주와 닮은 도시"]
-          .concat(sections.map(function (sec, i) { return (i + 1) + "번째 정차역 · " + sec.city; }))
-          .concat(["마지막 · 가장 중요한 시기"]);
+        var labels = ["승차 · 과거 역 확인", "내 자리 찾기"]
+          .concat(sections.map(function (sec, i) { return storyArc(i, sections.length) + " · " + sec.city; }))
+          .concat(["도착 · 결정적 달"]);
 
         var desire = desireForReading(reading, reading.forecast);
         var page = "";
@@ -10010,11 +10035,11 @@
               '<span class="term">양력 ' + chart.solarDate + " · " + chart.termNote + "</span></div>" +
             "</section>" +
             '<div class="daymaster-figure">' + stationFigureHtml(dm.city, dm.latin, dm.city + "의 " + dm.nickname) + "</div>" +
-            '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님 한마디</h3><p>' + esc(tidySummaryText(result.summary)) + "</p></section>" +
+            '<section class="card summary-card"><span class="stamp">승차 안내</span>' +
+            '<h3 class="serif">차장 안내방송</h3><p>' + esc(tidySummaryText(result.summary)) + "</p></section>" +
             pastCheckHtml(deepOf(person.ctx).past, "past-" + (reading._navId || 0) + "-" + cat.id,
-              "과거 세 장면, 맞는지 먼저 확인해요",
-              "기억나는 대로 눌러보세요. 맞는지부터 확인할게요.") +
+              "과거 역, 맞는지 확인해요",
+              "차표 확인하듯 눌러보세요. 지나온 역이 맞아야 출발해요.") +
             desireCardHtml(desire) +
             (reading.special
               ? '<section class="card special-card">' +
@@ -10102,9 +10127,9 @@
         if (state.step > maxStep) state.step = maxStep;
         if (state.step < 0) state.step = 0;
         var step = state.step;
-        var labels = ["시작", "두 사람 사주와 닮은 도시"]
-          .concat(sections.map(function (sec, i) { return (i + 1) + "번째 정차역 · " + sec.city; }))
-          .concat(["마지막 · 가장 중요한 시기"]);
+        var labels = ["승차 · 과거 역 확인", "두 사람 자리 찾기"]
+          .concat(sections.map(function (sec, i) { return storyArc(i, sections.length) + " · " + sec.city; }))
+          .concat(["도착 · 결정적 달"]);
 
         var compatFc = compatForecast(reading);
         var desire = desireForReading(reading, compatFc);
@@ -10136,14 +10161,14 @@
               '<span class="term">한 챕터씩 넘기며 읽어요</span></div>' +
             "</section>" +
             '<div class="grid-2" style="margin-top:1.5rem">' + personCard(a) + personCard(b) + "</div>" +
-            '<section class="card summary-card"><span class="stamp">첫 안내</span>' +
-            '<h3 class="serif">차장님 한마디</h3><p>' + esc(tidySummaryText(teaser)) + "</p></section>" +
+            '<section class="card summary-card"><span class="stamp">승차 안내</span>' +
+            '<h3 class="serif">차장 안내방송</h3><p>' + esc(tidySummaryText(teaser)) + "</p></section>" +
             pastCheckHtml([
               pastA ? Object.assign({}, pastA, { event: a.meta.name + "님 — " + pastA.event }) : null,
               pastB ? Object.assign({}, pastB, { event: b.meta.name + "님 — " + pastB.event }) : null
             ].filter(Boolean), "past-" + (reading._navId || 0) + "-compat",
-              "두 사람의 과거 장면, 맞는지 확인해요",
-              "기억나는 대로 눌러보세요. 맞는지부터 확인할게요.") +
+              "두 사람의 과거 역, 맞는지 확인해요",
+              "차표 확인하듯 눌러보세요. 지나온 역이 맞아야 출발해요.") +
             desireCardHtml(desire);
         } else if (step === 1) {
           page =
