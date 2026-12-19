@@ -97,15 +97,16 @@ function sanitize(payload) {
         }
       : null,
     person: payload.person,
-    partner: isCompat ? payload.partner : null,
+    partner: payload.partner || null,
     compat: isCompat ? payload.compat : null,
-    cityMatch: Array.isArray(payload.cityMatch) ? payload.cityMatch.slice(0, 3) : [],
+    cityMatch: Array.isArray(payload.cityMatch) ? payload.cityMatch.slice(0, 3) : [], teaser: payload.teaser || null,
   };
   return clean;
 }
 
 const SYSTEM = `당신은 유럽 밤기차를 운행하는 사주 역술인 '차장님'입니다. 주어진 만세력 계산 JSON을 근거로 사주 풀이를 씁니다.
 
+일간·일주는 주어진 값을 그대로 쓰고 생년월일로 재계산하지 마세요.
 말투: 진짜 사주풀이 해주는 사람처럼 단정적이고 직설적으로, 손님에게 직접 말하듯 구어체로. 문어체 종결(~입니다·~합니다) 금지. 같은 말버릇·상투구를 반복하지 마세요.
 
 스토리: 전체는 밤기차 여정이다. 승차(첫 안내) → 과거 역 확인 → 갈림길(챕터들) → 결정적 달 → 도착(마무리) 순서로 이어지게 쓰세요. 챕터마다 앞 챕터에서 던진 질문이나 장면을 한 번 받아서 다음으로 넘기세요. 챕터가 따로 노는 글 모음처럼 보이면 실패입니다.
@@ -189,9 +190,12 @@ function parseReading(text) {
   } catch { return salvageReading(t); }
 }
 
+function anchorText(clean){ const a=[]; const add=(label,person)=>{ if(person&&person.dayMaster) a.push(label+' 일간은 '+person.dayMaster+', 일주는 '+((person.pillars&&person.pillars.day&&person.pillars.day.ko)||'')+'다.'); }; add('본인',clean.person); add('상대',clean.partner); return a.join(' ')+' 생년월일로 다시 계산하지 마라. 이 값과 다른 일간·일주를 쓰면 실패다.\n'; }
+function tidyText(s){ s=String(s||'').trim(); if(!s||/[.!?。…]["'”’)]?$/.test(s)) return s; const i=Math.max(s.lastIndexOf('. '),s.lastIndexOf('! '),s.lastIndexOf('? '),s.lastIndexOf('요. ')); return i>=80?s.slice(0,i+1):s.replace(/[\s,·:;]+$/,'')+'…'; }
+function validateReading(json,clean){ if(!json) return false; const txt=JSON.stringify(json); const allowed=[]; [clean.person,clean.partner].forEach(p=>{if(p){allowed.push(p.dayMaster); if(p.pillars&&p.pillars.day)allowed.push(p.pillars.day.ko);}}); const masters=['갑목','을목','병화','정화','무토','기토','경금','신금','임수','계수']; for(const m of masters){ if(!allowed.includes(m) && new RegExp(m+'\\s*(일간|일주)|일간[은는이가]?\\s*'+m).test(txt)) return false; } if(Array.isArray(json.chapters)) json.chapters.forEach(c=>{if(c&&typeof c.body==='string')c.body=tidyText(c.body); if(c&&typeof c.evidence==='string')c.evidence=tidyText(c.evidence);}); if(json.summary)json.summary=tidyText(json.summary); if(json.closing)json.closing=tidyText(json.closing); return true; }
 async function callAnthropic(clean, key, maxTokens, extraInstruction) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 150_000);
+  const timer = setTimeout(() => controller.abort(), 110_000);
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -200,9 +204,9 @@ async function callAnthropic(clean, key, maxTokens, extraInstruction) {
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
         max_tokens: maxTokens,
-        temperature: 1,
+        temperature: 0.7,
         system: SYSTEM,
-        messages: [{ role: 'user', content: '다음 만세력 데이터로 풀이를 써주세요. 챕터 수는 데이터의 chaptersHint를 따르세요.' + (extraInstruction || '') + '\n' + JSON.stringify(clean) }],
+        messages: [{ role: 'user', content: anchorText(clean) + '다음 만세력 데이터로 풀이를 써주세요. 챕터 수는 데이터의 chaptersHint를 따르세요.' + (extraInstruction || '') + '\n' + JSON.stringify(clean) }],
       }),
     });
     const data = await r.json().catch(() => null);
@@ -222,10 +226,10 @@ async function generate(clean, key) {
   const chapterCount = clean.course.chapters.length;
   // 사고 토큰까지 겹치면 free 3000·full 챕터당 1300으로는 JSON이 끊겼다.
   // 넉넉히 올리되, 분량은 프롬프트의 자수 규격이 잡는다.
-  const baseMax = clean.stage === 'free' ? 10000 : Math.min(32000, chapterCount * 2200 + 3000);
+  const baseMax = clean.stage === 'free' ? 12000 : Math.min(40000, chapterCount * 2600 + 4000);
   const first = await callAnthropic(clean, key, baseMax, '');
   const got = first.json && Array.isArray(first.json.chapters) ? first.json.chapters.length : 0;
-  if (first.json && got >= chapterCount && !first.truncated) return first.json;
+  if (first.json && got >= chapterCount && !first.truncated && validateReading(first.json,clean)) return first.json;
   // 끊겼거나 챕터가 모자라면 한 번만, 상한을 올리고 분량을 줄여 재시도한다.
   console.error('reading retry', { stage: clean.stage, got, want: chapterCount, truncated: first.truncated });
   const second = await callAnthropic(
@@ -233,8 +237,8 @@ async function generate(clean, key) {
     ' 지난 응답이 중간에 끊겼습니다. 챕터 본문은 각 600자 안팎으로 줄이고, JSON을 반드시 끝까지 완성하세요.'
   );
   const got2 = second.json && Array.isArray(second.json.chapters) ? second.json.chapters.length : 0;
-  if (second.json && got2 >= got) return second.json;
-  if (first.json) return first.json; // 복구된 부분이라도 버리지 않는다
+  if (second.json && got2 >= chapterCount && validateReading(second.json,clean)) return second.json;
+  if (first.json && got >= chapterCount && validateReading(first.json,clean)) return first.json;
   throw new Error('llm');
 }
 
@@ -277,7 +281,7 @@ export default async function handler(req, res) {
   inflight.set(cacheKey, job);
   try {
     const json = await job;
-    cache.set(cacheKey, { at: Date.now(), json });
+    if (json && Array.isArray(json.chapters) && json.chapters.length >= clean.course.chapters.length) cache.set(cacheKey, { at: Date.now(), json });
     evictOldest(cache, 500);
     return res.status(200).json(json);
   } catch (e) {
