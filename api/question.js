@@ -3,8 +3,50 @@
 // 1) 자기 사이트에서 온 요청만 2) 질문 길이·형태 검증 3) IP당 제한 + 전체 하루 상한
 // 횟수 3회 제한은 프론트(localStorage)가 맡고, 서버는 남용 상한만 건다.
 const ALLOWED_HOSTS = new Set(['insaeng-noseon.vercel.app', 'localhost', '127.0.0.1']);
-const MAX_BODY_BYTES = 40_000;
+const MAX_BODY_BYTES = 32_000;
 const DAILY_LLM_CAP = Number(process.env.DAILY_QUESTION_CAP) || 200;
+
+const COURSE_IDS = new Set(['total','love','money','work','health','newyear','compat','reunion','solo']);
+
+// 결제 검증 자리. PG 연동 전에는 무조건 거부한다(fail-closed).
+// 연동할 때 포트원 API로 orderId 주문의 완료 상태·금액·상품을 대조한다.
+async function verifyPayment(payment, expected) {
+  if (process.env.PAYMENTS_LIVE !== 'true') return false;
+  if (!payment || !payment.orderId || !payment.restoreToken) return false;
+  // TODO(PG 연동): 포트원 결제 조회 API로 주문 검증 구현 전까지는 거부한다.
+  return false;
+}
+
+// 입력 화이트리스트: askPersonPayload 필드만, 문자열·배열 길이 제한.
+const PERSON_KEYS = new Set([
+  'name','gender','age','birthLabel','mbti','blood','dayMaster','dayElement',
+  'dayMasterNickname','dayMasterTrait','pillars','elements','strongest','weakest',
+  'strength','supportElement','gisin','tenGodScores','dominantTenGod','secondTenGod',
+  'gyeok','twelveStages','relations','sinsal','patterns','daeun','yearly','monthly',
+  'currentSignal','forecast','badLuck','partner',
+  'year','month','day','hour','ko','hanja','stemElement','branchElement',
+  'tenGodStem','tenGodBranch','hiddenStems','label','period','termName','pillar',
+  'startAge','endAge','startYear','current','task','text','advice','type','positions',
+  'domains','yeokma','dohwa','hwagae','guiin','worstYear','secondYear','thisYear',
+  'nextYear','cautionMonths','level','score','signals','avoid','buffers','samjae',
+  'when','domain','weight','name2',
+  'element','percent','tg','w','event','비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인','비겁','식상','재성','관성','인성',
+]);
+function cleanValue(v, depth) {
+  if (depth > 6) return null;
+  if (typeof v === 'string') return v.slice(0, 300);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'boolean' || v === null) return v;
+  if (Array.isArray(v)) return v.slice(0, 16).map(x => cleanValue(x, depth + 1));
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const [k, val] of Object.entries(v)) {
+      if (PERSON_KEYS.has(k)) out[k] = cleanValue(val, depth + 1);
+    }
+    return out;
+  }
+  return null;
+}
 
 const hits = new Map();
 let globalDay = { key: '', count: 0 };
@@ -69,9 +111,16 @@ export default async function handler(req, res) {
   const body = req.body || {};
   const question = String(body.question || '').trim().slice(0, 500);
   if (question.length < 2) return res.status(400).json({ error: 'shape' });
-  const payload = body.payload && typeof body.payload === 'object' ? body.payload : null;
-  if (!payload || !(payload.pillars || (payload.person && payload.person.pillars))) return res.status(400).json({ error: 'shape' });
+  const rawPayload = body.payload && typeof body.payload === 'object' ? body.payload : null;
+  if (!rawPayload || !(rawPayload.pillars || (rawPayload.person && rawPayload.person.pillars))) return res.status(400).json({ error: 'shape' });
+  const payload = cleanValue(rawPayload.person && rawPayload.person.pillars ? rawPayload.person : rawPayload, 0);
+  if (!payload || !payload.pillars) return res.status(400).json({ error: 'shape' });
+  if (rawPayload.partner) payload.partner = cleanValue(rawPayload.partner, 0);
   const course = String(body.course || '').slice(0, 60);
+  if (!COURSE_IDS.has(course)) return res.status(400).json({ error: 'shape' });
+  // 질문 답변은 유료 상품이다. 서버 결제 검증 전에는 생성하지 않는다.
+  const paid = await verifyPayment(body.payment, { product: course === 'solo' ? 'soloAsk' : 'full', courseId: course });
+  if (!paid) return res.status(402).json({ error: 'payment required' });
 
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(500).json({ error: 'no key' });
@@ -94,7 +143,7 @@ export default async function handler(req, res) {
         // 1200이면 사고 토큰까지 겹쳐 JSON이 중간에 끊겨 파싱이 실패했다
         // (라이브에서 502 {"error":"llm"} 재현). 답변 300~600자가
         // 끝까지 나오도록 풀이 free 단계와 같은 수준으로 올린다.
-        max_tokens: 6000,
+        max_tokens: 4000,
         temperature: 0.7,
         system: SYSTEM,
         messages: [{

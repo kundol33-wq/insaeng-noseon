@@ -8,7 +8,7 @@ import crypto from 'crypto';
 // 초기화될 수 있다. 하드 상한은 Anthropic Console의 월 spend limit + auto-reload 끄기로 따로 건다.
 const ALLOWED_HOSTS = new Set(['insaeng-noseon.vercel.app', 'localhost', '127.0.0.1']);
 const COURSE_IDS = new Set(['total', 'love', 'money', 'work', 'health', 'newyear', 'compat', 'reunion']);
-const MAX_BODY_BYTES = 40_000; // 실제 페이로드 최대 약 24KB(궁합)
+const MAX_BODY_BYTES = 32_000; // 실제 페이로드 최대 약 24KB(궁합)
 const CACHE_TTL_MS = 6 * 3600_000;
 const DAILY_LLM_CAP = Number(process.env.DAILY_LLM_CAP) || 200; // 인스턴스당 하루 LLM 호출 상한
 
@@ -56,6 +56,59 @@ function refundQuota(ip, ts) {
   if (globalDay.count > 0) globalDay.count -= 1;
 }
 
+// 입력 화이트리스트: personPayload가 만드는 필드만 통과시킨다.
+// 임의 필드를 채워 입력 토큰을 키우거나 프롬프트를 주입하는 것을 막는다.
+const PERSON_KEYS = new Set([
+  'name','gender','age','birthLabel','solarDate','termNote','mbti','blood',
+  'dayMaster','dayMasterHanja','dayElement','dayMasterCity','dayMasterNickname','dayMasterTrait',
+  'pillars','elements','strongest','weakest','strength','supportElement','gisin',
+  'tenGodScores','dominantTenGod','secondTenGod','dominantGroup','missingGroups',
+  'tenGodPositions','gyeok','twelveStages','johu','relations','gongmang','sinsal',
+  'extraSinsal','patterns','dayBranchRelation','pastTurningPoints','badLuck',
+  'daeunDirection','daeunStartAge','daeun','yearly','monthly','currentSignal','forecast',
+  // 중첩 객체 필드
+  'year','month','day','hour','ko','hanja','stemElement','branchElement',
+  'tenGodStem','tenGodBranch','hiddenStems','label','period','termName','pillar',
+  'startAge','endAge','startYear','current','name2','task','text','advice','type',
+  'positions','hits','domains','yeokma','dohwa','hwagae','guiin',
+  'worstYear','secondYear','thisYear','nextYear','samjaeYears','cautionMonths','remedies',
+  'age2','level','score','signals','avoid','buffers','samjae','when','action',
+  'color','direction','season','routine','item','food','number','actions',
+  'domain','weight','title','summary','headline',
+  'element','percent','tg','w','event','비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인','비겁','식상','재성','관성','인성','reasons','tgForA','tgForB','mbtiNote','bloodNote','complement','city','latin','percent','tagline','halfLine','topic','nowTitle','nowText','lockedItems',
+]);
+function cleanValue(v, depth) {
+  if (depth > 6) return null;
+  if (typeof v === 'string') return v.slice(0, 300);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'boolean' || v === null) return v;
+  if (Array.isArray(v)) return v.slice(0, 16).map(x => cleanValue(x, depth + 1));
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const [k, val] of Object.entries(v)) {
+      if (PERSON_KEYS.has(k)) out[k] = cleanValue(val, depth + 1);
+    }
+    return out;
+  }
+  return null;
+}
+function cleanPerson(person) {
+  if (!person || typeof person !== 'object' || !person.pillars) return null;
+  const clean = cleanValue(person, 0);
+  return clean && clean.pillars ? clean : null;
+}
+
+// 결제 검증 자리. PG 연동 전에는 무조건 거부한다(fail-closed).
+// 연동할 때: 포트원 API로 orderId 주문을 조회해 결제 완료 상태·금액·
+// 상품이 기대값과 맞는지 서버에서 대조하고, 그때만 true를 반환한다.
+// 클라이언트가 보낸 amountPaid·entitlement는 근거로 쓰지 않는다.
+async function verifyPayment(payment, expected) {
+  if (process.env.PAYMENTS_LIVE !== 'true') return false;
+  if (!payment || !payment.orderId || !payment.restoreToken) return false;
+  // TODO(PG 연동): 포트원 결제 조회 API로 주문 검증 구현 전까지는 거부한다.
+  return false;
+}
+
 // 허용된 필드만 남기고 형태를 검증한다. 형태가 다르면 LLM을 부르지 않는다.
 function sanitize(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
@@ -66,16 +119,25 @@ function sanitize(payload) {
   if (!Array.isArray(course.chapters)) return null;
   if (stage === 'free' && course.chapters.length !== 1) return null;
   if (stage === 'full' && (course.chapters.length < 1 || course.chapters.length > 11)) return null;
-  if (!payload.person || typeof payload.person !== 'object' || !payload.person.pillars) return null;
+  const person = cleanPerson(payload.person);
+  if (!person) return null;
   const isCompat = course.id === 'compat';
-  if (isCompat && (!payload.partner || typeof payload.partner !== 'object' || !payload.compat)) return null;
+  const partner = payload.partner ? cleanPerson(payload.partner) : null;
+  if (isCompat && (!partner || !payload.compat || typeof payload.compat !== 'object')) return null;
 
   const clean = {
     version: 1,
     stage,
     // variationSeed는 입력에서 결정적으로 만든 값만 통과시킨다(캐시 키 안정화).
     variationSeed: Number.isInteger(payload.variationSeed) ? payload.variationSeed : 0,
-    output: payload.output && typeof payload.output === 'object' ? payload.output : {},
+    // 출력 규격은 서버가 정한다. 클라이언트 chaptersHint 등 임의 지시는 받지 않는다.
+    output: {
+      chapterCount: course.chapters.length,
+      bodyCharsPerChapter: '600~900자',
+      format: stage === 'free'
+        ? 'JSON만 반환. {headline, summary, chapters:[첫 챕터 1개]} 형식. chapters 배열 길이는 chapterCount와 같게. 결정적 달의 답은 공개하지 마라.'
+        : 'JSON만 반환. {chapters:[나머지 챕터], closing, lucky:{city,color,item,number,food}} 형식. chapters 배열 길이는 chapterCount와 같고 course.chapters와 같은 순서로.',
+    },
     course: {
       id: course.id,
       label: String(course.label || '').slice(0, 60),
@@ -96,10 +158,27 @@ function sanitize(payload) {
           firstChapterTitle: String(payload.alreadyShown.firstChapterTitle || '').slice(0, 120),
         }
       : null,
-    person: payload.person,
-    partner: payload.partner || null,
-    compat: isCompat ? payload.compat : null,
-    cityMatch: Array.isArray(payload.cityMatch) ? payload.cityMatch.slice(0, 3) : [], teaser: payload.teaser || null,
+    person,
+    partner,
+    compat: isCompat ? cleanValue(payload.compat, 0) : null,
+    cityMatch: Array.isArray(payload.cityMatch)
+      ? payload.cityMatch.slice(0, 3).map(m => ({
+          city: String((m && m.city) || '').slice(0, 40),
+          latin: String((m && m.latin) || '').slice(0, 40),
+          percent: Number(m && m.percent) || 0,
+          tagline: String((m && m.tagline) || '').slice(0, 120),
+          reasons: Array.isArray(m && m.reasons) ? m.reasons.slice(0, 4).map(r => String(r).slice(0, 120)) : [],
+        }))
+      : [],
+    teaser: payload.teaser && typeof payload.teaser === 'object' ? {
+      halfLine: String(payload.teaser.halfLine || '').slice(0, 200),
+      topic: String(payload.teaser.topic || '').slice(0, 60),
+      when: String(payload.teaser.when || '').slice(0, 60),
+      nowTitle: String(payload.teaser.nowTitle || '').slice(0, 120),
+      nowText: String(payload.teaser.nowText || '').slice(0, 300),
+      lockedItems: Array.isArray(payload.teaser.lockedItems)
+        ? payload.teaser.lockedItems.slice(0, 6).map(x => String(x).slice(0, 120)) : [],
+    } : null,
   };
   return clean;
 }
@@ -226,14 +305,14 @@ async function generate(clean, key) {
   const chapterCount = clean.course.chapters.length;
   // 사고 토큰까지 겹치면 free 3000·full 챕터당 1300으로는 JSON이 끊겼다.
   // 넉넉히 올리되, 분량은 프롬프트의 자수 규격이 잡는다.
-  const baseMax = clean.stage === 'free' ? 12000 : Math.min(40000, chapterCount * 2600 + 4000);
+  const baseMax = clean.stage === 'free' ? 7000 : Math.min(26000, chapterCount * 2000 + 3000);
   const first = await callAnthropic(clean, key, baseMax, '');
   const got = first.json && Array.isArray(first.json.chapters) ? first.json.chapters.length : 0;
   if (first.json && got >= chapterCount && !first.truncated && validateReading(first.json,clean)) return first.json;
   // 끊겼거나 챕터가 모자라면 한 번만, 상한을 올리고 분량을 줄여 재시도한다.
   console.error('reading retry', { stage: clean.stage, got, want: chapterCount, truncated: first.truncated });
   const second = await callAnthropic(
-    clean, key, Math.min(48000, Math.round(baseMax * 1.6)),
+    clean, key, Math.min(30000, Math.round(baseMax * 1.25)),
     ' 지난 응답이 중간에 끊겼습니다. 챕터 본문은 각 600자 안팎으로 줄이고, JSON을 반드시 끝까지 완성하세요.'
   );
   const got2 = second.json && Array.isArray(second.json.chapters) ? second.json.chapters.length : 0;
@@ -255,6 +334,11 @@ export default async function handler(req, res) {
   if (raw.length > MAX_BODY_BYTES) return res.status(413).json({ error: 'too large' });
   const clean = sanitize(req.body);
   if (!clean) return res.status(400).json({ error: 'shape' });
+  // 전체 풀이는 서버 결제 검증을 통과해야만 생성한다. 캐시보다 먼저 막는다.
+  if (clean.stage === 'full') {
+    const ok = await verifyPayment(req.body.payment, { product: 'full', courseId: clean.course.id });
+    if (!ok) return res.status(402).json({ error: 'payment required' });
+  }
 
   // 캐시·동시 요청 합치기가 먼저다. 같은 입력 반복은 제한 카운트도, 비용도 쓰지 않는다.
   const cacheKey = crypto.createHash('sha256').update(JSON.stringify(clean)).digest('hex');

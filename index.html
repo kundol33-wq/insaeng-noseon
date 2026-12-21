@@ -5384,7 +5384,7 @@
         });
       }
 
-      function requestLlmReading(payload){ return requestLlmReadingOnce(payload).catch(function(e){ if(/429|400|403/.test(String(e&&e.message))) throw e; return new Promise(function(r){setTimeout(r,1500);}).then(function(){return requestLlmReadingOnce(payload);}); }); }
+      function requestLlmReading(payload){ return requestLlmReadingOnce(payload); } // 자동 재시도 없음: 서버 재시도와 겹쳐 비용이 2배로 나가지 않게
       // 응답 본문(JSON / 코드펜스 감싼 JSON / 앞뒤 설명 붙은 JSON / 평문)을 최대한 해석한다.
       function parseReadingText(text) {
         if (!text || !String(text).trim()) return null;
@@ -5883,6 +5883,19 @@
          전체 낼 금액 = max(0, 19,900 - 지금까지 낸 돈 합계).
          예) 맛보기+한 달(3,000원)을 냈으면 시기표 전체는 6,900원,
          전체 풀이는 16,900원. 시기표 전체까지 냈으면 전체는 10,000원. */
+      // PG 연동·서버 결제 검증이 붙기 전까지 false. false인 동안 결제 버튼은
+      // 아무것도 열지 않고, 예전 테스트로 쌓인 localStorage 기록도 인정하지 않는다.
+      // 연동할 때는 결제창 성공을 서버에서 검증한 기록에만 verified를 붙이고,
+      // 그 기록만 인정하도록 바꾼 뒤 true로 올린다.
+      var PAYMENTS_LIVE = false;
+      function showPaymentPreparing() {
+        var el = document.getElementById("payment-notice");
+        if (el) {
+          el.textContent = "결제 준비 중이에요. 조금만 기다려주세요.";
+          el.hidden = false;
+          el.scrollIntoView({ block: "center" });
+        }
+      }
       var PRICE_TASTE = 1000;
       var PRICE_MONTH = 2000;
       var PRICE_TIMELINE = 9900;
@@ -6130,6 +6143,7 @@
         return null;
       }
       function isBundleOwned(courseId, reading) {
+        if (!PAYMENTS_LIVE) return false;
         var store = loadEntitlementStore();
         if (reading) {
           if (bundleEntryForReading(reading)) return true;
@@ -6160,6 +6174,7 @@
       // 골라담기 화면 기준 "이미 열린 코스": 주인 미정 구매 + 지금 입력한 분(또는
       // 마지막으로 본 분)의 번들. 다른 분의 번들은 여기서 열린 것으로 치지 않는다.
       function bundleOwnedIdsForContext() {
+        if (!PAYMENTS_LIVE) return [];
         var store = loadEntitlementStore();
         var ids = store.bundle.pending.courseIds.slice();
         var owner = "";
@@ -6199,6 +6214,7 @@
         return store.courses[courseId + ":" + personKey] || null;
       }
       function individuallyFullOwnedIds() {
+        if (!PAYMENTS_LIVE) return [];
         return ALL_CATEGORIES.filter(function (meta) {
           var rec = bundleContextRecord(meta.id);
           return !!(rec && rec.full);
@@ -6283,14 +6299,16 @@
         saveEntitlementStore();
         syncBundleState();
         var rec = getCourseRecord(reading, false);
-        state.paidTaste = !!(rec && rec.taste);
-        state.unlockedMonths = rec && rec.months ? Object.assign({}, rec.months) : {};
-        state.paidTimeline = !!(rec && rec.timeline);
-        state.timelinePaid = rec && rec.timelinePaid ? rec.timelinePaid : 0;
-        state.unlocked = !!((rec && rec.full) || bundleEntryForReading(reading));
+        // PG 연동 전 테스트 기록은 인정하지 않는다(결제 없이 열린 기록 차단).
+        state.paidTaste = PAYMENTS_LIVE && !!(rec && rec.taste);
+        state.unlockedMonths = PAYMENTS_LIVE && rec && rec.months ? Object.assign({}, rec.months) : {};
+        state.paidTimeline = PAYMENTS_LIVE && !!(rec && rec.timeline);
+        state.timelinePaid = PAYMENTS_LIVE && rec && rec.timelinePaid ? rec.timelinePaid : 0;
+        state.unlocked = PAYMENTS_LIVE && !!((rec && rec.full) || bundleEntryForReading(reading));
         return rec;
       }
       function hasFullEntitlement(reading) {
+        if (!PAYMENTS_LIVE) return false;
         var rec = getCourseRecord(reading, false);
         return !!((rec && rec.full) || isBundleOwned(reading.category.id, reading));
       }
@@ -6304,6 +6322,7 @@
       // 결제 성공 기록. PG 연동 시에는 결제창 성공을 서버에서 검증한 뒤에만 호출한다.
       // 이미 산 상품은 중복 기록하지 않는다(중복 결제 방지).
       function recordCoursePayment(reading, product, detail, amount) {
+        if (!PAYMENTS_LIVE) return null; // 서버 검증 없는 결제 기록 금지
         var rec = getCourseRecord(reading, true);
         var already =
           (product === "taste" && rec.taste) ||
@@ -6366,7 +6385,7 @@
       /* ---------- 택일·이름풀이 결제 기록 ---------- */
       function toolRecordKey(tool, rawKey) { return tool + ":" + hashSeed(String(rawKey)).toString(36); }
       function isToolPaid(tool, rawKey, legacyRawKey) {
-        if (!rawKey) return false;
+        if (!PAYMENTS_LIVE || !rawKey) return false;
         var store = loadEntitlementStore();
         var key = toolRecordKey(tool, rawKey);
         var rec = store.tools[key];
@@ -6383,6 +6402,7 @@
         return !!(rec && rec.paid);
       }
       function recordToolPayment(tool, rawKey, amount) {
+        if (!PAYMENTS_LIVE) return null;
         var store = loadEntitlementStore();
         var key = toolRecordKey(tool, rawKey);
         var rec = store.tools[key];
@@ -6394,6 +6414,7 @@
         return payment;
       }
       function recordBundlePayment(courseIds, total, excludeIds) {
+        if (!PAYMENTS_LIVE) return null;
         var store = loadEntitlementStore();
         var excluded = excludeIds || [];
         var fresh = courseIds.filter(function (id) {
@@ -6730,6 +6751,7 @@
           '<div class="plan-price"><span class="amount">' + won(pw.price) + '</span><span class="per">한 번 결제</span></div>' +
           '<button type="button" class="unlock-btn" id="tool-pay-btn" aria-label="' + won(pw.price) + " 결제하고 " + esc(pw.title) + ' 열기">' +
           won(pw.price) + " 결제하고 열기</button></article></div>" +
+          '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           restoreCodeHtml() +
           '<p class="plan-note">중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
           '<button type="button" class="paywall-back-btn" id="tool-paywall-back-btn" aria-label="입력 화면으로 돌아가기">뒤로 가기</button>' +
@@ -7458,7 +7480,7 @@
             state.toolPaywall = null; renderTaekil();
           });
           document.getElementById("tool-pay-btn").addEventListener("click", function () {
-            // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+            if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
             recordToolPayment("taekil", state.toolPaywall.key, PRICE_TOOL);
             state.toolPaywall = null;
             openTaekilResult();
@@ -7638,7 +7660,7 @@
             state.toolPaywall = null; renderNameTool();
           });
           document.getElementById("tool-pay-btn").addEventListener("click", function () {
-            // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+            if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
             recordToolPayment("name", state.toolPaywall.key, PRICE_TOOL);
             state.toolPaywall = null;
             state.nameResult = analyzeName(state.nameInput);
@@ -7785,6 +7807,7 @@
           (selected.length === 0 ? (owned.length ? "더 담을 코스를 2개 이상 골라주세요" : "코스를 2개 이상 골라주세요")
             : selected.length === 1 ? "하나만 더 고르면 20% 할인"
             : won(quote.total) + " 결제하고 열기") + "</button>" +
+          '<p class="payment-notice wide" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           restoreCodeHtml() +
           siteFooter() + "</main>";
         document.getElementById("back-btn").addEventListener("click", function () { navBackToHome(); });
@@ -7806,6 +7829,7 @@
         });
         var bundleBtn = document.getElementById("bundle-btn");
         if (bundleBtn) bundleBtn.addEventListener("click", function () {
+          if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
           // 결제 직전에 한 번 더 걸러 이미 열린 코스가 재과금되지 않게 한다.
           var freshSelected = state.bundleIds.filter(function (id) {
             return !isBundleOwned(id) && individuallyFullOwnedIds().indexOf(id) < 0;
@@ -7844,7 +7868,7 @@
 
       /* ---------- 하나만 물어보기 ---------- */
       var SOLO_PLANS = { 1: 3900, 3: 9900 };
-      function soloStore() { return loadEntitlementStore().soloAsk; }
+      function soloStore() { var solo = loadEntitlementStore().soloAsk; return PAYMENTS_LIVE ? solo : { credits: 0, payments: [], qa: solo.qa }; }
       function soloAskSectionHtml() {
         var solo = soloStore();
         var _soloKey = ""; try { var _si = state.soloInput || state.input; if (_si && _si.year) { var _sp = buildPerson(_si); if (!_sp.error) _soloKey = hashSeed(_sp.meta.identityKey).toString(36); } } catch(e) {}
@@ -7909,7 +7933,7 @@
         return { input: r.input, question: question, person: person };
       }
       function recordSoloPayment(plan) {
-        // PG 연동 시에는 결제 성공을 서버에서 검증한 뒤에만 기록한다.
+        if (!PAYMENTS_LIVE) return null;
         var store = loadEntitlementStore();
         var payment = { product: "soloAsk", plan: plan, amount: SOLO_PLANS[plan],
           orderId: newOrderId(), restoreToken: restoreToken(), at: Date.now() };
@@ -7976,14 +8000,9 @@
           }).then(function (r) {
             var answer = r.ok ? extractAskAnswer(r.text) : "";
             if (answer) { clearTimeout(timer); finish(answer); return; }
-            if (!retried && r.status >= 500 && !timedOut) {
-              setTimeout(function () { attempt(true); }, 1200);
-              return;
-            }
             clearTimeout(timer);
             finish("");
           }, function () {
-            if (!retried && !timedOut) { setTimeout(function () { attempt(true); }, 1200); return; }
             clearTimeout(timer);
             finish("");
           });
@@ -8040,6 +8059,7 @@
           if (state.soloBusy) return;
           var valid = soloValidate();
           if (!valid) return;
+          if (!PAYMENTS_LIVE) { soloShowError("결제 준비 중이에요. 조금만 기다려주세요."); return; }
           recordSoloPayment(state.soloPlan);
           requestSoloAnswer(valid);
         });
@@ -8632,10 +8652,9 @@
          근거로 쓰면 안 된다. 서버 /api/reading의 stage:"full"은 payment의
          orderId·restoreToken·amountPaid를 자기 결제 기록과 대조하고, 맞지 않으면
          뒷부분 생성을 거부해야 한다.
-         PG 연동 전 임시 동작(2026-12-16 사용자 요청): 결제 버튼을 누르면
-         결제창 없이 해당 상품을 바로 열고 기록한다. 연동할 때는 startPayment에서
-         결제창을 열고, 성공을 검증한 뒤에만 recordPaymentSuccess를 호출하도록
-         되돌린다. */
+         PG 연동 전에는 PAYMENTS_LIVE=false라 결제 버튼이 아무것도 열지 않는다.
+         연동할 때는 startPayment에서 결제창을 열고, 성공을 서버에서 검증한
+         뒤에만 recordPaymentSuccess를 호출한다. */
       function recordPaymentSuccess(reading, product, detail) {
         if (product === "taste") {
           recordCoursePayment(reading, "taste", "", PRICE_TASTE);
@@ -8679,8 +8698,7 @@
         }
       }
       function startPayment(reading, product, detail) {
-        // PG 연동 전이라 버튼 클릭 즉시 연다. 맛보기·월별·시기표 전체로 연 기록은
-        // localStorage에 남아 새로고침해도 유지되고 위 단계 가격에서 차감된다.
+        if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
         recordPaymentSuccess(reading, product, detail);
       }
 
@@ -9443,6 +9461,7 @@
         return "";
       }
       function submitAsk(reading) {
+        if (!hasFullEntitlement(reading)) return; // 추가 질문은 전체 풀이 구매자만
         var input = document.getElementById("ask-input");
         if (!input || state.askBusy) return;
         var question = input.value.trim();
@@ -9535,10 +9554,6 @@
               finish("", "지금 질문이 몰려 있어요. 질문 횟수는 차감되지 않았으니 조금 뒤에 다시 물어봐주세요.");
               return;
             }
-            if (!retried && r.status >= 500 && !timedOut) {
-              setTimeout(function () { attempt(true); }, 1200);
-              return;
-            }
             clearTimeout(timer);
             finish("");
           }, function () {
@@ -9547,7 +9562,6 @@
               finish("", "답이 늦어지고 있어요. 질문 횟수는 차감되지 않았으니 잠시 뒤 다시 물어봐주세요.");
               return;
             }
-            if (!retried) { setTimeout(function () { attempt(true); }, 1200); return; }
             clearTimeout(timer);
             finish("");
           });
