@@ -23,7 +23,9 @@
     <meta name="twitter:description" content="과거가 맞는지 먼저 확인하고, 가장 중요한 달이 언제인지까지 알려줘요." />
     <meta name="twitter:image" content="https://insaeng-noseon.vercel.app/og-v3.jpg" />
     <meta name="twitter:image:alt" content="알프스를 배경으로 고가교를 건너는 유럽 밤기차 — 인생노선" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1a36'/%3E%3Cpath d='M42 12a20 20 0 1 0 10 32A22 22 0 0 1 42 12z' fill='%23e8c96a'/%3E%3Ccircle cx='46' cy='16' r='3' fill='%23f7f0df'/%3E%3C/svg%3E" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/img-fdb5842f31328939.png" />
+    <link rel="shortcut icon" type="image/png" href="assets/img-fdb5842f31328939.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="assets/img-fdb5842f31328939.png" />
     <title>인생노선 — 유럽 밤기차 사주</title>
     <link rel="preload" as="image" href="assets/img-697b09112d2312b9.webp" imagesrcset="assets/img-697b09112d2312b9.webp 960w, assets/img-a07c28cf1018bb88.webp 1600w, assets/img-39cbdd09bfd18b86.webp 3840w" imagesizes="100vw" fetchpriority="high" />
@@ -208,7 +210,9 @@
         box-shadow: 0 18px 40px rgba(3,7,20,0.5); color: var(--cream);
       }
       .home-cta-bar.show { display: flex; animation: cta-bar-in 0.3s ease both; }
-      .wrap-home { padding-bottom: 6.5rem; }
+      /* 고정 CTA 바 높이(약 4.6rem+safe-area)보다 넉넉히 둬 스크롤 끝 본문이 가려지지 않게 한다.
+         위쪽 .wrap-home의 calc(8.5rem+safe-area)를 이 규칙이 덮어쓰던 것을 복원·확대 */
+      .wrap-home { padding-bottom: calc(9.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       @keyframes cta-bar-in { from { opacity: 0; transform: translate(-50%, 1rem); } to { opacity: 1; transform: translate(-50%, 0); } }
       .home-cta-bar .txt { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--cream-dim); }
       .home-cta-bar .txt strong { display: block; font-size: 0.9375rem; color: var(--cream); }
@@ -8138,7 +8142,7 @@
             "</div>" +
           "</section>" +
 
-          (function(){ try{ var _last=JSON.parse(sessionStorage.getItem('insaeng-last')||'null'); return _last&&_last.input?'<div class="section" style="padding-top:1rem;padding-bottom:0"><button type="button" id="resume-btn" style="background:none;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:999px;padding:.45rem 1rem;font-size:.9rem;cursor:pointer">보던 풀이 이어보기</button></div>':''; }catch(e){return '';} })() +
+          (function(){ try{ var _last=JSON.parse(sessionStorage.getItem('insaeng-last')||'null'); return _last&&_last.input?'<div class="section" style="padding-top:1rem;padding-bottom:0;text-align:center"><button type="button" id="resume-btn" style="display:block;width:100%;max-width:28rem;margin:0 auto;background:none;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:999px;padding:.75rem 1rem;font-size:.9375rem;cursor:pointer">보던 풀이 이어보기</button></div>':''; }catch(e){return '';} })() +
           '<section class="section" id="trust">' +
             '<div class="section-head"><h2 class="serif">차장이 골라줘요</h2></div>' +
             '<div class="trust">' +
@@ -9868,13 +9872,18 @@
           "</section>";
       }
       function paywallHtml(cat, sections, isCompat, forecast, desire) {
-        var locked = "<li>" + icon("check", "icon-sm") + '<div style="min-width:0"><div class="t">1번째 정차역 · ' +
-          esc(sections[0].city) + " — " + esc(sections[0].title) + '</div>' +
-          '<div class="d">이미 읽은 챕터예요.</div></div></li>' +
-          sections.slice(1).map(function (sec, i) {
-          return "<li>" + icon("lock", "icon-sm") + '<div style="min-width:0"><div class="t">' +
-            (i + 2) + "번째 정차역 · " + esc(sec.city) + " — " + esc(sec.title) + '</div>' +
-            '<div class="d">' + esc(chapterQuestion(sec)) + " 답은 전체 풀이에서 볼 수 있어요.</div></div></li>";
+        // 무료 범위: step 0=승차, 1=내 자리, 2부터 sections[step-2] (단일·궁합 동일).
+        // FREE_PAGES=3이면 무료 챕터는 sections[0] 1개뿐이다. 하드코딩하지 않고 여기서 계산한다.
+        var freeChapterCount = Math.max(0, Math.min(sections.length, FREE_PAGES - 2));
+        var locked = sections.map(function (sec, i) {
+          var isFreeChapter = i < freeChapterCount;
+          return "<li>" + icon(isFreeChapter ? "check" : "lock", "icon-sm") +
+            '<div style="min-width:0"><div class="t">' + (i + 1) + "번째 정차역 · " +
+            esc(sec.city) + " — " + esc(sec.title) + "</div>" +
+            (isFreeChapter
+              ? '<div class="d">이미 읽은 챕터예요.</div>'
+              : '<div class="d paywall-blur">' + esc(chapterQuestion(sec)) + " 답은 전체 풀이에서 볼 수 있어요.</div>") +
+            "</div></li>";
         }).join("");
         var extras = isCompat
           ? "조심할 해 챕터와 시기표, 풀이 전체 복사까지 포함돼요."
@@ -9886,7 +9895,7 @@
         var totalPages = sections.length + 3;
         var deliverables = [
           ["ticket", "시기표", (monthCount ? monthCount + "개 달" : "모든 달") + " · 달마다 할 일과 피할 일"],
-          ["compass", "남은 챕터 답", (sections.length - 1) + "개 질문 전부"],
+          ["compass", "남은 챕터 답", (sections.length - freeChapterCount) + "개 질문 전부"],
           ["message", "추가 질문 3회", "읽고 궁금한 거 묻기"],
           ["download", isCompat ? "두 사람 시기표·전체 복사" : "대운 노선도·럭키 티켓", "포토카드 포함"]
         ].map(function (d) {
@@ -9969,7 +9978,7 @@
           '<p class="plan-note">먼저 낸 돈은 차감돼요. 중복·오류 결제는 메일로 알려주세요. 확인 후 환불해드려요.</p>' +
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           '<p class="paywall-list-title">전체 풀이를 열면 받는 답들 · ' + upgradePriceLabel() + (credit ? " (이미 낸 돈 차감)" : "") + "</p>" +
-          '<p class="plan-note">예시 후기 · 찔리는 말이 많아서 웃으면서 읽었어요.</p><ul class="paywall-list">' + locked.replace(/class="d"/g,'class="d paywall-blur"') +
+          '<p class="plan-note">예시 후기 · 찔리는 말이 많아서 웃으면서 읽었어요.</p><ul class="paywall-list">' + locked +
           "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 · 시기표</div>' +
           '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 달마다 할 일과 피할 일까지 알려줘요.</div></div></li></ul>" +
           restoreCodeHtml() +
