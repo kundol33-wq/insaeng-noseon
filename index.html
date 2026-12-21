@@ -613,6 +613,9 @@
         box-shadow: 0 12px 28px rgba(196,80,46,0.35); transition: transform 0.1s; min-height: 3.5rem;
       }
       .submit-btn:active { transform: scale(0.99); }
+      /* 비활성(골라담기 0~1개 등)은 활성 주황과 확실히 다르게 회색으로 */
+      .submit-btn:disabled { background: #b9b4a6; color: #f4f1e8; box-shadow: none; cursor: not-allowed; opacity: 0.75; }
+      .submit-btn:disabled:active { transform: none; }
       .form-note { margin-top: 0.75rem; text-align: center; font-size: 0.75rem; line-height: 1.65; color: var(--dim); }
 
       /* ---------- 로딩 ---------- */
@@ -5815,6 +5818,8 @@
         // 뒤로/앞으로 화면이 바뀔 때도 이전 폼의 오류 배너를 남기지 않는다.
         state.formError = "";
         state.dailyError = "";
+        // 복원 결과 문구도 다음 화면까지 끌고 가지 않는다.
+        state.restoreNote = "";
         var cat = ALL_CATEGORIES.filter(function (c) { return c.id === snap.cat; })[0];
         if (cat) state.category = cat;
         state.reunionPartner = !!snap.reunion;
@@ -5854,10 +5859,34 @@
           window.scrollTo({ top: navScrollByEntry[snap.eid] || 0, behavior: "instant" });
         }
       }
+      // #courses 앵커는 히스토리 항목을 새로 쌓지 않는다. 앵커 항목이 끼면
+      // 폼에서 뒤로가기/코스 목록 버튼이 앵커 항목에 먼저 닿아 화면이 안 바뀐다.
+      // 스크롤만 하고, 주소의 #courses는 현재 항목에 replaceState로 남긴다.
+      document.addEventListener("click", function (e) {
+        var link = e.target && e.target.closest ? e.target.closest('a[href="#courses"]') : null;
+        if (!link) return;
+        var target = document.getElementById("courses");
+        if (!target) return;
+        e.preventDefault();
+        if (navReady && navCurrent) {
+          try { history.replaceState(navCurrent, "", location.pathname + "#courses"); } catch (err) { /* 무시 */ }
+        }
+        target.scrollIntoView();
+      });
       window.addEventListener("popstate", function (e) {
         if (!navReady) return;
         var snap = e.state;
-        if (!snap || snap.__in !== 1) return; // #courses 같은 앵커 이동은 브라우저 기본 동작에 맡긴다
+        if (!snap || snap.__in !== 1) {
+          // 앵커 항목(#courses 등)이 히스토리에 끼어 있는 경우(수정 전 진입 등).
+          // 홈이 아닌 화면이면 그 항목을 건너뛰어 한 번 더 뒤로 가고,
+          // 홈이면 앵커 위치로 스크롤만 맞춘다.
+          if (state.view !== "home") { history.back(); return; }
+          if (location.hash === "#courses") {
+            var cs = document.getElementById("courses");
+            if (cs) cs.scrollIntoView();
+          }
+          return;
+        }
         if (navCurrent && snap.eid === navCurrent.eid) return;
         captureDrafts();
         if (navCurrent) navScrollByEntry[navCurrent.eid] = window.scrollY || 0;
@@ -5871,7 +5900,18 @@
       // 화면 안 뒤로 버튼과 브라우저 뒤로가기가 같은 방향으로 움직이게 한다.
       function navBackToHome() {
         if (navReady && navIndex > 0 && navStack[navIndex - 1] && navStack[navIndex - 1].view === "home") {
+          var epochAtClick = navEpoch;
+          var viewAtClick = state.view;
           history.back();
+          // 앵커 항목이 끼어 있어 홈에 못 닿는 경우의 안전망.
+          // 정상 경로에서는 popstate가 곧바로 홈으로 바꿔 이 타이머가 걸리지 않는다.
+          setTimeout(function () {
+            if (navEpoch === epochAtClick && state.view === viewAtClick && state.view !== "home" && !state.busy) {
+              go("home");
+              var cs = document.getElementById("courses");
+              if (cs) cs.scrollIntoView();
+            }
+          }, 400);
           return;
         }
         go("home");
@@ -6623,6 +6663,9 @@
         }
         var incoming = normalizeEntitlementStore(payload);
         var store = loadEntitlementStore();
+        // 이 브라우저에서 만든 코드를 그대로 다시 넣은 경우(만들기 직후 복원하기 등)
+        // 새로 복원한 것처럼 말하지 않는다. 기록 합치기는 그대로 한다.
+        var alreadyLinked = !!(incoming.restoreToken && incoming.restoreToken === store.restoreToken);
         Object.keys(incoming.courses).forEach(function (key) {
           var from = incoming.courses[key];
           var to = store.courses[key];
@@ -6668,9 +6711,11 @@
         if (incoming.restoreToken) store.restoreToken = incoming.restoreToken;
         var saved = saveEntitlementStore();
         syncBundleState();
-        return { ok: true, message: saved
-          ? "결제 기록을 복원했어요. 같은 입력으로 열면 다시 결제하지 않아요."
-          : "결제 기록은 가져왔지만 이 브라우저에 저장하지 못했어요. 복원 코드를 보관해주세요." };
+        return { ok: true, message: !saved
+          ? "결제 기록은 가져왔지만 이 브라우저에 저장하지 못했어요. 복원 코드를 보관해주세요."
+          : alreadyLinked
+            ? "이미 이 브라우저에 연결된 코드예요. 결제 기록이 그대로 있어요."
+            : "결제 기록을 복원했어요. 같은 입력으로 열면 다시 결제하지 않아요." };
       }
       function restoreCodeHtml() {
         return '<div class="restore-box"><p>결제 기록은 이 브라우저에 저장돼요. 새로고침해도 열린 풀이는 그대로 열려요.</p>' +
@@ -6772,6 +6817,9 @@
           // 이전 폼의 오류 배너가 다음 화면(택일·이름풀이 등)에 남지 않게 지운다.
           // 도착 화면에 보여줄 오류를 들고 오는 경우만 keepFormError로 유지한다.
           if (!keepFormError) { state.formError = ""; state.dailyError = ""; }
+          // 복원 결과 문구는 그 화면에서만 보여준다. 다음 화면의 빈 입력칸 위에
+          // 이전 성공 문구가 남으면 방금 복원한 것처럼 보인다.
+          state.restoreNote = "";
         }
         closeShareConfirm();
         if (view !== state.view) state.toolPaywall = null;
@@ -8227,7 +8275,34 @@
 
         bindHomeCtaBar();
         var resumeBtn = document.getElementById("resume-btn");
-        if (resumeBtn) resumeBtn.addEventListener("click", function(){ try{ var last=JSON.parse(sessionStorage.getItem('insaeng-last')); var cat=ALL_CATEGORIES.filter(function(c){return c.id===last.cat;})[0]||ALL_CATEGORIES[0]; state.category=cat; state.input=last.input; state.partnerInput=last.partnerInput; state.reunionPartner=!!last.reunion; beginReading(cat,last.input,last.partnerInput,last.step||0); }catch(e){} });
+        if (resumeBtn) resumeBtn.addEventListener("click", function(){ try{ var last=JSON.parse(sessionStorage.getItem('insaeng-last')); var cat=ALL_CATEGORIES.filter(function(c){return c.id===last.cat;})[0]||ALL_CATEGORIES[0];
+          // 같은 세션에서 보던 풀이가 메모리에 남아 있으면 다시 만들지 않는다.
+          // (로딩 화면과 맞춤 풀이 재요청을 피하고, 보던 위치만 복원한다.)
+          // 새로고침 뒤에는 메모리가 비어 있어 아래 beginReading으로 다시 만든다.
+          var cached = null;
+          Object.keys(navReadings).forEach(function (rid) {
+            var entry = navReadings[rid];
+            if (entry && entry.category && entry.category.id === cat.id &&
+                JSON.stringify(entry.input || null) === JSON.stringify(last.input || null) &&
+                JSON.stringify(entry.partnerInput || null) === JSON.stringify(last.partnerInput || null)) cached = entry;
+          });
+          if (cached && cached.reading && !state.busy) {
+            state.category = cat; state.input = last.input; state.partnerInput = last.partnerInput;
+            state.reunionPartner = !!last.reunion;
+            state.reading = cached.reading;
+            state.unlocked = !!cached.unlocked;
+            state.unlockedMonths = Object.assign({}, cached.unlockedMonths || {});
+            state.paidTaste = !!cached.paidTaste;
+            state.paidTimeline = !!cached.paidTimeline;
+            state.timelinePaid = cached.timelinePaid || 0;
+            state.bundleOpened = !!cached.bundleOpened;
+            if (cached.bundleOwnedIds) state.bundleOwnedIds = cached.bundleOwnedIds.slice();
+            state.paywall = false;
+            state.step = last.step || 0;
+            go("result");
+            return;
+          }
+          state.category=cat; state.input=last.input; state.partnerInput=last.partnerInput; state.reunionPartner=!!last.reunion; beginReading(cat,last.input,last.partnerInput,last.step||0); }catch(e){} });
         if (location.hash === "#courses") { var cs=document.getElementById("courses"); if(cs) setTimeout(function(){cs.scrollIntoView();},50); }
         app.querySelectorAll("[data-tool]").forEach(function (btn) {
           btn.addEventListener("click", function () { go(btn.getAttribute("data-tool")); });
@@ -9599,7 +9674,8 @@
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
           '<div class="chapter-head">' +
-          '<span class="chapter-num serif">' + (i + 1) + "</span>" +
+          // 앞의 두 역(승차·내 자리)까지 센 전체 정차역 번호. 진행 표시(3/14 등)와 맞춘다.
+          '<span class="chapter-num serif">' + (i + 3) + "</span>" +
           '<div style="min-width:0"><h4 class="serif">' + esc(section.title) + "</h4>" +
           '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p>" +
           (section.evidence ? '<p class="station" style="margin-top:.125rem">근거 · ' + esc(section.evidence) + "</p>" : "") +
@@ -9745,7 +9821,8 @@
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
           '<div class="chapter-head">' +
-          '<span class="chapter-num serif">' + (i + 1) + "</span>" +
+          // 앞의 두 역(승차·내 자리)까지 센 전체 정차역 번호. 진행 표시와 맞춘다.
+          '<span class="chapter-num serif">' + (i + 3) + "</span>" +
           '<div style="min-width:0"><h4 class="serif">' + esc(section.title) + "</h4>" +
           '<p class="station">' + arc + " · " + esc(section.city) + ' <span class="latin">' + esc(section.latin) + "</span></p></div>" +
           '<span class="lock-badge">' + icon("lock", "icon-sm") + "잠금</span>" +
@@ -9891,10 +9968,21 @@
         // 무료 범위: step 0=승차, 1=내 자리, 2부터 sections[step-2] (단일·궁합 동일).
         // FREE_PAGES=3이면 무료 챕터는 sections[0] 1개뿐이다. 하드코딩하지 않고 여기서 계산한다.
         var freeChapterCount = Math.max(0, Math.min(sections.length, FREE_PAGES - 2));
-        var locked = sections.map(function (sec, i) {
+        // 무료로 이미 읽은 앞 두 역(과거 확인·내 자리)도 목록에 넣어,
+        // 1·2번째 역이 잠긴 것처럼 보이지 않게 한다. 번호는 전체 정차역 기준.
+        var freePages = [
+          "<li>" + icon("check", "icon-sm") +
+            '<div style="min-width:0"><div class="t">1번째 정차역 · 승차 — 과거 역 확인</div>' +
+            '<div class="d">이미 읽은 페이지예요.</div></div></li>',
+          "<li>" + icon("check", "icon-sm") +
+            '<div style="min-width:0"><div class="t">2번째 정차역 · ' +
+            (isCompat ? "두 사람 자리 찾기" : "내 자리 찾기") + "</div>" +
+            '<div class="d">이미 읽은 페이지예요.</div></div></li>'
+        ].join("");
+        var locked = freePages + sections.map(function (sec, i) {
           var isFreeChapter = i < freeChapterCount;
           return "<li>" + icon(isFreeChapter ? "check" : "lock", "icon-sm") +
-            '<div style="min-width:0"><div class="t">' + (i + 1) + "번째 정차역 · " +
+            '<div style="min-width:0"><div class="t">' + (i + 3) + "번째 정차역 · " +
             esc(sec.city) + " — " + esc(sec.title) + "</div>" +
             (isFreeChapter
               ? '<div class="d">이미 읽은 챕터예요.</div>'
@@ -9995,7 +10083,7 @@
           '<p class="payment-notice" id="payment-notice" role="status" aria-live="polite" hidden></p>' +
           '<p class="paywall-list-title">전체 풀이를 열면 받는 답들 · ' + upgradePriceLabel() + (credit ? " (이미 낸 돈 차감)" : "") + "</p>" +
           '<p class="plan-note">예시 후기 · 찔리는 말이 많아서 웃으면서 읽었어요.</p><ul class="paywall-list">' + locked +
-          "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">마지막 · 시기표</div>' +
+          "<li>" + icon("ticket", "icon-sm") + '<div style="min-width:0"><div class="t">' + totalPages + '번째 정차역 · 시기표</div>' +
           '<div class="d">' + esc(desire && desire.top ? desire.halfLine : climax) + " 달마다 할 일과 피할 일까지 알려줘요.</div></div></li></ul>" +
           restoreCodeHtml() +
           '<button type="button" class="paywall-back-btn" id="paywall-back-btn" aria-label="뒤로 가기">뒤로 가기</button>' +
@@ -10334,6 +10422,7 @@
             history.back();
             return;
           }
+          state.restoreNote = "";
           state.step = Math.max(0, state.step - 1);
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -10341,6 +10430,7 @@
         var next = document.getElementById("next-btn");
         if (next) next.addEventListener("click", function () {
           captureDrafts();
+          state.restoreNote = ""; // 역·페이월을 옮기면 복원 문구는 지운다
           state.step = state.step + 1;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -10348,6 +10438,7 @@
         app.querySelectorAll("[data-open-paywall]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             captureDrafts();
+            state.restoreNote = ""; // 역·페이월을 옮기면 복원 문구는 지운다
             state.paywall = true;
             renderResult();
             window.scrollTo({ top: 0, behavior: "instant" });
@@ -10356,6 +10447,7 @@
         var paywallBtn = document.getElementById("paywall-btn");
         if (paywallBtn && !paywallBtn.hasAttribute("data-open-paywall")) paywallBtn.addEventListener("click", function () {
           captureDrafts();
+          state.restoreNote = ""; // 역·페이월을 옮기면 복원 문구는 지운다
           state.paywall = true;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -10369,6 +10461,7 @@
             history.back();
             return;
           }
+          state.restoreNote = "";
           state.paywall = false;
           renderResult();
           window.scrollTo({ top: 0, behavior: "instant" });
