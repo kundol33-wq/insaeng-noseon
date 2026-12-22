@@ -58,7 +58,7 @@
         --deco-route-opacity: 0.26;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; background: var(--bg); scroll-padding-bottom: calc(7.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      html { scroll-behavior: smooth; background: var(--bg); scroll-padding-bottom: calc(9.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       body {
         margin: 0;
         /* 히어로 사진의 따뜻한 조명이 아래 배경으로 번지는 빛무리 */
@@ -212,13 +212,20 @@
       .home-cta-bar.show { display: flex; animation: cta-bar-in 0.3s ease both; }
       /* 고정 CTA 바 높이(약 4.6rem+safe-area)보다 넉넉히 둬 스크롤 끝 본문이 가려지지 않게 한다.
          위쪽 .wrap-home의 calc(8.5rem+safe-area)를 이 규칙이 덮어쓰던 것을 복원·확대 */
-      .wrap-home { padding-bottom: calc(9.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .wrap-home { padding-bottom: calc(11rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       @keyframes cta-bar-in { from { opacity: 0; transform: translate(-50%, 1rem); } to { opacity: 1; transform: translate(-50%, 0); } }
       .home-cta-bar .txt { flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--cream-dim); }
       .home-cta-bar .txt strong { display: block; font-size: 0.9375rem; color: var(--cream); }
       .home-cta-bar .btn-accent { flex-shrink: 0; white-space: nowrap; }
       @media (prefers-reduced-motion: reduce) { .home-cta-bar.show { animation: none; } }
-      .section { padding: 2.5rem 1.25rem 0; scroll-margin-top: 1rem; scroll-margin-bottom: 7rem; }
+      /* 모바일에서는 고정 바가 본문을 덜 가리게 글자·여백을 줄인다 */
+      @media (max-width: 480px) {
+        .home-cta-bar { padding: 0.5rem 0.5rem 0.5rem 0.875rem; gap: 0.5rem; }
+        .home-cta-bar .txt { font-size: 0.75rem; line-height: 1.35; }
+        .home-cta-bar .txt strong { font-size: 0.875rem; }
+        .home-cta-bar .btn-accent { padding: 0.625rem 0.875rem; font-size: 0.875rem; }
+      }
+      .section { padding: 2.5rem 1.25rem 0; scroll-margin-top: 1rem; scroll-margin-bottom: 9.5rem; }
       .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
       .section-head h2, .section > h2 { margin: 0; font-size: 1.5rem; font-weight: 700; word-break: keep-all; }
       .section-head .note { font-size: 0.75rem; color: var(--dim); white-space: nowrap; }
@@ -565,7 +572,7 @@
       .name-cell .d { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--dim); }
 
       /* ---------- 폼 / 결과 공통 ---------- */
-      .wrap-narrow { margin: 0 auto; width: 100%; max-width: 42rem; padding: 1rem 1.375rem calc(8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .wrap-narrow { margin: 0 auto; width: 100%; max-width: 42rem; padding: 1rem 1.375rem calc(10rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .back-btn { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--dim); padding: 0.625rem 0.5rem 0.625rem 0; min-height: 2.75rem; }
       .form-head { margin-top: 1rem; text-align: center; }
       .form-head .latin { color: var(--accent); margin: 0; }
@@ -1139,7 +1146,7 @@
         .faq { grid-template-columns: 1fr 1fr; align-items: start; }
         .reviews { grid-template-columns: repeat(6, 1fr); gap: 1rem; } .reviews .review { grid-column: span 2; } .reviews .review:nth-child(4), .reviews .review:nth-child(5) { grid-column: span 3; }
         .footer { padding: 4rem 3rem 0; }
-        .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem calc(8rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .wrap-narrow { max-width: 56rem; padding: 2rem 2.5rem calc(10rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .bp-body { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; padding: 2rem; }
         .submit-btn, .form-note { max-width: 42rem; margin-left: auto; margin-right: auto; }
         .result-head { padding: 2rem; }
@@ -6264,12 +6271,16 @@
       function bundleQuote(selectedIds) {
         var price = bundlePrice(selectedIds.length);
         var credit = 0;
-        selectedIds.forEach(function (id) {
+        // 결제가 꺼져 있으면 차감은 0이다. 옛 테스트 기록의 플래그만으로
+        // '먼저 낸 돈 차감'이 붙지 않게, 실제 결제 기록 금액만 센다.
+        if (PAYMENTS_LIVE) selectedIds.forEach(function (id) {
           var rec = bundleContextRecord(id);
-          if (!rec || rec.full) return;
-          var months = rec.months ? Object.keys(rec.months).filter(function (k) { return rec.months[k]; }).length : 0;
-          credit += (rec.taste ? PRICE_TASTE : 0) + months * PRICE_MONTH +
-            (rec.timeline ? (rec.timelinePaid || 0) : 0);
+          if (!rec || rec.full || !Array.isArray(rec.payments)) return;
+          rec.payments.forEach(function (pay) {
+            if (pay && (pay.product === "taste" || pay.product === "month" || pay.product === "timeline")) {
+              credit += Math.max(0, Number(pay.amount) || 0);
+            }
+          });
         });
         credit = Math.min(credit, price.total);
         return { price: price, credit: credit, total: Math.max(0, price.total - credit) };
@@ -7427,7 +7438,7 @@
           "<strong>인생노선</strong> · Euro Night Express<br />사주 풀이는 재미로 봐주세요.<br />중요한 결정은 직접 판단해주세요." +
           '<div class="footer-notes">' +
             "<div><h3>개인정보 안내</h3><details class=\"footer-details\"><summary>개인정보처리방침</summary><p>수집 항목: 이름, 생년월일시, 성별, 혈액형, MBTI(입력한 경우).<br />이용 목적: 사주 풀이 생성과 결과 제공.<br />보유: 풀이 생성 후 지체 없이 파기하며, 결제 기록은 분쟁 대응을 위해 관련 법령 기간 보관해요.<br />제3자 제공: 결제 처리를 위해 PG사에 결제 정보가 전달돼요. 그 외에는 제공하지 않아요.<br />공유 링크에는 입력 정보가 담기니 보여줄 사람에게만 보내세요.<br />문의: kundol33@naver.com</p></details></div>" +
-            "<div><h3>이용·환불 안내</h3><details class=\"footer-details\"><summary>이용 안내</summary><p>상품: 종합·연애·재회·재물·직업·건강·신년·궁합 사주 풀이, 택일, 이름풀이, 질문 답변(디지털 콘텐츠).<br />맛보기 1,000원 · 시기표 한 달 2,000원 · 시기표 전체 9,900원 · 전체 풀이 19,900원<br />택일 3,900원 · 이름풀이 3,900원 · 질문 1회 3,900원 · 3회 9,900원<br />먼저 낸 돈은 상위 상품에서 차감돼요.<br />제공 방식: 결제 후 웹에서 바로 열람해요. 배송은 없어요.<br />청약철회·환불: 풀이가 열리기 전이면 전액 환불, 열린 뒤에는 디지털 콘텐츠 특성상 오류가 있을 때만 환불해요.<br />중복 결제·오류는 메일로 알려주세요. 건강 풀이는 진료를 대신하지 않아요.</p></details><details class=\"footer-details\"><summary>이용약관</summary><p>이 서비스는 사주 풀이 콘텐츠를 제공해요. 풀이는 참고용이며 중요한 결정은 직접 판단해주세요.<br />만 19세 미만 미성년자는 이용할 수 없어요.<br />결제 후 콘텐츠가 열리면 이용이 시작된 것으로 봐요.<br />서비스 오류로 콘텐츠를 보지 못하면 재제공하거나 환불해요.<br />문의: kundol33@naver.com</p></details></div>" +
+            "<div><h3>이용·환불 안내</h3><details class=\"footer-details\"><summary>이용 안내</summary><p>상품: 종합·연애·재회·재물·직업·건강·신년·궁합 사주 풀이, 택일, 이름풀이, 질문 답변(디지털 콘텐츠).<br />맛보기 1,000원 · 시기표 한 달 2,000원 · 시기표 전체 9,900원 · 전체 풀이 19,900원<br />택일 3,900원 · 이름풀이 3,900원 · 질문 1회 3,900원 · 3회 9,900원<br />먼저 낸 돈은 상위 상품에서 차감돼요.<br />제공 방식: 결제 후 웹에서 바로 열람해요. 배송은 없어요.<br />청약철회·환불: 풀이가 열리기 전이면 전액 환불, 열린 뒤에는 디지털 콘텐츠 특성상 오류가 있을 때만 환불해요.<br />중복 결제·오류는 메일로 알려주세요. 건강 풀이는 진료를 대신하지 않아요.</p></details><details class=\"footer-details\"><summary>이용약관</summary><p>이 서비스는 사주 풀이 콘텐츠를 제공해요. 풀이는 참고용이며 중요한 결정은 직접 판단해주세요.<br />미성년자는 법정대리인 동의 없이 유료 결제를 할 수 없어요.<br />결제 후 콘텐츠가 열리면 이용이 시작된 것으로 봐요.<br />서비스 오류로 콘텐츠를 보지 못하면 재제공하거나 환불해요.<br />문의: kundol33@naver.com</p></details></div>" +
             '<div><h3>문의</h3><p>궁금한 게 있으면 <a href="mailto:kundol33@naver.com">kundol33@naver.com</a>으로 메일 주세요.</p></div>' +
           "</div>" +
           '<p style="margin-top:1.5rem">상호: 갱이상점 · 대표자: 이선경 · 사업자등록번호: 653-36-01350 · 통신판매업 신고번호: 2025-서울송파-0807<br />주소: 경기도 구리시 체육관로 66, 103동 703호(수택동, 한숲아파트)<br />전화: 010-9949-8058 · 문의: kundol33@naver.com</p>' +
@@ -9817,7 +9828,7 @@
       }
       function lockedChapterHtml(section, i, totalChapters, cat, desire) {
         var arc = storyArc(i, totalChapters);
-        var remaining = totalChapters - i + 1;
+        var remaining = totalChapters - i;
         return '<div class="chapters"><article class="chapter">' +
           stationFigureHtml(section.city, section.latin, section.city + " 정차") +
           '<div class="chapter-head">' +
@@ -9942,7 +9953,7 @@
             false, desire);
       }
       function freeEndNoticeHtml(cat, sections, desire) {
-        var remaining = sections.length;
+        var remaining = Math.max(0, sections.length - 1);
         var totalPages = sections.length + 3;
         var credit = paidCredit();
         var nextSection = sections[1];
@@ -10806,5 +10817,6 @@
       if (!restoreFromUrl()) render();
       navInit();
 </script>
+
   </body>
 </html>
