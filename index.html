@@ -5927,7 +5927,12 @@
       // 아무것도 열지 않고, 예전 테스트로 쌓인 localStorage 기록도 인정하지 않는다.
       // 연동할 때는 결제창 성공을 서버에서 검증한 기록에만 verified를 붙이고,
       // 그 기록만 인정하도록 바꾼 뒤 true로 올린다.
-      var PAYMENTS_LIVE = false;
+      // DEV 브랜치 전용: 실배포 도메인이 아닌 곳(Preview/localhost)에서만
+      // 결제 테스트 모드로 연다. 실배포에서는 항상 false라 PG 심사 화면에 영향이 없고,
+      // 이 코드가 실수로 main에 합쳐져도 실배포 결제는 열리지 않는다.
+      // 테스트 모드에서는 결제창 없이 바로 열리는 기존 테스트 흐름을 쓰며 실결제는 일어나지 않는다.
+      var IS_DEV_HOST = window.location.hostname !== "insaeng-noseon.vercel.app";
+      var PAYMENTS_LIVE = IS_DEV_HOST;
       function showPaymentPreparing() {
         var el = document.getElementById("payment-notice");
         if (el) {
@@ -10805,6 +10810,17 @@
       syncBundleState();
       if (!restoreFromUrl()) render();
       navInit();
+</script>
+
+<script>
+  // DEV 표시: 실배포가 아닌 주소에서만 보인다.
+  if (window.location.hostname !== "insaeng-noseon.vercel.app") {
+    document.title = "[DEV] " + document.title;
+    var devBadge = document.createElement("div");
+    devBadge.textContent = "DEV · 결제 테스트 모드 (실결제 아님)";
+    devBadge.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:4px 8px;";
+    document.body.appendChild(devBadge);
+  }
 </script>
   </body>
 </html>
