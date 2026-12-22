@@ -46,14 +46,16 @@ function globalCapReached() {
   return false;
 }
 
-function refundQuota(ip, ts) {
+function refundQuota(ip, ts, refundGlobal = true) {
   if (ts) {
     const arr = hits.get(ip) || [];
     const i = arr.indexOf(ts);
     if (i >= 0) arr.splice(i, 1);
     hits.set(ip, arr);
   }
-  if (globalDay.count > 0) globalDay.count -= 1;
+  // 상한 도달로 거부된 요청은 전역 카운터를 올린 적이 없으니 내리지도 않는다.
+  // 내리면 상한 도달 뒤에도 계속 통과하는 누수가 생긴다.
+  if (refundGlobal && globalDay.count > 0) globalDay.count -= 1;
 }
 
 // 입력 화이트리스트: personPayload가 만드는 필드만 통과시킨다.
@@ -128,8 +130,10 @@ function sanitize(payload) {
   const clean = {
     version: 1,
     stage,
-    // variationSeed는 입력에서 결정적으로 만든 값만 통과시킨다(캐시 키 안정화).
-    variationSeed: Number.isInteger(payload.variationSeed) ? payload.variationSeed : 0,
+    // variationSeed는 클라이언트 값을 믿지 않고 서버가 입력에서 직접 만든다.
+    // 임의 정수를 실어 캐시 키를 바꾸는 무료 생성 우회를 막는다.
+    variationSeed: parseInt(crypto.createHash('sha256')
+      .update(JSON.stringify([stage, course.id, person, partner])).digest('hex').slice(0, 8), 16),
     // 출력 규격은 서버가 정한다. 클라이언트 chaptersHint 등 임의 지시는 받지 않는다.
     output: {
       chapterCount: course.chapters.length,
@@ -357,7 +361,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0]).trim() || 'unknown';
   const quotaTs = rateLimited(ip);
   if (!quotaTs || globalCapReached()) {
-    if (quotaTs) refundQuota(ip, quotaTs);
+    if (quotaTs) refundQuota(ip, quotaTs, false);
     return res.status(429).json({ error: 'rate' });
   }
 

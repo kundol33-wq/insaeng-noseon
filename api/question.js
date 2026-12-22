@@ -67,14 +67,15 @@ function rateLimited(ip) {
   return now;
 }
 
-function refundQuota(ip, ts) {
+function refundQuota(ip, ts, refundGlobal = true) {
   if (ts) {
     const arr = hits.get(ip) || [];
     const i = arr.indexOf(ts);
     if (i >= 0) arr.splice(i, 1);
     hits.set(ip, arr);
   }
-  if (globalDay.count > 0) globalDay.count -= 1;
+  // 상한 도달로 거부된 요청은 전역 카운터를 올린 적이 없으니 내리지도 않는다.
+  if (refundGlobal && globalDay.count > 0) globalDay.count -= 1;
 }
 
 function globalCapReached() {
@@ -127,7 +128,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0]).trim() || 'unknown';
   const quotaTs = rateLimited(ip);
   if (!quotaTs || globalCapReached()) {
-    if (quotaTs) refundQuota(ip, quotaTs);
+    if (quotaTs) refundQuota(ip, quotaTs, false);
     return res.status(429).json({ error: 'rate' });
   }
 
