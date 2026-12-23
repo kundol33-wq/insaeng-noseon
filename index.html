@@ -1173,6 +1173,7 @@
         }
       }
     </style>
+  <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
   </head>
   <body>
     <div class="starfield" aria-hidden="true"></div>
@@ -5943,6 +5944,18 @@
           el.scrollIntoView({ block: "center" });
         }
       }
+      function openPortOne(amount, orderName) {
+        if (!window.PortOne) { showPaymentPreparing(); return; }
+        window.PortOne.requestPayment({
+          storeId: "store-2bfe2136-e3f5-4903-8525-8aa5a8e5d816",
+          channelKey: "channel-key-208509c6-bab3-4440-87a2-7d8d45cb70bf",
+          paymentId: "insaeng-" + Date.now(),
+          orderName: orderName || "인생노선 사주 풀이",
+          totalAmount: amount,
+          currency: "CURRENCY_KRW",
+          payMethod: "CARD"
+        }).catch(function () { showPaymentPreparing(); });
+      }
       var PRICE_TASTE = 1000;
       var PRICE_MONTH = 2000;
       var PRICE_TIMELINE = 9900;
@@ -7539,7 +7552,7 @@
             state.toolPaywall = null; renderTaekil();
           });
           document.getElementById("tool-pay-btn").addEventListener("click", function () {
-            if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
+            openPortOne(PRICE_TOOL, "인생노선 택일"); return;
             recordToolPayment("taekil", state.toolPaywall.key, PRICE_TOOL);
             state.toolPaywall = null;
             openTaekilResult();
@@ -7719,7 +7732,7 @@
             state.toolPaywall = null; renderNameTool();
           });
           document.getElementById("tool-pay-btn").addEventListener("click", function () {
-            if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
+            openPortOne(PRICE_TOOL, "인생노선 이름풀이"); return;
             recordToolPayment("name", state.toolPaywall.key, PRICE_TOOL);
             state.toolPaywall = null;
             state.nameResult = analyzeName(state.nameInput);
@@ -7888,7 +7901,7 @@
         });
         var bundleBtn = document.getElementById("bundle-btn");
         if (bundleBtn) bundleBtn.addEventListener("click", function () {
-          if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
+          openPortOne(bundleQuote(state.bundleIds).total, "인생노선 골라담기"); return;
           // 결제 직전에 한 번 더 걸러 이미 열린 코스가 재과금되지 않게 한다.
           var freshSelected = state.bundleIds.filter(function (id) {
             return !isBundleOwned(id) && individuallyFullOwnedIds().indexOf(id) < 0;
@@ -8118,7 +8131,7 @@
           if (state.soloBusy) return;
           var valid = soloValidate();
           if (!valid) return;
-          if (!PAYMENTS_LIVE) { soloShowError("결제 준비 중이에요. 조금만 기다려주세요."); return; }
+          openPortOne(state.soloPlan === "three" ? 9900 : 3900, "인생노선 하나만 물어보기"); return;
           recordSoloPayment(state.soloPlan);
           requestSoloAnswer(valid);
         });
@@ -8784,8 +8797,8 @@
         }
       }
       function startPayment(reading, product, detail) {
-        if (!PAYMENTS_LIVE) { showPaymentPreparing(); return; }
-        recordPaymentSuccess(reading, product, detail);
+        var amount = product === "taste" ? PRICE_TASTE : product === "month" ? PRICE_MONTH : product === "timeline" ? timelinePrice() : upgradePrice();
+        openPortOne(amount, "인생노선 사주 풀이");
       }
 
       // 2단계(full): 결제 기록이 확인된 뒤에만 나머지 챕터 생성을 요청한다.
