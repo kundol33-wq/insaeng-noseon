@@ -5946,16 +5946,33 @@
       }
       function openPortOne(amount, orderName) {
         if (!window.PortOne) { showPaymentPreparing(); return; }
+        var paymentId = "insaeng-" + Date.now();
+        try { sessionStorage.setItem("insaeng-pending-payment", paymentId); } catch (e) {}
         window.PortOne.requestPayment({
           storeId: "store-2bfe2136-e3f5-4903-8525-8aa5a8e5d816",
           channelKey: "channel-key-208509c6-bab3-4440-87a2-7d8d45cb70bf",
-          paymentId: "insaeng-" + Date.now(),
+          paymentId: paymentId,
           orderName: orderName || "인생노선 사주 풀이",
           totalAmount: amount,
           currency: "CURRENCY_KRW",
-          payMethod: "CARD"
+          payMethod: "CARD",
+          redirectUrl: window.location.origin + window.location.pathname + "?payment=return"
+        }).then(function (res) {
+          try { sessionStorage.removeItem("insaeng-pending-payment"); } catch (e) {}
+          if (res && res.code) showPaymentPreparing();
         }).catch(function () { showPaymentPreparing(); });
       }
+      (function handlePaymentReturn() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("payment") !== "return") return;
+        var code = params.get("code");
+        history.replaceState(null, "", window.location.pathname);
+        try { sessionStorage.removeItem("insaeng-pending-payment"); } catch (e) {}
+        if (code) {
+          setTimeout(showPaymentPreparing, 300);
+        }
+        // 성공 복귀여도 서버 결제 검증(PAYMENTS_LIVE)이 붙기 전에는 열지 않는다.
+      })();
       var PRICE_TASTE = 1000;
       var PRICE_MONTH = 2000;
       var PRICE_TIMELINE = 9900;
